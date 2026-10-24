@@ -1,9 +1,10 @@
 ---
 description: "أسئلتك الخمسة بالأرقام: كل رقم محسوب بسكربت من البيانات النظيفة، ومعه مصدره، وأهم رقم محسوب مرتين."
-allowed-tools: Read, Write, Edit, Glob, Bash
+allowed-tools: Read, Write, Edit, Glob, Bash(python3:*), Bash(python:*), Bash(mkdir:*), Bash(ls:*)
 argument-hint: "[سؤال إضافي اختياري]"
 ---
 
 شغّل مهارة `2-da-analyze` على مجلد الشغل الحالي.
+إذا اسم المهارة تغيّر بالتخصيص، استعمل المهارة اللي اسمها بينتهي بـ `da-analyze`.
 الأسئلة من `00-brief/brief.md` (سؤال ٣). إذا المستخدم كتب سؤال بعد الأمر، ضيفه عليهم.
 إذا ما في بيانات نظيفة بـ `04-outputs/`، قول بسطر واحد: «شغّل /1-da-check أول».
