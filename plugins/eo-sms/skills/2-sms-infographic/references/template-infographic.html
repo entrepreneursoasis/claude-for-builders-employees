@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>إنفوجرافيك</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* الألوان: الافتراضي محايد (أسود، أبيض، رمادي). بدّلها بألوان علامتك من الموجز (سؤال ٥) أو 01-context أو 03-data بس. */
+:root{
+  --bg:#FFFFFF;      /* الخلفية */
+  --ink:#1F2328;     /* النص */
+  --muted:#6B7280;   /* النص الثانوي */
+  --brand:#1F2328;   /* لون العلامة الأساسي */
+  --accent:#4B5563;  /* لون التركيز: للرقم البطل بس */
+  --card:#F9FAFB;
+  --line:#E5E7EB;
+  --head:"Cairo","IBM Plex Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;
+  --body:"IBM Plex Sans Arabic","Cairo","Geeza Pro","Segoe UI",Tahoma,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;overflow:hidden;background:var(--bg)}
+.ig{width:1080px;height:1350px;padding:72px;display:flex;flex-direction:column;justify-content:space-between;gap:36px;color:var(--ink);font-family:var(--body);position:relative}
+.eyebrow{font-family:var(--head);font-weight:700;font-size:26px;color:var(--brand);letter-spacing:0}
+h1{font-family:var(--head);font-weight:800;font-size:64px;line-height:1.25}
+.sub{font-size:30px;line-height:1.5;color:var(--muted);margin-top:12px}
+.hero{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:36px 44px;display:flex;align-items:center;gap:36px}
+.hero .num{font-family:var(--head);font-weight:800;font-size:120px;line-height:1;color:var(--accent);direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.hero .lbl{font-size:32px;line-height:1.45;font-weight:600}
+.hero .src{font-size:20px;color:var(--muted);margin-top:8px}
+ol.points{list-style:none;display:flex;flex-direction:column;gap:34px}
+ol.points li{display:flex;gap:24px;align-items:flex-start}
+ol.points .n{flex:0 0 64px;height:64px;border-radius:50%;background:var(--brand);color:#fff;font-family:var(--head);font-weight:700;font-size:30px;display:flex;align-items:center;justify-content:center}
+ol.points h2{font-family:var(--head);font-weight:700;font-size:34px;line-height:1.3}
+ol.points p{font-size:26px;line-height:1.5;color:var(--muted);margin-top:4px}
+.ltr{direction:ltr;unicode-bidi:isolate}
+footer{display:flex;justify-content:space-between;align-items:flex-end;border-top:2px solid var(--line);padding-top:22px;font-size:22px;color:var(--muted)}
+footer .who{font-family:var(--head);font-weight:700;color:var(--ink);font-size:26px}
+.overflow::after{content:"النص أطول من الصورة: اختصر";position:absolute;inset:auto 0 0 0;background:#c62828;color:#fff;font-size:28px;text-align:center;padding:12px}
+</style>
+</head>
+<body>
+<!-- عبّي النصوص بين الوسوم. السطر أقل من 12 كلمة. 3 لـ 5 نقاط. كل رقم إله مصدر. الأرقام لاتينية بكل الصورة، وأي كلمة أو رقم لاتيني بنص عربي جوّا <span class="ltr">. -->
+<main class="ig" id="ig">
+  <header>
+    <div class="eyebrow">[اسم العلامة · المحور]</div>
+    <h1>[العنوان: الفكرة بجملة وحدة]</h1>
+    <p class="sub">[سطر يشرح ليش هالفكرة مهمة]</p>
+  </header>
+  <section class="hero">
+    <div class="num">[الرقم]</div>
+    <div>
+      <div class="lbl">[شو بيعني الرقم بسطر]</div>
+      <div class="src">المصدر: [الملف أو الورقة]</div>
+    </div>
+  </section>
+  <ol class="points">
+    <li><span class="n">1</span><div><h2>[عنوان النقطة]</h2><p>[سطر شرح]</p></div></li>
+    <li><span class="n">2</span><div><h2>[عنوان النقطة]</h2><p>[سطر شرح]</p></div></li>
+    <li><span class="n">3</span><div><h2>[عنوان النقطة]</h2><p>[سطر شرح]</p></div></li>
+  </ol>
+  <footer>
+    <span class="who">[الاسم أو الحساب]</span>
+    <span>[CTA قصيرة]</span>
+  </footer>
+</main>
+<script>
+// إذا النص طوّل عن الصورة، بيطلع شريط أحمر تحت عشان تختصر.
+addEventListener("load", () => { const ig = document.getElementById("ig"); if (ig.scrollHeight > 1350 || ig.scrollWidth > 1080) ig.classList.add("overflow"); });
+</script>
+</body>
+</html>
