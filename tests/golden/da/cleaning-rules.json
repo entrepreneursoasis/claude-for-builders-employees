@@ -1,0 +1,7 @@
+{
+  "dedupe": ["Sales"],
+  "normalize": {"Sales": ["Channel"]},
+  "fill_blank_from": [{"sheet": "Sales", "column": "City", "from_sheet": "Customers", "key": "Customer ID"}],
+  "fix_zero_from": [{"sheet": "Sales", "column": "Unit Price (AED)", "from_sheet": "Products", "key": "SKU"}],
+  "blank_to": {"Sales": {"City": "Unknown"}}
+}

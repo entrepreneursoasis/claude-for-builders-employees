@@ -1,0 +1,40 @@
+
+== Products: 24 rows, 6 columns, 0 exact duplicate rows
+  - SKU [text] blanks=0 distinct=24
+  - Product Name [text] blanks=0 distinct=24
+  - Category [text] blanks=0 distinct=5
+  - Unit Cost (AED) [number] blanks=0 min=5 max=60 negatives=0 zeros=0
+  - Unit Price (AED) [number] blanks=0 min=35 max=250 negatives=0 zeros=0
+  - Launch Date [date] blanks=0 2024-06-01 to 2025-05-01
+
+== Sales: 7954 rows, 9 columns, 35 exact duplicate rows
+  - Order ID [text] blanks=0 distinct=7919
+  - Order Date [date] blanks=0 2025-01-01 to 2026-05-31
+  - SKU [text] blanks=0 distinct=24
+  - Channel [text] blanks=0 distinct=12
+      spelling variants: 45 rows, {"instagram": ["Instagram", "instagram "], "noon": ["NOON", "Noon"], "tiktok shop": ["TikTok Shop", "Tiktok shop"], "website": ["Website", "website"], "retail store": ["Retail Store", "retail store"], "amazon.ae": ["Amazon.ae", "amazon.ae"]}
+  - City [text] blanks=60 distinct=8
+  - Customer ID [text] blanks=0 distinct=900
+  - Quantity [number] blanks=0 min=-1 max=3 negatives=8 zeros=0
+  - Unit Price (AED) [number] blanks=0 min=0 max=250 negatives=0 zeros=6
+  - Discount % [number] blanks=0 min=0 max=20 negatives=0 zeros=4270
+
+== Customers: 900 rows, 5 columns, 0 exact duplicate rows
+  - Customer ID [text] blanks=0 distinct=900
+  - Signup Date [date] blanks=0 2025-01-01 to 2026-03-29
+  - City [text] blanks=0 distinct=8
+  - Age Group [text] blanks=0 distinct=4
+  - Acquisition Channel [text] blanks=0 distinct=6
+
+== Marketing Spend: 85 rows, 5 columns, 0 exact duplicate rows
+  - Month [date] blanks=0 2025-01 to 2026-05
+  - Channel [text] blanks=0 distinct=5
+  - Spend (AED) [number] blanks=0 min=11249 max=72648 negatives=0 zeros=0
+  - Impressions [number] blanks=0 min=1134021 max=7979473 negatives=0 zeros=0
+  - Clicks [number] blanks=0 min=12474 max=207466 negatives=0 zeros=0
+
+== Inventory: 24 rows, 4 columns, 0 exact duplicate rows
+  - SKU [text] blanks=0 distinct=24
+  - Current Stock [number] blanks=0 min=6 max=117 negatives=0 zeros=0
+  - Reorder Level [number] blanks=0 min=11 max=145 negatives=0 zeros=0
+  - Avg Monthly Units Sold [number] blanks=0 min=8 max=97 negatives=0 zeros=0
