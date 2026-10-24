@@ -10,6 +10,9 @@ every run: the dashboard must match them.
 import sys, os, csv, json, re, zipfile, datetime, collections
 import xml.etree.ElementTree as ET
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
 NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
       "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships"}
 EPOCH = datetime.datetime(1899, 12, 30)
@@ -60,10 +63,16 @@ def read_xlsx(path):
                     val = None
                 elif typ == "s":
                     val = shared[int(v.text)]
-                elif typ in ("str", "b"):
-                    val = v.text
+                elif typ in ("str", "b", "e"):
+                    val = v.text  # "e" = formula error such as #DIV/0!: kept as text, the profile shows it
+                elif typ == "d":
+                    val = (v.text or "")[:10]
                 else:
-                    num = float(v.text)
+                    try:
+                        num = float(v.text)
+                    except (TypeError, ValueError):
+                        vals[col_index(c.get("r"))] = v.text
+                        continue
                     if int(c.get("s", "0")) in date_styles:
                         val = (EPOCH + datetime.timedelta(days=num)).date().isoformat()
                     else:
@@ -78,8 +87,35 @@ def read_xlsx(path):
 
 def read_csv(path):
     with open(path, encoding="utf-8-sig", newline="") as f:
-        rows = [r for r in csv.reader(f) if r and not r[0].startswith("#")]
+        text = f.read()
+    lines = text.splitlines()
+    while lines and lines[0].lstrip().startswith("#"):  # comment lines at the top only (order IDs like #1001 stay)
+        lines.pop(0)
+    sample = "\n".join(lines[:20])
+    try:
+        dialect = csv.Sniffer().sniff(sample, delimiters=",;\t|")
+    except csv.Error:
+        dialect = csv.excel
+    rows = [r for r in csv.reader(lines, dialect) if any(str(x).strip() for x in r)]
     return {os.path.splitext(os.path.basename(path))[0]: rows}
+
+
+def header_index(rows):
+    """First row that is at least half filled: skips a merged title row above the real headers."""
+    width = max((len(r) for r in rows[:10]), default=0)
+    for i, r in enumerate(rows[:10]):
+        if sum(1 for x in r if x is not None and str(x).strip()) >= max(1, width / 2):
+            return i
+    return 0
+
+
+ARABIC_MARKS = re.compile(r"[\u064B-\u0652\u0670\u0640]")  # tashkeel and tatweel
+
+
+def ar_fold(t):
+    """Arabic spelling variants count as one value: أ إ آ ا · ة ه · ى ي, without tashkeel."""
+    t = ARABIC_MARKS.sub("", t)
+    return t.translate(str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ة": "ه", "ى": "ي"}))
 
 
 def fail(ar, en):
@@ -130,14 +166,23 @@ def as_number(v):
 
 
 def norm(t):
-    return re.sub(r"\s+", " ", t).strip().lower()
+    return ar_fold(re.sub(r"\s+", " ", t).strip().lower())
+
+
+# column names that hold personal data: never copied to outputs, never used as a dashboard filter
+PRIVATE = re.compile(r"^((customer|client|contact|full|first|last)\s*_?)?name$|e-?mail|phone|mobile|whatsapp|"
+                     r"national.?id|passport|iban|card.?number|اسم العميل|اسم الزبون|اسم الزبونة|^الاسم$|^اسم$|"
+                     r"ايميل|إيميل|البريد|جوال|هاتف|موبايل|واتساب|هوية|جواز|آيبان", re.I)
 
 
 def profile(name, rows):
     if not rows:
         return {"sheet": name, "rows": 0}
-    header = [str(h).strip() if h is not None else "col_%d" % i for i, h in enumerate(rows[0])]
-    body = [r + [None] * (len(header) - len(r)) for r in rows[1:]]
+    hi = header_index(rows)
+    header = [str(h).strip() if h is not None and str(h).strip() else "col_%d" % i for i, h in enumerate(rows[hi])]
+    width = max(len(header), max((len(r) for r in rows), default=0))
+    header += ["col_%d" % i for i in range(len(header), width)]
+    body = [list(r) + [None] * (width - len(r)) for r in rows[hi + 1:]]
     dup = sum(c - 1 for c in collections.Counter(tuple(r) for r in body).values() if c > 1)
     cols = []
     for i, h in enumerate(header):
@@ -146,7 +191,15 @@ def profile(name, rows):
         filled = len(vals) - blanks
         nums = [n for n in (as_number(v) for v in vals if v is not None) if n is not None]
         dates = [v for v in vals if isinstance(v, str) and re.fullmatch(r"\d{4}-\d{2}(-\d{2})?", v)]
+        text_dates = [v for v in vals if isinstance(v, str) and re.fullmatch(r"\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|\d{4}/\d{1,2}/\d{1,2}", v.strip())]
         info = {"column": h, "blanks": blanks}
+        if PRIVATE.search(h):
+            info["personal_data"] = True
+        errors = sum(1 for v in vals if isinstance(v, str) and v.startswith("#") and v.endswith(("!", "?", "A")))
+        if errors:
+            info["formula_errors"] = errors
+        if text_dates and len(text_dates) >= 0.8 * filled:
+            info["dates_as_text"] = len(text_dates)
         if nums and len(nums) >= 0.8 * filled:
             info.update(type="number", min=min(nums), max=max(nums),
                         negatives=sum(1 for n in nums if n < 0), zeros=sum(1 for n in nums if n == 0))
@@ -167,7 +220,10 @@ def profile(name, rows):
             if len(distinct) <= 12:
                 info["values"] = dict(distinct.most_common())
         cols.append(info)
-    return {"sheet": name, "rows": len(body), "columns": len(header), "exact_duplicate_rows": dup, "profile": cols}
+    out = {"sheet": name, "rows": len(body), "columns": len(header), "exact_duplicate_rows": dup, "profile": cols}
+    if hi:
+        out["header_row"] = hi + 1
+    return out
 
 
 def main():
@@ -181,7 +237,8 @@ def main():
         with open(sys.argv[sys.argv.index("--json") + 1], "w", encoding="utf-8") as f:
             json.dump(report, f, ensure_ascii=False, indent=1)
     for s in report:
-        print("\n== %s: %s rows, %s columns, %s exact duplicate rows" % (s["sheet"], s["rows"], s.get("columns"), s.get("exact_duplicate_rows")))
+        print("\n== %s: %s rows, %s columns, %s exact duplicate rows%s" % (s["sheet"], s["rows"], s.get("columns"), s.get("exact_duplicate_rows"),
+              "  (headers on row %s: the rows above were skipped)" % s["header_row"] if s.get("header_row") else ""))
         for c in s.get("profile", []):
             line = "  - %s [%s] blanks=%s" % (c["column"], c.get("type"), c["blanks"])
             if c.get("type") == "number":
@@ -190,6 +247,9 @@ def main():
                 line += " %s to %s" % (c["first"], c["last"])
             if c.get("type") == "text":
                 line += " distinct=%s" % c["distinct"]
+            for flag, label in (("personal_data", "PERSONAL DATA: not copied to outputs"), ("formula_errors", "formula errors"), ("dates_as_text", "dates written as text")):
+                if c.get(flag):
+                    line += "  [%s%s]" % (label, "" if c[flag] is True else ": %s" % c[flag])
             print(line)
             if c.get("spelling_variants"):
                 print("      spelling variants: %s rows, %s" % (c["rows_with_variant_spelling"], json.dumps(c["spelling_variants"], ensure_ascii=False)))

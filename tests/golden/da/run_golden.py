@@ -2,7 +2,9 @@
 AND against the trainer key (compute_key.py), run live.
 
 Usage: python3 tests/golden/da/run_golden.py <noor-beauty-data.xlsx> [<compute_key.py>]
-compute_key.py defaults to the AINE-Assets copy next to the xlsx (../03-day2/s1-excel-to-dashboard-example/).
+compute_key.py: second argument, else $DA_KEY, else the course-assets copy next to the xlsx
+(<assets>/06-data/x.xlsx -> <assets>/03-day2/s1-excel-to-dashboard-example/compute_key.py).
+If the key is not found the run stops before writing anything: RESULTS.md only ever holds a full run.
 Writes tests/golden/da/RESULTS.md and noor-dashboard.html. Exit code 1 if any check fails.
 """
 import sys, os, json, subprocess, tempfile, re
@@ -14,7 +16,10 @@ if len(sys.argv) < 2 or not os.path.isfile(sys.argv[1]):
     sys.exit(2)
 xlsx = os.path.abspath(sys.argv[1])
 assets = os.path.abspath(os.path.join(os.path.dirname(xlsx), ".."))
-key_py = sys.argv[2] if len(sys.argv) > 2 else os.path.join(assets, "03-day2", "s1-excel-to-dashboard-example", "compute_key.py")
+key_py = sys.argv[2] if len(sys.argv) > 2 else os.environ.get("DA_KEY") or os.path.join(assets, "03-day2", "s1-excel-to-dashboard-example", "compute_key.py")
+if not os.path.isfile(key_py):
+    sys.exit("STOP: trainer key not found at %s. Pass it as the second argument or set DA_KEY. Nothing written." % key_py)
+assets = os.path.abspath(os.path.join(os.path.dirname(key_py), "..", ".."))
 tmp = tempfile.mkdtemp()
 
 
@@ -44,7 +49,7 @@ log = open(os.path.join(clean, "cleaning-log.md"), encoding="utf-8").read()
 
 # 2. trainer key, live (its own import path points one folder too high, so we set PYTHONPATH)
 key_env = dict(os.environ, PYTHONPATH=os.path.join(assets, "03-day2", "skills", "ar", "excel-to-dashboard", "scripts"))
-K = json.loads(run([key_py, xlsx], key_env)) if os.path.isfile(key_py) else None
+K = json.loads(run([key_py, xlsx], key_env))
 inv = {i[0]: i for i in K["inventory"]} if K else {}
 
 # 3. checks: (name, plan bar, trainer key, plugin actual)
@@ -77,7 +82,7 @@ checks = [
 ]
 lines = ["# eo-da golden test · Noor Beauty", "",
          "Input: `AINE-Assets/06-data/noor-beauty-data.xlsx`. Plan bar: `13-employees-v2/00-PLAN.md` section 3. "
-         "Trainer key: `03-day2/s1-excel-to-dashboard-example/compute_key.py`, run live (%s)." % ("found" if K else "NOT FOUND"), "",
+         "Trainer key: `03-day2/s1-excel-to-dashboard-example/compute_key.py`, run live.", "",
          "| Check | Plan bar | Trainer key | Plugin actual | Result |", "|---|---|---|---|---|"]
 fails = 0
 for name, bar, key, act in checks:
@@ -86,8 +91,6 @@ for name, bar, key, act in checks:
     show = lambda v: "" if v is None else (json.dumps(v, ensure_ascii=False) if isinstance(v, dict) else str(v))
     lines.append("| %s | %s | %s | %s | %s |" % (name, show(bar), show(key), show(act), "PASS" if ok else "FAIL"))
 lines += ["", "**%d of %d checks pass.**" % (len(checks) - fails, len(checks))]
-if not K:
-    lines.append("Trainer key not found: key column empty, checks against the plan bar only.")
 open(os.path.join(HERE, "RESULTS.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
 print("\n".join(lines))
-sys.exit(1 if fails or not K else 0)
+sys.exit(1 if fails else 0)

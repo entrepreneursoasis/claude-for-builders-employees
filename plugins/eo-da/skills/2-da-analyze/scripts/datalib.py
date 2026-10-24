@@ -6,7 +6,11 @@ Import from an analysis script you write per question:
 Works on the clean CSVs written by 1-da-check (one CSV per sheet). Standard library only.
 Clean folder: $DA_CLEAN_DIR if set, otherwise the newest 04-outputs/*-clean-data-* folder.
 """
-import csv, os, re, glob, collections
+import csv, os, re, sys, glob, collections
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+SKIPPED = collections.Counter()  # non-numeric values group() left out, per column: report them as GAP
 
 
 def clean_dir():
@@ -50,7 +54,11 @@ def group(rows, key, value=lambda r: 1, where=lambda r: True):
     out = collections.defaultdict(float)
     for r in rows:
         if where(r):
-            out[kf(r)] += vf(r)
+            v = vf(r)
+            if isinstance(v, bool) or not isinstance(v, (int, float)):
+                SKIPPED[value if isinstance(value, str) else "value"] += 1
+                continue
+            out[kf(r)] += v
     return dict(out)
 
 
@@ -66,7 +74,21 @@ def ratio(a, b, digits=2):
 
 
 def months(rows, date_col):
-    return sorted({str(r[date_col])[:7] for r in rows if r.get(date_col)})
+    """YYYY-MM months. A date that is not ISO counts in SKIPPED: run /1-da-check to convert text dates."""
+    out = set()
+    for r in rows:
+        v = str(r.get(date_col) or "")
+        if re.match(r"^\d{4}-\d{2}", v):
+            out.add(v[:7])
+        elif v:
+            SKIPPED[date_col] += 1
+    return sorted(out)
+
+
+def report_skipped():
+    """Call at the end of an analysis script: one GAP line per column with values left out."""
+    for col, n in SKIPPED.items():
+        print("GAP: %d values in %s were not numbers or dates and were left out" % (n, col), file=sys.stderr)
 
 
 def trace(sheet, filt, n):

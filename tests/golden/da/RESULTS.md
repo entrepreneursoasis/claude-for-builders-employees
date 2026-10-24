@@ -1,6 +1,6 @@
 # eo-da golden test · Noor Beauty
 
-Input: `AINE-Assets/06-data/noor-beauty-data.xlsx`. Plan bar: `13-employees-v2/00-PLAN.md` section 3. Trainer key: `03-day2/s1-excel-to-dashboard-example/compute_key.py`, run live (found).
+Input: `AINE-Assets/06-data/noor-beauty-data.xlsx`. Plan bar: `13-employees-v2/00-PLAN.md` section 3. Trainer key: `03-day2/s1-excel-to-dashboard-example/compute_key.py`, run live.
 
 | Check | Plan bar | Trainer key | Plugin actual | Result |
 |---|---|---|---|---|

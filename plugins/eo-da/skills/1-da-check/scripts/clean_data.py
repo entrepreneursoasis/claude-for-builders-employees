@@ -11,14 +11,51 @@ so nothing is cleaned silently. Rules file (all keys optional):
   "blank_to": {"Sales": {"City": "Unknown"}}             # whatever is still blank after fill
 }
 Negative numbers are never changed: they are counted and kept (they are often returns).
+Always, without a rule: columns that hold personal data (names, emails, phones, IDs) are dropped from the
+outputs, and dates written as text (15/01/2025, 2025/1/15) become ISO (2025-01-15). Both are logged.
 """
 import sys, os, csv, json, re, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from profile_data import load_any, fail, safe_name
+from profile_data import load_any, fail, safe_name, header_index, as_number, ar_fold, PRIVATE
 
 
 def norm(t):
-    return re.sub(r"\s+", " ", str(t)).strip().lower()
+    return ar_fold(re.sub(r"\s+", " ", str(t)).strip().lower())
+
+
+def is_zero(v):
+    return as_number(v) == 0 if not blank(v) else False
+
+
+def is_negative(v):
+    n = as_number(v) if not blank(v) else None
+    return n is not None and n < 0
+
+
+TEXT_DATE = re.compile(r"^(\d{1,4})[/.-](\d{1,2})[/.-](\d{1,4})$")
+
+
+def date_order(values):
+    """d/m/Y is the Gulf default; m/d/Y only if a middle part is over 12 and no first part is."""
+    firsts = [int(m.group(1)) for m in values if len(m.group(1)) <= 2]
+    seconds = [int(m.group(2)) for m in values if len(m.group(1)) <= 2]
+    if any(x > 12 for x in seconds) and not any(x > 12 for x in firsts):
+        return "mdy"
+    return "dmy"
+
+
+def to_iso(m, order):
+    a, b, c = m.groups()
+    if len(a) == 4:
+        y, mo, d = a, b, c
+    else:
+        d, mo, y = (a, b, c) if order == "dmy" else (b, a, c)
+        if len(y) == 2:
+            y = "20" + y
+    try:
+        return "%04d-%02d-%02d" % (int(y), int(mo), int(d))
+    except ValueError:
+        return None
 
 
 def blank(v):
@@ -31,8 +68,11 @@ def to_tables(sheets):
         if not rows:
             out[name] = ([], [])
             continue
-        h = [str(x).strip() if x is not None else "col_%d" % i for i, x in enumerate(rows[0])]
-        out[name] = (h, [list(r) + [None] * (len(h) - len(r)) for r in rows[1:]])
+        hi = header_index(rows)
+        h = [str(x).strip() if x is not None and str(x).strip() else "col_%d" % i for i, x in enumerate(rows[hi])]
+        width = max(len(h), max((len(r) for r in rows), default=0))
+        h += ["col_%d" % i for i in range(len(h), width)]
+        out[name] = (h, [list(r) + [None] * (width - len(r)) for r in rows[hi + 1:]])
     return out
 
 
@@ -108,7 +148,7 @@ def main():
         lookup = {r[fk]: r[fi] for r in frows}
         fixed = 0
         for r in rows:
-            if r[i] == 0 and lookup.get(r[k]) not in (None, 0):
+            if is_zero(r[i]) and as_number(lookup.get(r[k])) not in (None, 0):
                 r[i] = lookup[r[k]]
                 fixed += 1
         log.append(("%s.%s: zero values replaced from %s" % (rule["sheet"], rule["column"], rule["from_sheet"]), fixed))
@@ -126,9 +166,37 @@ def main():
 
     for name, (h, rows) in T.items():
         for i, c in enumerate(h):
-            neg = sum(1 for r in rows if isinstance(r[i], (int, float)) and r[i] < 0)
+            neg = sum(1 for r in rows if is_negative(r[i]))
             if neg:
                 log.append(("%s.%s: negative values kept as they are (check: returns?)" % (name, c), neg))
+
+    # always: personal-data columns out, text dates to ISO
+    for name, (h, rows) in list(T.items()):
+        keep = [i for i, c in enumerate(h) if not PRIVATE.search(c)]
+        for i, c in enumerate(h):
+            if i not in keep:
+                log.append(("%s.%s: personal-data column dropped from the outputs" % (name, c), len(rows)))
+        h2 = [h[i] for i in keep]
+        rows2 = [[r[i] for i in keep] for r in rows]
+        for i, c in enumerate(h2):
+            ms = [TEXT_DATE.match(str(r[i]).strip()) for r in rows2 if not blank(r[i])]
+            iso_already = all(re.match(r"^\d{4}-\d{2}-\d{2}$", str(r[i]).strip()) for r in rows2 if not blank(r[i]))
+            if ms and all(ms) and not iso_already:
+                order = date_order(ms)
+                changed = bad = 0
+                for r in rows2:
+                    if blank(r[i]):
+                        continue
+                    iso = to_iso(TEXT_DATE.match(str(r[i]).strip()), order)
+                    if iso:
+                        changed += iso != r[i]
+                        r[i] = iso
+                    else:
+                        bad += 1
+                log.append(("%s.%s: text dates turned into YYYY-MM-DD (%s)" % (name, c, "day/month" if order == "dmy" else "month/day"), changed))
+                if bad:
+                    log.append(("%s.%s: dates that could not be read, left as they are (GAP)" % (name, c), bad))
+        T[name] = (h2, rows2)
 
     os.makedirs(out_dir, exist_ok=True)
     for name, (h, rows) in T.items():

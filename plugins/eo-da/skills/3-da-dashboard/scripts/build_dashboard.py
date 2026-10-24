@@ -9,9 +9,14 @@ a filter changes; tables from the analysis are marked as not filterable.
 """
 import sys, os, csv, json, re
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE = os.path.join(HERE, "..", "references", "template.html")
-PRIVATE = re.compile(r"name|email|e-mail|phone|mobile|whatsapp|اسم|ايميل|إيميل|بريد|جوال|هاتف|موبايل", re.I)
+# same list as 1-da-check/profile_data.py: "Product Name" or «اسم المنتج» are fine, a customer's name is not
+PRIVATE = re.compile(r"^((customer|client|contact|full|first|last)\s*_?)?name$|e-?mail|phone|mobile|whatsapp|"
+                     r"national.?id|passport|iban|card.?number|اسم العميل|اسم الزبون|اسم الزبونة|^الاسم$|^اسم$|"
+                     r"ايميل|إيميل|البريد|جوال|هاتف|موبايل|واتساب|هوية|جواز|آيبان", re.I)
 MAX_ROWS = 100000
 
 
@@ -105,6 +110,9 @@ def main():
     data, total = [], 0.0
     for r in rows:
         m = str(r[fact["date"]])[:7]
+        if not re.match(r"^\d{4}-\d{2}$", m):
+            stop("التاريخ «%s» بعمود «%s» مش بصيغة YYYY-MM-DD. شغّل /1-da-check عشان يحوّل التواريخ." % (r[fact["date"]], fact["date"]),
+                 "Date not ISO: run 1-da-check first")
         if fact.get("from") and m < fact["from"]:
             continue
         rec = [idx(months, m)]
