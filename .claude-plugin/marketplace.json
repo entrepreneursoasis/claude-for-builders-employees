@@ -1,0 +1,46 @@
+{
+  "name": "claude-for-builders",
+  "owner": {
+    "name": "Entrepreneurs Oasis · Mamoun Alamouri",
+    "url": "https://entrepreneursoasis.me"
+  },
+  "metadata": {
+    "description": "كلود للبنّائين: ثلاث موظفين بسيطين تثبّتهم وتخصّصهم بإيدك. Claude for Builders: three simple employees you install and customize yourself.",
+    "version": "2.0.0"
+  },
+  "plugins": [
+    {
+      "name": "eo-pa",
+      "source": "./plugins/eo-pa",
+      "version": "2.0.0",
+      "category": "productivity",
+      "description": "المساعد الشخصي التنفيذي · Executive Personal Assistant. يفرز بريدك، يجهّزلك ملخص الصبح، ويكتب تقرير الخميس. مسودات بس، ما بيرسل شي. Triages your inbox, writes your morning CEO brief and the Thursday report. Drafts only, never sends.",
+      "author": {
+        "name": "Entrepreneurs Oasis · واحة روّاد الأعمال",
+        "url": "https://entrepreneursoasis.me"
+      }
+    },
+    {
+      "name": "eo-da",
+      "source": "./plugins/eo-da",
+      "version": "2.0.0",
+      "category": "analytics",
+      "description": "محلل البيانات · Data Analyst. من ملف خربان لقرار بصفحة: يفحص البيانات، يجاوب أسئلتك بأرقام بيعيد حسابها، يبني لوحة تحكم، ويكتب ورقة قرار. From a messy file to a one-page decision: checks the data, answers your questions with recomputed numbers, builds a dashboard, writes the decision brief.",
+      "author": {
+        "name": "Entrepreneurs Oasis · واحة روّاد الأعمال",
+        "url": "https://entrepreneursoasis.me"
+      }
+    },
+    {
+      "name": "eo-sms",
+      "source": "./plugins/eo-sms",
+      "version": "2.0.0",
+      "category": "content",
+      "description": "أخصائي السوشيال ميديا · Social Media Specialist (LinkedIn first). أسبوع LinkedIn جاهز: منشورات بصوتك، إنفوجرافيك، كاروسيل، وجدول نشر. ملفات جاهزة للنشر، وما بينشر شي لحاله. A ready LinkedIn week: posts in your voice, an infographic, a carousel and a posting plan. Ready-to-post files; never publishes on its own.",
+      "author": {
+        "name": "Entrepreneurs Oasis · واحة روّاد الأعمال",
+        "url": "https://entrepreneursoasis.me"
+      }
+    }
+  ]
+}

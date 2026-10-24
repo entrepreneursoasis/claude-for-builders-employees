@@ -1,0 +1,10 @@
+# claude-for-builders-employees
+Three Cowork plugins for Entrepreneurs Oasis students. Builders read `CONVENTIONS.md` first; it is the rule set for every file here.
+Claude acts as lead architect and repo admin: commit logical units, keep `claude plugin validate` and the golden tests green, push.
+Lessons: every correction and every escaped bug lands in `.claude/lessons.md` (local, not committed) in the same turn. Re-read it before calling anything done.
+
+## Checks before any commit
+- `claude plugin validate .` and `claude plugin validate plugins/<name>`
+- `python3 tests/golden/da/run_golden.py <noor-beauty-data.xlsx>` and `python3 tests/golden/da/test_failures.py`
+- No em or en dashes, no banned words (CONVENTIONS.md), no secrets, client names or internal paths
+- `tools/build_dist.sh` for the zips

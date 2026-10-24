@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+*.pyc
+.env
+*.token
+# build output: zips are uploaded to Skool, not committed
+dist/
+# local session notes and lessons (this repo goes public)
+.claude/
+# one-time bootstrap; overwrites every file it writes, source kept with the course assets
+tools/scaffold.py

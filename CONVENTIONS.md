@@ -1,0 +1,14 @@
+# Conventions for the three plugins (builders read this first)
+Source of truth for scope: AINE-Assets/13-employees-v2/00-PLAN.md.
+
+- One skill per numbered command. Command file `commands/<n>-<code>-<verb>.md` calls skill `skills/<n>-<code>-<verb>/SKILL.md`.
+- SKILL.md is short and plainly sectioned so Cowork's Customize can rewrite it: `## Voice` · `## Rules` · `## Steps` · `## Output` · `## Check`. Put long material in `references/`, repeatable maths in `scripts/` (Python 3 stdlib only, openpyxl allowed for xlsx).
+- Read `00-brief/brief.md` and `01-context/` first. If brief.md is empty: one line saying so and offer `/0-<code>-start`.
+- Write only into `04-outputs/` or `05-drafts/`, names `[topic]-[type]-[YYYY-MM-DD]`.
+- Never send, publish, move or delete. Gmail replies are drafts. SalesMfast and Metricool get drafts or posts-for-review only. Ask before acting stays on.
+- No invented numbers, names, dates or sources: write `GAP:` and what is missing.
+- `## Check` ends every run: the 3 questions «حقق الهدف؟ · كل رقم إله مصدر من ملفاتك؟ · في شي ما بتقدر تتتبّعه؟», then a score out of 10 with one line to reach 10. The criterion from brief.md question 7 is part of the score.
+- Arabic default: Gulf/Jordanian conversational, tech terms in Latin. English if the brief says so. RTL correct in every visual.
+- Default connectors are directory connectors the student enables. No `.mcp.json` shipped. Add-ons (SalesMfast, Metricool) are optional branches in a skill: use them only if their tools are present, otherwise fall back to files and say so in one line.
+- Style: no em dash or en dash; none of: leverage, synergy, ecosystem, holistic, seamless, robust, scalable, empower, unlock, game-changer, delve, innovative, cutting-edge, world-class, best-in-class; never «نواة»، «وأنت نايم»، معتمد، شهادة. Prompt = «برومت».
+- No secrets, client names, SMOrchestra-internal paths or Mamoun's private data in any file.
