@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة التحكم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f6f5f2;--surface:#fcfcfb;--line:#e4e2dc;--text:#0b0b0b;--text2:#52514e;--muted:#8a8984;
+  --primary:#2a78d6;--alert:#e34948;--alert-bg:#fdecec;
+  --s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;--s5:#e87ba4;--s6:#008300;--s7:#6250d6;--s8:#e34948;
+  --font:"IBM Plex Sans Arabic","Cairo","Geeza Pro","Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;--bg:#121211;--surface:#1a1a19;--line:#2e2d2a;--text:#f0efec;--text2:#c3c2b7;--muted:#8f8e87;
+  --primary:#3987e5;--alert:#e66767;--alert-bg:#3a1d1d;
+  --s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#008300;--s7:#9085e9;--s8:#e66767;}}
+:root[data-theme="dark"]{
+  color-scheme:dark;--bg:#121211;--surface:#1a1a19;--line:#2e2d2a;--text:#f0efec;--text2:#c3c2b7;--muted:#8f8e87;
+  --primary:#3987e5;--alert:#e66767;--alert-bg:#3a1d1d;
+  --s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#008300;--s7:#9085e9;--s8:#e66767;}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6}
+body{overflow-x:hidden}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:0 0 4px}
+h2{font-size:1.1rem;margin:0 0 8px}
+.sub{color:var(--text2);font-size:.92rem}
+.assume{margin-top:6px;font-size:.85rem;color:var(--muted)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.bar label{display:flex;flex-direction:column;font-size:.78rem;color:var(--text2);gap:2px}
+.bar select,.bar button{font:inherit;font-size:.88rem;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);min-width:96px;max-width:44vw}
+.bar button{cursor:pointer;min-width:auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi .v{font-size:1.6rem;font-weight:700;direction:ltr;unicode-bidi:isolate;display:inline-block}
+.kpi .l{color:var(--text2);font-size:.85rem}
+.kpi .src{color:var(--muted);font-size:.72rem;margin-top:4px}
+.alerts{border:1px solid var(--alert);background:var(--alert-bg);border-radius:12px;padding:12px 14px;margin-bottom:16px}
+.alerts ol{margin:6px 0 0;padding-inline-start:20px}
+.tag{font-size:.72rem;color:var(--muted);font-weight:400}
+section.card{margin-bottom:16px}
+.insight{margin-top:8px;font-weight:600}
+.chart{width:100%;overflow:hidden;position:relative}
+.chart svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.8rem;color:var(--text2);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px;vertical-align:middle}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:start;padding:6px 8px;border-bottom:1px solid var(--line)}
+td.n,th.n{direction:ltr;text-align:end;font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto}
+.toggle{font:inherit;font-size:.78rem;background:none;border:none;color:var(--primary);cursor:pointer;padding:0;margin-top:6px}
+.tip{position:absolute;pointer-events:none;background:var(--text);color:var(--surface);font-size:.78rem;padding:4px 8px;border-radius:6px;white-space:nowrap;display:none;z-index:3}
+ul.gaps{margin:0;padding-inline-start:20px}
+footer{color:var(--muted);font-size:.75rem;margin:24px 0}
+@media (max-width:600px){.bar{position:static}}
+@media print{.bar{position:static}.toggle{display:none}}
+</style>
+</head>
+<body>
+<div class="bar" id="bar" role="region" aria-label="الفلاتر"></div>
+<div class="wrap">
+  <header>
+    <h1 id="title"></h1>
+    <div class="sub" id="meta"></div>
+    <div class="assume" id="assume"></div>
+  </header>
+  <div class="kpis" id="kpis"></div>
+  <div class="alerts" id="alerts" hidden></div>
+  <div id="sections"></div>
+  <div id="tables"></div>
+  <section class="card" id="quality" hidden><h2>جودة البيانات <span class="tag">من سجل التنظيف</span></h2><div class="tablewrap"></div></section>
+  <section class="card" id="gaps" hidden><h2>شو ما بتقدر البيانات تجاوبه</h2></section>
+  <footer id="foot"></footer>
+</div>
+<script>
+const D = /*__DATA__*/null;
+const C = D.cfg, $ = s => document.querySelector(s);
+const fmt = (v, d = 0) => Number(v).toLocaleString("en-US", {maximumFractionDigits: d, minimumFractionDigits: d});
+const el = (tag, attrs = {}, text) => { const e = document.createElement(tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
+const NS = "http://www.w3.org/2000/svg";
+const sv = (tag, attrs = {}) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const series = i => `var(--s${(i % 8) + 1})`;
+const cur = C.currency || "";
+if (C.colors && C.colors.primary) document.documentElement.style.setProperty("--primary", C.colors.primary);
+if (C.colors && C.colors.alert) document.documentElement.style.setProperty("--alert", C.colors.alert);
+
+// ---------- header ----------
+document.title = C.title || "لوحة التحكم";
+$("#title").textContent = C.title || "";
+$("#meta").textContent = [C.reader && ("القارئ: " + C.reader), C.decision && ("القرار: " + C.decision), C.period && ("الفترة: " + C.period), C.updated && ("آخر تحديث: " + C.updated)].filter(Boolean).join(" · ");
+$("#assume").textContent = (C.assumptions || []).length ? "افتراضات: " + C.assumptions.join(" · ") : "";
+
+// ---------- filters ----------
+const state = {from: 0, to: D.months.length - 1, dims: D.dims.map(() => -1)};
+const bar = $("#bar");
+function sel(label, opts, onchange, id) {
+  const l = el("label", {}, label), s = el("select", {id});
+  opts.forEach(([v, t]) => s.appendChild(el("option", {value: v}, t)));
+  s.onchange = () => { onchange(+s.value); render(); };
+  l.appendChild(s); bar.appendChild(l); return s;
+}
+const fromS = sel("من", D.months.map((m, i) => [i, m]), v => state.from = Math.min(v, state.to), "f-from");
+const toS = sel("إلى", D.months.map((m, i) => [i, m]), v => state.to = Math.max(v, state.from), "f-to");
+toS.value = state.to;
+const dimS = D.dims.map((d, di) => sel(d.label, [[-1, "الكل"]].concat(d.values.map((v, i) => [i, v])), v => state.dims[di] = v, "f-dim" + di));
+const reset = el("button", {type: "button", id: "f-reset"}, "إعادة ضبط");
+reset.onclick = () => { state.from = 0; state.to = D.months.length - 1; state.dims = D.dims.map(() => -1); fromS.value = 0; toS.value = state.to; dimS.forEach(s => s.value = -1); render(); };
+bar.appendChild(reset);
+const theme = el("button", {type: "button", "aria-label": "فاتح أو داكن"}, "◐");
+theme.onclick = () => { const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; r.dataset.theme = dark ? "light" : "dark"; render(); };
+bar.appendChild(theme);
+
+// ---------- data ----------
+// row: [month, dim0, dim1, dim2..., value, units, order]
+const ND = D.dims.length, VI = 1 + ND, UI = VI + 1, OI = VI + 2;
+function rows() {
+  return D.rows.filter(r => r[0] >= state.from && r[0] <= state.to && state.dims.every((v, i) => v < 0 || r[1 + i] === v));
+}
+function kpiValue(k, R) {
+  const sum = R.reduce((a, r) => a + r[VI], 0);
+  const orders = new Set(R.filter(r => r[OI] >= 0).map(r => r[OI])).size;
+  if (k.type === "sum") return [sum, 0, cur];
+  if (k.type === "units") return [R.reduce((a, r) => a + r[UI], 0), 0, ""];
+  if (k.type === "distinct") return [orders, 0, ""];
+  if (k.type === "avg_per") return [orders ? sum / orders : 0, 0, cur];
+  return [NaN, 0, ""];
+}
+
+// ---------- charts ----------
+function attachTip(box, target, text) {
+  let t = box.querySelector(".tip"); if (!t) { t = el("div", {class: "tip"}); box.appendChild(t); }
+  const show = e => { t.textContent = text; t.style.display = "block"; const b = box.getBoundingClientRect(); const x = (e.touches ? e.touches[0].clientX : e.clientX) - b.left, y = (e.touches ? e.touches[0].clientY : e.clientY) - b.top; t.style.left = Math.max(0, Math.min(b.width - t.offsetWidth, x - t.offsetWidth / 2)) + "px"; t.style.top = Math.max(0, y - 34) + "px"; };
+  target.addEventListener("mousemove", show); target.addEventListener("touchstart", show, {passive: true});
+  target.addEventListener("mouseleave", () => t.style.display = "none");
+}
+function trend(box, R) {
+  const ms = []; for (let i = state.from; i <= state.to; i++) ms.push(i);
+  const by = Object.fromEntries(ms.map(m => [m, 0])); R.forEach(r => by[r[0]] += r[VI]);
+  const vals = ms.map(m => by[m]);
+  const W = Math.max(300, box.clientWidth), H = 220, pl = 52, pr = 12, pt = 12, pb = 28;
+  const max = Math.max(1, ...vals), x = i => pl + (ms.length < 2 ? 0 : i * (W - pl - pr) / (ms.length - 1)), y = v => pt + (H - pt - pb) * (1 - v / max);
+  const s = sv("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "الاتجاه الشهري", direction: "ltr"});
+  for (let g = 0; g <= 4; g++) { const yy = pt + g * (H - pt - pb) / 4; s.appendChild(sv("line", {x1: pl, x2: W - pr, y1: yy, y2: yy, stroke: css("--line"), "stroke-width": 1})); const t = sv("text", {x: pl - 6, y: yy + 4, "text-anchor": "end", "font-size": 10, fill: css("--muted")}); t.textContent = fmt(max * (1 - g / 4)); s.appendChild(t); }
+  const step = Math.ceil(ms.length / Math.max(2, Math.floor((W - pl) / 64)));
+  ms.forEach((m, i) => { if (i % step === 0 || i === ms.length - 1) { const t = sv("text", {x: x(i), y: H - 8, "text-anchor": i === ms.length - 1 ? "end" : (i === 0 ? "start" : "middle"), "font-size": 10, fill: css("--muted")}); t.textContent = D.months[m]; s.appendChild(t); } });
+  s.appendChild(sv("polyline", {points: vals.map((v, i) => x(i) + "," + y(v)).join(" "), fill: "none", stroke: css("--primary"), "stroke-width": 2, "stroke-linejoin": "round"}));
+  box.appendChild(s);
+  vals.forEach((v, i) => { const c = sv("circle", {cx: x(i), cy: y(v), r: 4, fill: css("--primary"), stroke: css("--surface"), "stroke-width": 2}); s.appendChild(c); const hit = sv("rect", {x: x(i) - 12, y: pt, width: 24, height: H - pt - pb, fill: "transparent"}); s.appendChild(hit); attachTip(box, hit, D.months[ms[i]] + ": " + fmt(v) + " " + cur); });
+  return [["الشهر", "القيمة"]].concat(ms.map((m, i) => [D.months[m], fmt(vals[i])]));
+}
+function bars(box, R, di) {
+  const by = {}; R.forEach(r => by[r[1 + di]] = (by[r[1 + di]] || 0) + r[VI]);
+  const tot = Object.values(by).reduce((a, b) => a + b, 0) || 1;
+  const items = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 12);
+  const W = Math.max(300, box.clientWidth), rowH = 30, lab = Math.min(140, W * .32), H = items.length * rowH + 8, max = Math.max(1, ...items.map(i => i[1]));
+  const s = sv("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": D.dims[di].label});
+  items.forEach(([k, v], i) => {
+    const y = 4 + i * rowH, w = Math.max(2, (W - lab - 118) * v / max);
+    const t = sv("text", {x: W - 4, y: y + 18, "text-anchor": "start", "font-size": 12, fill: css("--text")}); t.textContent = D.dims[di].values[k]; s.appendChild(t);
+    const r = sv("rect", {x: W - lab - w, y: y + 5, width: w, height: rowH - 12, rx: 4, fill: series(+k)}); s.appendChild(r);
+    const n = sv("text", {x: W - lab - w - 6, y: y + 18, "text-anchor": "end", "font-size": 11, fill: css("--text2"), direction: "ltr"}); n.textContent = fmt(v) + " (" + fmt(100 * v / tot, 1) + "%)"; s.appendChild(n);
+    attachTip(box, r, D.dims[di].values[k] + ": " + fmt(v) + " " + cur);
+  });
+  box.appendChild(s);
+  return [[D.dims[di].label, "القيمة", "الحصة %"]].concat(items.map(([k, v]) => [D.dims[di].values[k], fmt(v), fmt(100 * v / tot, 1)]));
+}
+function share(box, R, di) {
+  const ms = []; for (let i = state.from; i <= state.to; i++) ms.push(i);
+  const keys = D.dims[di].values.map((_, i) => i);
+  const by = {}; ms.forEach(m => by[m] = {}); R.forEach(r => { by[r[0]][r[1 + di]] = (by[r[0]][r[1 + di]] || 0) + r[VI]; });
+  const W = Math.max(300, box.clientWidth), H = 240, pl = 36, pr = 8, pt = 8, pb = 28, bw = (W - pl - pr) / ms.length;
+  const s = sv("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "الحصة حسب " + D.dims[di].label, direction: "ltr"});
+  [0, 50, 100].forEach(p => { const yy = pt + (H - pt - pb) * (1 - p / 100); const t = sv("text", {x: pl - 4, y: yy + 4, "text-anchor": "end", "font-size": 10, fill: css("--muted")}); t.textContent = p + "%"; s.appendChild(t); });
+  const step = Math.ceil(ms.length / Math.max(2, Math.floor((W - pl) / 64)));
+  const table = [["الشهر"].concat(keys.map(k => D.dims[di].values[k]))];
+  ms.forEach((m, i) => {
+    const tot = Object.values(by[m]).reduce((a, b) => a + b, 0) || 1; let acc = 0; const row = [D.months[m]];
+    keys.forEach(k => { const v = by[m][k] || 0, h = (H - pt - pb) * v / tot; row.push(fmt(100 * v / tot, 1));
+      if (h > 0) { const r = sv("rect", {x: pl + i * bw + 1, y: pt + (H - pt - pb) - acc - h, width: Math.max(1, bw - 2), height: Math.max(0, h - 2), fill: series(k)}); s.appendChild(r); attachTip(box, r, D.months[m] + " · " + D.dims[di].values[k] + ": " + fmt(100 * v / tot, 1) + "%"); }
+      acc += h; });
+    table.push(row);
+    if (i % step === 0 || i === ms.length - 1) { const t = sv("text", {x: pl + i * bw + bw / 2, y: H - 8, "text-anchor": "middle", "font-size": 10, fill: css("--muted")}); t.textContent = D.months[m]; s.appendChild(t); }
+  });
+  box.appendChild(s);
+  const lg = el("div", {class: "legend"}); keys.forEach(k => { const sp = el("span"); const i = el("i"); i.style.background = series(k); sp.appendChild(i); sp.appendChild(document.createTextNode(D.dims[di].values[k])); lg.appendChild(sp); }); box.appendChild(lg);
+  return table;
+}
+function tableEl(t, numericFrom = 1) {
+  const tb = el("table"), th = el("tr");
+  t[0].forEach((h, i) => th.appendChild(el("th", i >= numericFrom ? {class: "n"} : {}, h)));
+  tb.appendChild(th);
+  t.slice(1).forEach(r => { const tr = el("tr"); r.forEach((c, i) => tr.appendChild(el("td", i >= numericFrom && /^[-\d.,% ]+$/.test(String(c)) ? {class: "n"} : {}, String(c)))); tb.appendChild(tr); });
+  const w = el("div", {class: "tablewrap"}); w.appendChild(tb); return w;
+}
+const dimIndex = name => D.dims.findIndex(d => d.label === name || d.label === (name || "").trim());
+
+// ---------- render ----------
+function render() {
+  const R = rows();
+  const K = $("#kpis"); K.innerHTML = "";
+  (C.kpis || []).slice(0, 4).forEach(k => {
+    const [v, d, u] = kpiValue(k, R), c = el("div", {class: "card kpi"});
+    c.appendChild(el("div", {class: "l"}, k.label));
+    const vv = el("span", {class: "v"}, fmt(v, d) + (u ? " " + u : "")); c.appendChild(vv);
+    c.appendChild(el("div", {class: "src"}, (k.source || "") + " · " + fmt(R.length) + " صف"));
+    K.appendChild(c);
+  });
+  const S = $("#sections"); S.innerHTML = "";
+  (C.sections || []).forEach(sec => {
+    const c = el("section", {class: "card"}); c.appendChild(el("h2", {}, sec.question));
+    const box = el("div", {class: "chart"}); c.appendChild(box); S.appendChild(c);
+    const [kind, arg] = String(sec.chart || "trend").split(":");
+    let t;
+    if (kind === "trend") t = trend(box, R);
+    else if (kind === "bar" && dimIndex(arg) >= 0) t = bars(box, R, dimIndex(arg));
+    else if (kind === "share" && dimIndex(arg) >= 0) t = share(box, R, dimIndex(arg));
+    else box.appendChild(el("div", {class: "sub"}, "GAP: نوع الرسم أو الفلتر «" + sec.chart + "» مش موجود بالإعداد."));
+    if (sec.insight) c.appendChild(el("div", {class: "insight"}, sec.insight));
+    if (t) { const tw = tableEl(t); tw.hidden = true; const b = el("button", {class: "toggle", type: "button"}, "اعرض كجدول"); b.onclick = () => { tw.hidden = !tw.hidden; b.textContent = tw.hidden ? "اعرض كجدول" : "خبّي الجدول"; }; c.appendChild(b); c.appendChild(tw); }
+  });
+}
+// static parts: alerts, analysis tables, quality, gaps
+if ((C.alerts || []).length) {
+  const a = $("#alerts"); a.hidden = false; a.appendChild(el("h2", {}, "تنبيهات"));
+  a.lastChild.appendChild(el("span", {class: "tag"}, " من التحليل الكامل، ما بتتغير مع الفلاتر"));
+  const ol = el("ol"); C.alerts.slice(0, 3).forEach(x => ol.appendChild(el("li", {}, x.text + (x.action ? " ← " + x.action : "")))); a.appendChild(ol);
+}
+(C.tables || []).forEach(tb => {
+  const c = el("section", {class: "card"}), h = el("h2", {}, tb.question); h.appendChild(el("span", {class: "tag"}, " ما بيتغير مع الفلاتر")); c.appendChild(h);
+  c.appendChild(tableEl([tb.columns].concat(tb.rows)));
+  if (tb.insight) c.appendChild(el("div", {class: "insight"}, tb.insight));
+  if (tb.source) c.appendChild(el("div", {class: "src sub"}, "المصدر: " + tb.source));
+  $("#tables").appendChild(c);
+});
+if (D.quality.length) { const q = $("#quality"); q.hidden = false; q.querySelector(".tablewrap").appendChild(tableEl([["الخطوة", "عدد الصفوف"]].concat(D.quality.map(r => [r[0], fmt(r[1])])))); }
+if ((C.gaps || []).length) { const g = $("#gaps"); g.hidden = false; const ul = el("ul", {class: "gaps"}); C.gaps.forEach(x => ul.appendChild(el("li", {}, x))); g.appendChild(ul); }
+$("#foot").textContent = "كل رقم بهاللوحة محسوب من البيانات النظيفة. المجموع الكامل: " + fmt(D.total) + " " + cur + " · " + fmt(D.rows.length) + " صف.";
+render();
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+</script>
+</body>
+</html>

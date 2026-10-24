@@ -1,0 +1,146 @@
+"""Build one self-contained, filterable Arabic dashboard (HTML) from the clean CSVs of 1-da-check.
+
+Usage: python3 build_dashboard.py <clean_dir> <config.json> <out.html>
+Standard library only. No CDN, no internet needed: charts are drawn as SVG by plain JavaScript.
+The config (written by Claude from the brief) says which sheet is the fact table, how one row's value
+is computed, which columns are filters, the KPIs, the sections and their questions. Full spec and an
+example: ../references/dashboard-config.md. Every number in the file is recomputed in the browser when
+a filter changes; tables from the analysis are marked as not filterable.
+"""
+import sys, os, csv, json, re
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TEMPLATE = os.path.join(HERE, "..", "references", "template.html")
+PRIVATE = re.compile(r"name|email|e-mail|phone|mobile|whatsapp|اسم|ايميل|إيميل|بريد|جوال|هاتف|موبايل", re.I)
+MAX_ROWS = 100000
+
+
+def stop(ar, en):
+    print("STOP: %s\n      %s" % (ar, en))
+    sys.exit(2)
+
+
+def safe_name(name):
+    return re.sub(r"[^\w-]+", "-", str(name)).strip("-") or "sheet"
+
+
+def num(v):
+    try:
+        return float(str(v).replace(",", ""))
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def read(clean_dir, sheet):
+    path = os.path.join(clean_dir, safe_name(sheet) + ".csv")
+    if not os.path.isfile(path):
+        stop("ما في ورقة «%s» بالبيانات النظيفة (%s)." % (sheet, clean_dir), "Missing sheet CSV: %s" % path)
+    with open(path, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def need(row, col, sheet):
+    if col not in row:
+        stop("ما في عمود «%s» بورقة «%s». الأعمدة: %s" % (col, sheet, "، ".join(row)), "Unknown column: %s" % col)
+
+
+def value_of(r, spec):
+    if "column" in spec:
+        return num(r[spec["column"]])
+    v = 1.0
+    for c in spec.get("multiply", []):
+        v *= num(r[c])
+    if spec.get("discount_pct"):
+        v *= 1 - num(r[spec["discount_pct"]]) / 100
+    return v
+
+
+def quality_rows(clean_dir):
+    path = os.path.join(clean_dir, "cleaning-log.md")
+    out = []
+    if os.path.isfile(path):
+        for line in open(path, encoding="utf-8"):
+            m = re.match(r"\|\s*([^|]+?)\s*\|\s*(\d+)\s*\|", line)
+            if m and ":" in m.group(1):
+                out.append([m.group(1), int(m.group(2))])
+    return out
+
+
+def main():
+    if len(sys.argv) < 4:
+        print(__doc__)
+        sys.exit(1)
+    clean_dir, cfg_path, out = sys.argv[1:4]
+    try:
+        cfg = json.load(open(cfg_path, encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        stop("ملف إعداد اللوحة مش مقروء: %s" % e, "Config unreadable")
+    fact = cfg["fact"]
+    rows = read(clean_dir, fact["sheet"])
+    if not rows:
+        stop("ورقة «%s» فاضية." % fact["sheet"], "Fact sheet is empty")
+    if len(rows) > MAX_ROWS:
+        stop("الورقة فيها أكثر من %d صف. قصّر الفترة بالإعداد (from) وجرّب." % MAX_ROWS, "Too many rows")
+    first = rows[0]
+    for c in [fact["date"]] + [c for c in fact["value"].get("multiply", [])] + [fact["value"].get("column"), fact["value"].get("discount_pct"), fact.get("order_id"), fact.get("units")]:
+        if c:
+            need(first, c, fact["sheet"])
+
+    dims, lookups = [], []
+    for d in cfg.get("filters", [])[:3]:
+        col = d["column"]
+        if PRIVATE.search(col):
+            stop("العمود «%s» شكله بيانات شخصية، وما بيدخل اللوحة." % col, "Personal-data column refused: %s" % col)
+        if d.get("from_sheet"):
+            other = read(clean_dir, d["from_sheet"])
+            need(other[0], col, d["from_sheet"]); need(other[0], d["key"], d["from_sheet"]); need(first, d["key"], fact["sheet"])
+            lookups.append({r[d["key"]]: r[col] for r in other})
+        else:
+            need(first, col, fact["sheet"])
+            lookups.append(None)
+        dims.append({"label": d.get("label", col), "column": col, "key": d.get("key")})
+
+    months, dvals, orders = [], [[] for _ in dims], {}
+    idx = lambda lst, v: lst.index(v) if v in lst else (lst.append(v) or len(lst) - 1)
+    data, total = [], 0.0
+    for r in rows:
+        m = str(r[fact["date"]])[:7]
+        if fact.get("from") and m < fact["from"]:
+            continue
+        rec = [idx(months, m)]
+        for i, d in enumerate(dims):
+            v = lookups[i].get(r[d["key"]], "GAP") if lookups[i] is not None else r[d["column"]]
+            rec.append(idx(dvals[i], v or "GAP"))
+        val = value_of(r, fact["value"])
+        total += val
+        rec.append(round(val, 2))
+        rec.append(round(num(r[fact["units"]]), 2) if fact.get("units") else 0)
+        rec.append(orders.setdefault(r[fact["order_id"]], len(orders)) if fact.get("order_id") else -1)
+        data.append(rec)
+    # months sorted, remap
+    order = sorted(range(len(months)), key=lambda i: months[i])
+    remap = {old: new for new, old in enumerate(order)}
+    months = [months[i] for i in order]
+    for rec in data:
+        rec[0] = remap[rec[0]]
+
+    payload = {
+        "cfg": {k: cfg.get(k) for k in ("title", "reader", "decision", "period", "updated", "currency", "assumptions",
+                                         "kpis", "sections", "tables", "alerts", "gaps", "colors", "lang")},
+        "dims": [{"label": d["label"], "values": dvals[i]} for i, d in enumerate(dims)],
+        "months": months,
+        "rows": data,
+        "quality": quality_rows(clean_dir),
+        "total": round(total, 2),
+    }
+    html = open(TEMPLATE, encoding="utf-8").read()
+    blob = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    html = html.replace("/*__DATA__*/null", blob)
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    open(out, "w", encoding="utf-8").write(html)
+    print("dashboard written: %s" % out)
+    print("rows=%d months=%d total=%s (must match the analysis)" % (len(data), len(months), round(total)))
+
+
+if __name__ == "__main__":
+    main()
