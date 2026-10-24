@@ -1,4 +1,4 @@
-# Claude for Builders · Employees v2 · كلود للبنّائين
+# Claude for Builders · Employees v2 · كلود Claude للبنّائين
 Three simple Cowork plugins from Entrepreneurs Oasis (واحة روّاد الأعمال): `eo-pa` المساعد الشخصي التنفيذي, `eo-da` محلل البيانات, `eo-sms` أخصائي السوشيال ميديا.
 
 ## Install
