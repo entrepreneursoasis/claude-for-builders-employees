@@ -1,0 +1,18 @@
+# Simulated Cowork runs · 2026-10-25
+Each run: a fresh agent with no other context, the unzipped plugin (from `dist/eo-xx.zip`) and the unzipped Noor practice folder (`dist/eo-xx-noor-practice.zip`). It typed the commands in order and followed the command and SKILL.md files to the letter. Google tools were not connected, so the PA run used the offline fallbacks (inbox export, .ics, Drive files in `input/data/`). Findings were fixed the same day; the list below is what each run proved.
+
+| Employee | Commands | Plan bar (00-PLAN section 3) | Result |
+|---|---|---|---|
+| DA | 0 to 4, about 4 min | 35 duplicates, 60 blank cities, 8 negatives, 6 zero prices, 45 spellings; net revenue 856,830 AED; TikTok 9.2% to 29.7%; ROAS under 1 everywhere (0.29 to 0.58); SK-001 0.5 months; dashboard total matches; brief with 3 findings, 1 decision, score | all PASS |
+| PA | 0, triage (Sun 25), weekly (Sun 25), CEO brief (Thu 29), about 8.5 min | triage vs `golden/pa/expected-triage.md` on #1 to #19; weekly star rows and the «جاهزة ٩٠٪» contradiction; Thursday brief lines from the answer key | triage 19 of 19 in the expected or accepted bucket; contradiction caught (TikTok row «خطر», 90% not used); brief has E5, E6, serum 8 days, 4 of 5 influencers, invoice PG-2291, Mazen's final plan |
+| SMs | 0 to 4, about 5.5 min | 3 posts with hook in line 1 and one CTA, numbers only from the facts file; infographic and 8-slide carousel at 1080x1350, RTL, brand colours; week plan on brief days; nothing published | all PASS; renders checked by eye |
+
+## Fixed from these runs
+- Dashboard counted 8 returns as orders (7,919, now 7,911 like the analysis); KPI cards now show change against the previous period.
+- The shipped dashboard example carried Noor's answers: now placeholders.
+- Add-ons were picked up by tool name; this Mac has live GoHighLevel social tools. Add-ons now need to be named in the brief or by the student, and the account is shown and confirmed first.
+- Start commands: plugin template is the one read allowed outside the folder; employee name taken from the brief; K16 to K18 cards now in every START-HERE.md.
+- Triage puts «أول شي تعمله الحين» on line 1 (Reem's Q7); drafts may ask for a date, never promise one.
+- CEO brief: first run reads from the start of yesterday; local Drive files use their modified date.
+- Light brand colours never carry text or numbers on a light background; source lines larger for phones; which post becomes the infographic is defined.
+- Practice data: inbox export now dates every email and lists the newsletters; all four Drive seed folders included; offer.md filled from the seed only.
