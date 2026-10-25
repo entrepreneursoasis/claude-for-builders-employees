@@ -23,3 +23,11 @@ Ran exactly what the practice `START-HERE.md` lists, then one triage per morning
 - CEO brief: first run reads from the start of yesterday; local Drive files use their modified date.
 - Light brand colours never carry text or numbers on a light background; source lines larger for phones; which post becomes the infographic is defined.
 - Practice data: inbox export now dates every email and lists the newsletters; all four Drive seed folders included; offer.md filled from the seed only.
+
+## Customize command runs (v2.1.0)
+Fresh agents ran `/9-xx-customize` from the 2.1.0 zips on the practice folders, one per choice:
+- SMs «خلّيه إلي من مجلدي»: table, «تمام», `deliverables/noor-SMs.plugin` 2.1.1; description starts with `noor-SMs`; every command and skill name kept.
+- PA «ثبّت اللي علّمته» in a new chat: the 3 rules from `deliverables/working/noor-coaching-*.md`, each in the right skill and section; all 31 safety lines word for word.
+- DA «بدّل أو زيد أداة» (HubSpot): address from the connector directory, added with `type` and `url` only; SalesMfast kept its two placeholders.
+All three packages then installed in an isolated Claude profile at 2.1.1 and validate. Fixed from these runs: the company prefix applies to every choice, a section column in the table, the coaching source order, rules that override a references file, shared files edited everywhere, partner and team names allowed, brand colours in make-it-mine, the experts kept unless asked, and the build prints the description.
+

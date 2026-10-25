@@ -17,6 +17,7 @@ Each command runs one skill in `skills/` (same number and name), written in five
 Connectors: see `CONNECTORS.md` (servers listed in `.mcp.json`).
 
 ## Setup
+One line in Claude Code: `/plugin install eo-pa --marketplace entrepreneursoasis/claude-for-builders-employees`
 1. Install: Customize, Plugins, Add, Add marketplace, Add from a repository, `entrepreneursoasis/claude-for-builders-employees`. Or upload `eo-pa.plugin` / `eo-pa.zip`.
 2. Working folder: unzip `eo-pa-workspace.zip` (empty) or `eo-pa-noor-practice.zip` (filled practice data), rename it, open it in Cowork. It holds `START-HERE.md`, `input/` (brief, context, references, data) and `deliverables/` (finished work, `drafts/`, `working/`).
 3. Connect the tools in `CONNECTORS.md` (Customize, Connectors). All optional fallbacks are files in `input/data/`.

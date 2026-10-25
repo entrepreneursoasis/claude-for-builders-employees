@@ -185,6 +185,7 @@ def build(copy_dir, out):
             z.write(os.path.join(copy_dir, rel), rel.replace(os.sep, "/"))
     print("OK   %s" % out)
     print("     %s · نسخة %s · كل القواعد سليمة" % (meta.get("name"), meta["version"]))
+    print("     الوصف: %s" % (meta.get("description") or "")[:60])
 
 
 def main():
