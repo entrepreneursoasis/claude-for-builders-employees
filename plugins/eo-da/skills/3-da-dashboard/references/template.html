@@ -39,6 +39,7 @@ h2{font-size:1.1rem;margin:0 0 8px}
 .kpi .v{font-size:1.6rem;font-weight:700;direction:ltr;unicode-bidi:isolate;display:inline-block}
 .kpi .l{color:var(--text2);font-size:.85rem}
 .kpi .src{color:var(--muted);font-size:.72rem;margin-top:4px}
+.kpi .chg{color:var(--text2);font-size:.78rem;direction:rtl}
 .alerts{border:1px solid var(--alert);background:var(--alert-bg);border-radius:12px;padding:12px 14px;margin-bottom:16px}
 .alerts ol{margin:6px 0 0;padding-inline-start:20px}
 .tag{font-size:.72rem;color:var(--muted);font-weight:400}
@@ -118,12 +119,18 @@ bar.appendChild(theme);
 // ---------- data ----------
 // row: [month, dim0, dim1, dim2..., value, units, order]
 const ND = D.dims.length, VI = 1 + ND, UI = VI + 1, OI = VI + 2;
-function rows() {
-  return D.rows.filter(r => r[0] >= state.from && r[0] <= state.to && state.dims.every((v, i) => v < 0 || r[1 + i] === v));
+function rows(from = state.from, to = state.to) {
+  return D.rows.filter(r => r[0] >= from && r[0] <= to && state.dims.every((v, i) => v < 0 || r[1 + i] === v));
+}
+function previous() {
+  // the same number of months right before the chosen period, or null when the data starts later
+  const len = state.to - state.from + 1;
+  return state.from - len >= 0 ? rows(state.from - len, state.from - 1) : null;
 }
 function kpiValue(k, R) {
   const sum = R.reduce((a, r) => a + r[VI], 0);
-  const orders = new Set(R.filter(r => r[OI] >= 0).map(r => r[OI])).size;
+  // a return (negative units or value) is not an order: same rule as the analysis
+  const orders = new Set(R.filter(r => r[OI] >= 0 && (r[UI] > 0 || (r[UI] === 0 && r[VI] > 0))).map(r => r[OI])).size;
   if (k.type === "sum") return [sum, 0, cur];
   if (k.type === "units") return [R.reduce((a, r) => a + r[UI], 0), 0, ""];
   if (k.type === "distinct") return [orders, 0, ""];
@@ -207,6 +214,8 @@ function render() {
     const [v, d, u] = kpiValue(k, R), c = el("div", {class: "card kpi"});
     c.appendChild(el("div", {class: "l"}, k.label));
     const vv = el("span", {class: "v"}, fmt(v, d) + (u ? " " + u : "")); c.appendChild(vv);
+    const P = previous(), pv = P ? kpiValue(k, P)[0] : 0;
+    c.appendChild(el("div", {class: "chg"}, P && pv ? (v >= pv ? "▲ " : "▼ ") + fmt(Math.abs(100 * (v - pv) / pv), 1) + "% مقابل الفترة اللي قبلها" : "ما في فترة سابقة للمقارنة"));
     c.appendChild(el("div", {class: "src"}, (k.source || "") + " · " + fmt(R.length) + " صف"));
     K.appendChild(c);
   });

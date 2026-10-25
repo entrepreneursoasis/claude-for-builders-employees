@@ -5,5 +5,5 @@ allowed-tools: Read, Write, Edit, Glob, Bash(python3:*), Bash(python:*), Bash(mk
 
 شغّل مهارة `4-da-brief` على مجلد الشغل الحالي.
 إذا اسم المهارة تغيّر بالتخصيص، استعمل المهارة اللي اسمها بينتهي بـ `da-brief`.
-المصدر الوحيد للأرقام: أحدث ملف أجوبة من `/2-da-analyze` بـ `deliverables/`. إذا مش موجود، قول بسطر: «شغّل /2-da-analyze أول».
+المصدر الوحيد للأرقام: أحدث ملف أجوبة من `/2-da-analyze` بـ `deliverables/working/`. إذا مش موجود، قول بسطر: «شغّل /2-da-analyze أول».
 الورقة بتنحفظ بـ `deliverables/`. ما بتنرسل لحدا.

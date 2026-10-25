@@ -11,7 +11,7 @@ so nothing is cleaned silently. Rules file (all keys optional):
   "blank_to": {"Sales": {"City": "Unknown"}}             # whatever is still blank after fill
 }
 Negative numbers are never changed: they are counted and kept (they are often returns).
-Always, without a rule: columns that hold personal data (names, emails, phones, IDs) are dropped from the
+Always, without a rule: columns that hold personal data (names, emails, phones, national IDs, passports, IBANs) are dropped; customer or order codes like C1001 stay from the
 outputs, and dates written as text (15/01/2025, 2025/1/15) become ISO (2025-01-15). Both are logged.
 """
 import sys, os, csv, json, re, collections
