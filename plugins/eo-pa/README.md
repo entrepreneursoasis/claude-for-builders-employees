@@ -7,6 +7,7 @@ Triages the inbox into four buckets with draft replies in the founder's voice, w
 ## Components
 | Command | What it does |
 |---|---|
+| `/9-pa-customize` | Guided customize: make it mine, lock in coaching, or swap a tool; packages a checked `.plugin` |
 | `/0-pa-start` | Seven questions, folder and connector check |
 | `/1-pa-triage` | Inbox in four buckets plus draft replies; optional days and as-of date |
 | `/2-pa-ceo-brief` | One-page morning brief; runs as a scheduled task with connectors only |
@@ -24,6 +25,7 @@ Connectors: see `CONNECTORS.md` (servers listed in `.mcp.json`).
 Run `/0-pa-start`, then the numbered commands in order. Outputs go only to `deliverables/`, named `[topic]-[type]-[YYYY-MM-DD]`, and reruns never overwrite (`-2`, `-3`).
 
 ## Customization
+- Easy route: `/9-pa-customize`. It reads only the working folder, shows a change table, and after «تمام» edits a copy, checks it (names, safety rules, the expert gate, no secrets) and packages `deliverables/[topic]-XX.plugin` to accept. The installed plugin is never edited in place.
 - K16 in Customize: personalise voice, rules and check from the working folder. The plugin keeps its name; the company name goes at the start of the description.
 - K17 in the chat, then K18 in Customize: lock coached rules into the skill they belong to.
 - Swap a connector: see `CONNECTORS.md`.

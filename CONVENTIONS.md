@@ -16,3 +16,4 @@ Source of truth for scope: AINE-Assets/13-employees-v2/00-PLAN.md.
 - No secrets, client names, SMOrchestra-internal paths or Mamoun's private data in any file. Example data (Noor Beauty) lives in `tests/` or is labelled as an example; skill text uses placeholders, never Noor's numbers.
 - Visuals default to the neutral palette in the templates when the student gives no brand colours; never Entrepreneurs Oasis or any other brand's colours.
 - Scripts print UTF-8 (they reconfigure stdout) and stop with one `STOP:` line in Arabic and English, never a traceback.
+- Customizing by command (`/9-xx-customize`): copy the installed plugin into `deliverables/working/`, edit only the copy, and package it with `package_plugin.py build`, which refuses on any renamed command or skill, changed plugin name, altered safety line, missing expert gate, connector beyond a directory URL or `${PLACEHOLDER}` header, token, or bare `Bash`. Never edit an installed plugin in place.

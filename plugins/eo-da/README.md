@@ -7,6 +7,7 @@ Takes a messy Excel or CSV file to a one-page decision: checks and cleans the da
 ## Components
 | Command | What it does |
 |---|---|
+| `/9-da-customize` | Guided customize: make it mine, lock in coaching, or swap a tool; packages a checked `.plugin` |
 | `/0-da-start` | Seven questions, folder and connector check |
 | `/1-da-check` | What is broken in the data and what was fixed, with a log |
 | `/2-da-analyze` | The five questions answered; every number computed and sourced |
@@ -25,6 +26,7 @@ Connectors: see `CONNECTORS.md` (servers listed in `.mcp.json`).
 Run `/0-da-start`, then the numbered commands in order. Outputs go only to `deliverables/`, named `[topic]-[type]-[YYYY-MM-DD]`, and reruns never overwrite (`-2`, `-3`).
 
 ## Customization
+- Easy route: `/9-da-customize`. It reads only the working folder, shows a change table, and after «تمام» edits a copy, checks it (names, safety rules, the expert gate, no secrets) and packages `deliverables/[topic]-XX.plugin` to accept. The installed plugin is never edited in place.
 - K16 in Customize: personalise voice, rules and check from the working folder. The plugin keeps its name; the company name goes at the start of the description.
 - K17 in the chat, then K18 in Customize: lock coached rules into the skill they belong to.
 - Swap a connector: see `CONNECTORS.md`.

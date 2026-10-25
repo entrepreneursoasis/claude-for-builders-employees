@@ -7,6 +7,7 @@ Prepares a LinkedIn week in the founder's voice: three posts on their pillars, a
 ## Components
 | Command | What it does |
 |---|---|
+| `/9-sms-customize` | Guided customize: make it mine, lock in coaching, or swap a tool; packages a checked `.plugin` |
 | `/0-sms-start` | Seven questions, folder, connector and browser check |
 | `/1-sms-write` | LinkedIn posts in the founder's voice, saved as drafts |
 | `/2-sms-infographic` | One 1080x1350 infographic, right to left, brand colours |
@@ -25,6 +26,7 @@ Connectors: see `CONNECTORS.md` (servers listed in `.mcp.json`).
 Run `/0-sms-start`, then the numbered commands in order. Outputs go only to `deliverables/`, named `[topic]-[type]-[YYYY-MM-DD]`, and reruns never overwrite (`-2`, `-3`).
 
 ## Customization
+- Easy route: `/9-sms-customize`. It reads only the working folder, shows a change table, and after «تمام» edits a copy, checks it (names, safety rules, the expert gate, no secrets) and packages `deliverables/[topic]-XX.plugin` to accept. The installed plugin is never edited in place.
 - K16 in Customize: personalise voice, rules and check from the working folder. The plugin keeps its name; the company name goes at the start of the description.
 - K17 in the chat, then K18 in Customize: lock coached rules into the skill they belong to.
 - Swap a connector: see `CONNECTORS.md`.

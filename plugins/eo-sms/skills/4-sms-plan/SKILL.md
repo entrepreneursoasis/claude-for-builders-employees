@@ -30,6 +30,7 @@ description: "جدول نشر الأسبوع لـ LinkedIn: كل منشور بي
 ## Output
 - `deliverables/[topic]-week-plan-[date].md`: الأعمدة: اليوم · التاريخ · الوقت · المحور · المنشور (أول سطر) · الملفات (أكثر من ملف: افصلهم بـ +) · مسودة بـ (يدوي / Metricool / SalesMfast).
 - `deliverables/[topic]-week-plan-[date].csv` بنفس الأعمدة.
+- علّمته شي بهالمحادثة (K17)؟ آخر سطر: «تبي تثبّت هالتعديلات؟ شغّل `/9-sms-customize` بنفس المحادثة.»
 
 ## Check
 جاوب بسطر لكل سؤال:
