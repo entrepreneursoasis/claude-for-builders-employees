@@ -3,7 +3,7 @@
 Usage: python3 make_tracker.py <rows.json> <out.xlsx>
 Standard library only. rows.json is a list of objects with these keys (all text, empty allowed):
   workstream, owner, status, blocker, since, days_stuck, last_update, next_step, decision, source
-status: ما بدأ · شغّال · متوقف · خطر · خلص · ما في تحديث موثق (with or without shadda). Any other
+status: ما بدأ · شغّال · بانتظار قرارك · متوقف · خطر · خلص · ما في تحديث موثق (with or without shadda). Any other
 status is kept as written, without a colour, and listed in one warning line.
 Sheet name and headers are Arabic; open it in Excel or Google Sheets.
 """
@@ -16,9 +16,9 @@ if hasattr(sys.stdout, "reconfigure"):
 COLS = [("workstream", "المسار", 22), ("owner", "المسؤول", 14), ("status", "الحالة", 16), ("blocker", "العائق", 34),
         ("since", "متوقف من", 12), ("days_stuck", "أيام التوقف", 11), ("last_update", "آخر تحديث", 36),
         ("next_step", "الخطوة الجاية", 30), ("decision", "قرار مطلوب منك", 28), ("source", "المصدر", 36)]
-STATUS = ["ما بدأ", "شغّال", "متوقف", "خطر", "خلص", "ما في تحديث موثق"]
+STATUS = ["ما بدأ", "شغّال", "بانتظار قرارك", "متوقف", "خطر", "خلص", "ما في تحديث موثق"]
 # fill colours per status (light, readable with black text); style ids start at 2
-FILL = {"ما بدأ": "FFE5E7EB", "شغّال": "FFDBEAFE", "متوقف": "FFFECACA", "خطر": "FFFDE68A", "خلص": "FFD1FAE5", "ما في تحديث موثق": "FFE5E7EB"}
+FILL = {"ما بدأ": "FFE5E7EB", "بانتظار قرارك": "FFE9D5FF", "شغّال": "FFDBEAFE", "متوقف": "FFFECACA", "خطر": "FFFDE68A", "خلص": "FFD1FAE5", "ما في تحديث موثق": "FFE5E7EB"}
 
 
 def stop(ar, en):

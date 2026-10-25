@@ -6,7 +6,7 @@ Source of truth for scope: AINE-Assets/13-employees-v2/00-PLAN.md.
 - Commands pre-approve only `Bash(python3:*)`, `Bash(python:*)`, `Bash(mkdir:*)`, `Bash(ls:*)`. Any other shell command asks the student. Start commands copy only what is missing and never write over an existing file.
 - SKILL.md is short and plainly sectioned so Cowork's Customize can rewrite it: `## Voice` · `## Rules` · `## Steps` · `## Output` · `## Check`. Put long material in `references/`, repeatable maths in `scripts/` (Python 3 stdlib only, openpyxl allowed for xlsx).
 - Read `input/brief.md` and `input/context/` first. If brief.md is empty (no text under any «جوابك:» up to the next heading): one line saying so and offer `/0-<code>-start`.
-- Write only into `deliverables/` or `deliverables/drafts/`, names `[topic]-[type]-[YYYY-MM-DD]`.
+- Write only into `deliverables/` (finished work), `deliverables/drafts/` (needs approval) or `deliverables/working/` (behind the scenes), names `[topic]-[type]-[YYYY-MM-DD]`. Never write over an existing file: add `-2`, `-3`, so a rerun after K17 can be compared.
 - Never send, publish, move or delete. Gmail replies are drafts. SalesMfast and Metricool get drafts or posts-for-review only. Ask before acting stays on.
 - No invented numbers, names, dates or sources: write `GAP:` and what is missing.
 - `## Check` ends every run: the 3 questions «حقق الهدف؟ · كل رقم إله مصدر من ملفاتك؟ · في شي ما بتقدر تتتبّعه؟», then a score out of 10 with one line to reach 10. The criterion from brief.md question 7 is part of the score.
