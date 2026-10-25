@@ -10,6 +10,7 @@ from pathlib import Path
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+FONT_CSS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "cairo.css")
 
 
 def find_browser():
@@ -53,11 +54,17 @@ def main():
         sys.exit(0)
     if os.path.isfile(out):
         os.remove(out)  # our own previous picture: a failed run must never leave an old one behind
+    page = open(html, encoding="utf-8").read()
+    if os.path.isfile(FONT_CSS):
+        page = page.replace("<head>", "<head>\n<style>%s</style>" % open(FONT_CSS, encoding="utf-8").read(), 1)
+    shot = os.path.join(tempfile.mkdtemp(), os.path.basename(html))
+    open(shot, "w", encoding="utf-8").write(page)
+    print("ثواني وبتطلع الصورة...")
     profile = tempfile.mkdtemp()
     try:
         rc = subprocess.run([browser, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
                              "--user-data-dir=" + profile, "--virtual-time-budget=4000", "--window-size=1280,2400",
-                             "--screenshot=" + out, Path(html).as_uri()], capture_output=True, timeout=120).returncode
+                             "--screenshot=" + out, Path(shot).as_uri()], capture_output=True, timeout=120).returncode
     except subprocess.TimeoutExpired:
         rc = -1
     finally:

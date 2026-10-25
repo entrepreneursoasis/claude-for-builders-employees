@@ -7,7 +7,7 @@ status: ما بدأ · شغّال · متوقف · خطر · خلص · ما في
 status is kept as written, without a colour, and listed in one warning line.
 Sheet name and headers are Arabic; open it in Excel or Google Sheets.
 """
-import sys, re, json, zipfile
+import sys, os, re, json, zipfile
 from xml.sax.saxutils import escape
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -35,8 +35,11 @@ def col_letter(i):
     return s
 
 
+BAD_XML = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")  # text from .docx can carry these; Excel rejects them
+
+
 def cell(ref, text, style=0):
-    t = escape(str(text if text is not None else ""))
+    t = escape(BAD_XML.sub(" ", str(text if text is not None else "")))
     return '<c r="%s" t="inlineStr" s="%d"><is><t xml:space="preserve">%s</t></is></c>' % (ref, style, t)
 
 
@@ -104,6 +107,8 @@ def main():
         "xl/worksheets/sheet1.xml": sheet,
         "xl/styles.xml": styles,
     }
+    folder = os.path.dirname(os.path.abspath(sys.argv[2]))
+    os.makedirs(folder, exist_ok=True)
     with zipfile.ZipFile(sys.argv[2], "w", zipfile.ZIP_DEFLATED) as z:
         for name, data in files.items():
             z.writestr(name, data)

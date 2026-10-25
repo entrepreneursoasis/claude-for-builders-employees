@@ -16,6 +16,7 @@ if hasattr(sys.stdout, "reconfigure"):
 NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
       "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships"}
 EPOCH = datetime.datetime(1899, 12, 30)
+PERCENT_CELLS = collections.Counter()  # (sheet, column index) -> cells stored as Excel percent
 
 
 def col_index(ref):
@@ -35,7 +36,7 @@ def read_xlsx(path):
     wb = ET.fromstring(z.read("xl/workbook.xml"))
     rels = ET.fromstring(z.read("xl/_rels/workbook.xml.rels"))
     target = {r.get("Id"): r.get("Target") for r in rels}
-    date_styles = set()
+    date_styles, pct_styles = set(), set()
     if "xl/styles.xml" in z.namelist():
         st = ET.fromstring(z.read("xl/styles.xml"))
         custom = {n.get("numFmtId"): n.get("formatCode", "") for n in st.iter("{%s}numFmt" % NS["m"])}
@@ -46,6 +47,8 @@ def read_xlsx(path):
                 code = custom.get(fid, "")
                 if fid in {"14", "15", "16", "17", "22"} or re.search(r"[dy]{2}", code.lower()):
                     date_styles.add(i)
+                elif fid in {"9", "10"} or "%" in code:
+                    pct_styles.add(i)
     sheets = {}
     for s in wb.find("m:sheets", NS):
         rid = s.get("{%s}id" % NS["r"])
@@ -75,6 +78,10 @@ def read_xlsx(path):
                         continue
                     if int(c.get("s", "0")) in date_styles:
                         val = (EPOCH + datetime.timedelta(days=num)).date().isoformat()
+                    elif int(c.get("s", "0")) in pct_styles:
+                        num = round(num * 100, 9)  # Excel shows 0.1 as 10%: keep what the founder sees
+                        PERCENT_CELLS[(s.get("name"), col_index(c.get("r")))] += 1
+                        val = int(num) if num.is_integer() else num
                     else:
                         val = int(num) if num.is_integer() else num
                 vals[col_index(c.get("r"))] = val
@@ -125,7 +132,16 @@ def fail(ar, en):
 
 
 def load_any(path):
-    """Read .xlsx/.xlsm/.csv with a plain message for every common failure."""
+    """Read .xlsx/.xlsm/.csv, or a folder of them (each file or sheet becomes one sheet), with a plain message for every common failure."""
+    if os.path.isdir(path):
+        files = sorted(f for f in os.listdir(path) if f.lower().endswith((".xlsx", ".xlsm", ".csv")))
+        if not files:
+            fail("المجلد %s ما فيه ملفات xlsx أو CSV." % path, "No xlsx or csv files in folder")
+        sheets = {}
+        for f in files:
+            for name, rows in load_any(os.path.join(path, f)).items():
+                sheets[name if name not in sheets else "%s-%s" % (os.path.splitext(f)[0], name)] = rows
+        return sheets
     if not os.path.isfile(path):
         fail("ما لقيت الملف: %s. تأكد إنه بمجلد input/data واسمه صح." % path, "File not found: %s" % path)
     low = path.lower()
@@ -170,9 +186,27 @@ def norm(t):
 
 
 # column names that hold personal data: never copied to outputs, never used as a dashboard filter
-PRIVATE = re.compile(r"^((customer|client|contact|full|first|last)\s*_?)?name$|e-?mail|phone|mobile|whatsapp|"
-                     r"national.?id|passport|iban|card.?number|اسم العميل|اسم الزبون|اسم الزبونة|^الاسم$|^اسم$|"
+PRIVATE = re.compile(r"^(customer|client|contact|full|first|last)\s*_?name$|e-?mail|phone|mobile|whatsapp|"
+                     r"national.?id|passport|iban|card.?number|اسم العميل|اسم الزبون|اسم الزبونة|"
                      r"ايميل|إيميل|البريد|جوال|هاتف|موبايل|واتساب|هوية|جواز|آيبان", re.I)
+BARE_NAME = re.compile(r"^(name|الاسم|اسم)$", re.I)
+PEOPLE_SHEET = re.compile(r"customer|client|contact|lead|member|عميل|عملاء|زبون|زبائن|مشترك", re.I)
+
+
+def is_private(column, sheet="", header=()):
+    """Personal-data column? A bare "Name" counts only in a customers-like sheet or next to phone/email columns."""
+    if PRIVATE.search(column):
+        return True
+    return bool(BARE_NAME.match(column.strip())) and (bool(PEOPLE_SHEET.search(sheet)) or any(PRIVATE.search(h) for h in header))
+
+
+def unique_headers(header):
+    """Total, Total -> Total, Total_2: a repeated header would otherwise hide a column."""
+    seen, out = collections.Counter(), []
+    for h in header:
+        seen[h] += 1
+        out.append(h if seen[h] == 1 else "%s_%d" % (h, seen[h]))
+    return out
 
 
 def profile(name, rows):
@@ -182,6 +216,8 @@ def profile(name, rows):
     header = [str(h).strip() if h is not None and str(h).strip() else "col_%d" % i for i, h in enumerate(rows[hi])]
     width = max(len(header), max((len(r) for r in rows), default=0))
     header += ["col_%d" % i for i in range(len(header), width)]
+    renamed = sum(1 for a, b in zip(header, unique_headers(header)) if a != b)
+    header = unique_headers(header)
     body = [list(r) + [None] * (width - len(r)) for r in rows[hi + 1:]]
     dup = sum(c - 1 for c in collections.Counter(tuple(r) for r in body).values() if c > 1)
     cols = []
@@ -193,8 +229,10 @@ def profile(name, rows):
         dates = [v for v in vals if isinstance(v, str) and re.fullmatch(r"\d{4}-\d{2}(-\d{2})?", v)]
         text_dates = [v for v in vals if isinstance(v, str) and re.fullmatch(r"\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|\d{4}/\d{1,2}/\d{1,2}", v.strip())]
         info = {"column": h, "blanks": blanks}
-        if PRIVATE.search(h):
+        if is_private(h, name, header):
             info["personal_data"] = True
+        if PERCENT_CELLS.get((name, i)):
+            info["percent_cells"] = PERCENT_CELLS[(name, i)]
         errors = sum(1 for v in vals if isinstance(v, str) and v.startswith("#") and v.endswith(("!", "?", "A")))
         if errors:
             info["formula_errors"] = errors
@@ -223,6 +261,8 @@ def profile(name, rows):
     out = {"sheet": name, "rows": len(body), "columns": len(header), "exact_duplicate_rows": dup, "profile": cols}
     if hi:
         out["header_row"] = hi + 1
+    if renamed:
+        out["duplicate_headers_renamed"] = renamed
     return out
 
 
@@ -247,7 +287,8 @@ def main():
                 line += " %s to %s" % (c["first"], c["last"])
             if c.get("type") == "text":
                 line += " distinct=%s" % c["distinct"]
-            for flag, label in (("personal_data", "PERSONAL DATA: not copied to outputs"), ("formula_errors", "formula errors"), ("dates_as_text", "dates written as text")):
+            for flag, label in (("personal_data", "PERSONAL DATA: not copied to outputs"), ("formula_errors", "formula errors"), ("dates_as_text", "dates written as text"),
+                                ("percent_cells", "Excel percent cells read as shown (0.1 = 10)")):
                 if c.get(flag):
                     line += "  [%s%s]" % (label, "" if c[flag] is True else ": %s" % c[flag])
             print(line)

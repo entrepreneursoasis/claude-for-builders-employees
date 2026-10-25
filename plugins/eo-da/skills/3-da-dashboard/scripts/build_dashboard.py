@@ -14,9 +14,17 @@ if hasattr(sys.stdout, "reconfigure"):
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE = os.path.join(HERE, "..", "references", "template.html")
 # same list as 1-da-check/profile_data.py: "Product Name" or «اسم المنتج» are fine, a customer's name is not
-PRIVATE = re.compile(r"^((customer|client|contact|full|first|last)\s*_?)?name$|e-?mail|phone|mobile|whatsapp|"
-                     r"national.?id|passport|iban|card.?number|اسم العميل|اسم الزبون|اسم الزبونة|^الاسم$|^اسم$|"
+PRIVATE = re.compile(r"^(customer|client|contact|full|first|last)\s*_?name$|e-?mail|phone|mobile|whatsapp|"
+                     r"national.?id|passport|iban|card.?number|اسم العميل|اسم الزبون|اسم الزبونة|"
                      r"ايميل|إيميل|البريد|جوال|هاتف|موبايل|واتساب|هوية|جواز|آيبان", re.I)
+BARE_NAME = re.compile(r"^(name|الاسم|اسم)$", re.I)
+PEOPLE_SHEET = re.compile(r"customer|client|contact|lead|member|عميل|عملاء|زبون|زبائن|مشترك", re.I)
+
+
+def is_private(column, sheet="", header=()):
+    if PRIVATE.search(column):
+        return True
+    return bool(BARE_NAME.match(column.strip())) and (bool(PEOPLE_SHEET.search(sheet)) or any(PRIVATE.search(h) for h in header))
 MAX_ROWS = 100000
 
 
@@ -56,7 +64,9 @@ def value_of(r, spec):
     for c in spec.get("multiply", []):
         v *= num(r[c])
     if spec.get("discount_pct"):
-        v *= 1 - num(r[spec["discount_pct"]]) / 100
+        v *= 1 - num(r[spec["discount_pct"]]) / 100  # 10 means 10%
+    if spec.get("discount_fraction"):
+        v *= 1 - num(r[spec["discount_fraction"]])  # 0.1 means 10%
     return v
 
 
@@ -80,21 +90,29 @@ def main():
         cfg = json.load(open(cfg_path, encoding="utf-8"))
     except (OSError, ValueError) as e:
         stop("ملف إعداد اللوحة مش مقروء: %s" % e, "Config unreadable")
+    if not isinstance(cfg, dict) or not isinstance(cfg.get("fact"), dict):
+        stop("ملف الإعداد لازم فيه \"fact\" (شوف references/dashboard-config.md).", "Config needs a fact block")
     fact = cfg["fact"]
+    missing = [k for k in ("sheet", "date", "value") if k not in fact]
+    if missing:
+        stop("\"fact\" ناقصه: %s" % "، ".join(missing), "fact missing keys")
     rows = read(clean_dir, fact["sheet"])
     if not rows:
         stop("ورقة «%s» فاضية." % fact["sheet"], "Fact sheet is empty")
     if len(rows) > MAX_ROWS:
         stop("الورقة فيها أكثر من %d صف. قصّر الفترة بالإعداد (from) وجرّب." % MAX_ROWS, "Too many rows")
     first = rows[0]
-    for c in [fact["date"]] + [c for c in fact["value"].get("multiply", [])] + [fact["value"].get("column"), fact["value"].get("discount_pct"), fact.get("order_id"), fact.get("units")]:
+    for c in [fact["date"]] + [c for c in fact["value"].get("multiply", [])] + [fact["value"].get("column"), fact["value"].get("discount_pct"), fact["value"].get("discount_fraction"), fact.get("order_id"), fact.get("units")]:
         if c:
             need(first, c, fact["sheet"])
 
     dims, lookups = [], []
     for d in cfg.get("filters", [])[:3]:
+        if not isinstance(d, dict) or not d.get("column"):
+            stop("كل فلتر لازم فيه \"column\".", "Filter needs a column")
         col = d["column"]
-        if PRIVATE.search(col):
+        src = d.get("from_sheet") or fact["sheet"]
+        if is_private(col, src, list((read(clean_dir, src)[0] if d.get("from_sheet") else first).keys())):
             stop("العمود «%s» شكله بيانات شخصية، وما بيدخل اللوحة." % col, "Personal-data column refused: %s" % col)
         if d.get("from_sheet"):
             other = read(clean_dir, d["from_sheet"])

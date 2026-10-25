@@ -13,6 +13,18 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 W, H = 1080, 1350
 MANUAL = "افتح %s بالمتصفح، وبعدين Print، Save as PDF (أو خذ لقطة شاشة للصورة)."
+FONT_CSS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "cairo.css")
+
+
+def with_embedded_font(html):
+    """A temporary copy of the page with Cairo embedded, so the picture never depends on the internet or system fonts."""
+    page = open(html, encoding="utf-8").read()
+    if os.path.isfile(FONT_CSS):
+        css = open(FONT_CSS, encoding="utf-8").read()
+        page = page.replace("<head>", "<head>\n<style>%s</style>" % css, 1)
+    tmp = os.path.join(tempfile.mkdtemp(), os.path.basename(html))
+    open(tmp, "w", encoding="utf-8").write(page)
+    return tmp
 
 
 def find_browser():
@@ -70,12 +82,19 @@ def main():
     if not os.path.isfile(html):
         print("STOP: ما لقيت الملف: %s" % html)
         sys.exit(2)
-    slides = int(sys.argv[sys.argv.index("--slides") + 1]) if "--slides" in sys.argv else 0
+    slides = 0
+    if "--slides" in sys.argv:
+        try:
+            slides = int(sys.argv[sys.argv.index("--slides") + 1])
+        except (IndexError, ValueError):
+            print("STOP: اكتب عدد الشرائح بعد --slides، مثال: --slides 8")
+            sys.exit(2)
     browser = find_browser()
     if not browser:
         print("ما في متصفح headless هون. " + MANUAL % os.path.basename(html))
         sys.exit(0)
-    url = Path(html).as_uri()  # percent-encodes spaces, # and Arabic folder names
+    print("ثواني وبتطلع الصور...")
+    url = Path(with_embedded_font(html)).as_uri()  # percent-encodes spaces, # and Arabic folder names
     stem = html[: html.rfind(".")]
     outs = []
     targets = [(url + "#slide-%d" % i, "%s-%02d.png" % (stem, i)) for i in range(1, slides + 1)] if slides else [(url, stem + ".png")]

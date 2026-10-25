@@ -16,7 +16,7 @@ outputs, and dates written as text (15/01/2025, 2025/1/15) become ISO (2025-01-1
 """
 import sys, os, csv, json, re, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from profile_data import load_any, fail, safe_name, header_index, as_number, ar_fold, PRIVATE
+from profile_data import load_any, fail, safe_name, header_index, as_number, ar_fold, is_private, unique_headers
 
 
 def norm(t):
@@ -72,7 +72,7 @@ def to_tables(sheets):
         h = [str(x).strip() if x is not None and str(x).strip() else "col_%d" % i for i, x in enumerate(rows[hi])]
         width = max(len(h), max((len(r) for r in rows), default=0))
         h += ["col_%d" % i for i in range(len(h), width)]
-        out[name] = (h, [list(r) + [None] * (width - len(r)) for r in rows[hi + 1:]])
+        out[name] = (unique_headers(h), [list(r) + [None] * (width - len(r)) for r in rows[hi + 1:]])
     return out
 
 
@@ -85,6 +85,13 @@ def main():
         rules = json.load(open(rules_path, encoding="utf-8"))
     except (OSError, ValueError) as e:
         fail("ملف قواعد التنظيف مش مقروء: %s" % e, "Rules file unreadable")
+    if not isinstance(rules, dict):
+        fail("ملف القواعد لازم يكون {...} بمفاتيح dedupe و normalize ... (شوف أول السكربت).", "Rules must be a JSON object")
+    for kind in ("fill_blank_from", "fix_zero_from"):
+        for rule in rules.get(kind, []):
+            missing = [k for k in ("sheet", "column", "from_sheet", "key") if not isinstance(rule, dict) or k not in rule]
+            if missing:
+                fail("قاعدة %s ناقصها: %s" % (kind, "، ".join(missing)), "Rule %s missing keys" % kind)
     T = to_tables(load_any(path))
     log = []
 
@@ -107,7 +114,7 @@ def main():
                 continue
             seen.add(k)
             keep.append(r)
-        log.append(("%s: exact duplicate rows removed" % name, len(rows) - len(keep)))
+        log.append(("%s: حذف الصفوف المكررة · exact duplicate rows removed" % name, len(rows) - len(keep)))
         T[name] = (h, keep)
 
     for name, cols in rules.get("normalize", {}).items():
@@ -125,7 +132,7 @@ def main():
                     if new != r[i]:
                         changed += 1
                         r[i] = new
-            log.append(("%s.%s: spellings unified (%d values left)" % (name, c, len(set(canon.values()))), changed))
+            log.append(("%s.%s: توحيد التهجئة، باقي %d قيم · spellings unified (%d values left)" % (name, c, len(set(canon.values())), len(set(canon.values()))), changed))
 
     for rule in rules.get("fill_blank_from", []):
         h, rows = table(rule["sheet"])
@@ -138,7 +145,7 @@ def main():
             if blank(r[i]) and not blank(lookup.get(r[k])):
                 r[i] = lookup[r[k]]
                 filled += 1
-        log.append(("%s.%s: blanks filled from %s" % (rule["sheet"], rule["column"], rule["from_sheet"]), filled))
+        log.append(("%s.%s: تعبئة الفراغات من %s · blanks filled from %s" % (rule["sheet"], rule["column"], rule["from_sheet"], rule["from_sheet"]), filled))
 
     for rule in rules.get("fix_zero_from", []):
         h, rows = table(rule["sheet"])
@@ -151,7 +158,7 @@ def main():
             if is_zero(r[i]) and as_number(lookup.get(r[k])) not in (None, 0):
                 r[i] = lookup[r[k]]
                 fixed += 1
-        log.append(("%s.%s: zero values replaced from %s" % (rule["sheet"], rule["column"], rule["from_sheet"]), fixed))
+        log.append(("%s.%s: تصحيح القيم الصفرية من %s · zero values replaced from %s" % (rule["sheet"], rule["column"], rule["from_sheet"], rule["from_sheet"]), fixed))
 
     for name, cols in rules.get("blank_to", {}).items():
         h, rows = table(name)
@@ -162,20 +169,20 @@ def main():
                 if blank(r[i]):
                     r[i] = val
                     n += 1
-            log.append(("%s.%s: still blank, set to %s" % (name, c, val), n))
+            log.append(("%s.%s: لسا فاضي، صار %s · still blank, set to %s" % (name, c, val, val), n))
 
     for name, (h, rows) in T.items():
         for i, c in enumerate(h):
             neg = sum(1 for r in rows if is_negative(r[i]))
             if neg:
-                log.append(("%s.%s: negative values kept as they are (check: returns?)" % (name, c), neg))
+                log.append(("%s.%s: قيم سالبة انتركت زي ما هي (مرتجعات؟) · negative values kept as they are (check: returns?)" % (name, c), neg))
 
     # always: personal-data columns out, text dates to ISO
     for name, (h, rows) in list(T.items()):
-        keep = [i for i, c in enumerate(h) if not PRIVATE.search(c)]
+        keep = [i for i, c in enumerate(h) if not is_private(c, name, h)]
         for i, c in enumerate(h):
             if i not in keep:
-                log.append(("%s.%s: personal-data column dropped from the outputs" % (name, c), len(rows)))
+                log.append(("%s.%s: عمود بيانات شخصية انشال من المخرجات · personal-data column dropped from the outputs" % (name, c), len(rows)))
         h2 = [h[i] for i in keep]
         rows2 = [[r[i] for i in keep] for r in rows]
         for i, c in enumerate(h2):
@@ -193,9 +200,9 @@ def main():
                         r[i] = iso
                     else:
                         bad += 1
-                log.append(("%s.%s: text dates turned into YYYY-MM-DD (%s)" % (name, c, "day/month" if order == "dmy" else "month/day"), changed))
+                log.append(("%s.%s: تواريخ مكتوبة كنص صارت YYYY-MM-DD (%s) · text dates turned into YYYY-MM-DD" % (name, c, "يوم/شهر" if order == "dmy" else "شهر/يوم"), changed))
                 if bad:
-                    log.append(("%s.%s: dates that could not be read, left as they are (GAP)" % (name, c), bad))
+                    log.append(("%s.%s: تواريخ ما انقرت، انتركت (GAP) · dates that could not be read" % (name, c), bad))
         T[name] = (h2, rows2)
 
     os.makedirs(out_dir, exist_ok=True)

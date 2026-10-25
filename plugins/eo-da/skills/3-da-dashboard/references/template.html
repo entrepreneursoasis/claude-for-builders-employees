@@ -249,6 +249,12 @@ if ((C.alerts || []).length) {
 if (D.quality.length) { const q = $("#quality"); q.hidden = false; q.querySelector(".tablewrap").appendChild(tableEl([["الخطوة", "عدد الصفوف"]].concat(D.quality.map(r => [r[0], fmt(r[1])])))); }
 if ((C.gaps || []).length) { const g = $("#gaps"); g.hidden = false; const ul = el("ul", {class: "gaps"}); C.gaps.forEach(x => ul.appendChild(el("li", {}, x))); g.appendChild(ul); }
 $("#foot").textContent = "كل رقم بهاللوحة محسوب من البيانات النظيفة. المجموع الكامل: " + fmt(D.total) + " " + cur + " · " + fmt(D.rows.length) + " صف.";
+// a link can preset filters: #f0=TikTok%20Shop&f1=Skincare (filter number = its order in the bar)
+decodeURIComponent(location.hash.slice(1)).split("&").forEach(p => {
+  const m = p.match(/^f(\d+)=(.+)$/); if (!m) return;
+  const di = +m[1], vi = D.dims[di] ? D.dims[di].values.indexOf(m[2]) : -1;
+  if (vi >= 0) { state.dims[di] = vi; dimS[di].value = vi; }
+});
 render();
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 150); });
 </script>

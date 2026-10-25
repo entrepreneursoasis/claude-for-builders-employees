@@ -16,7 +16,14 @@ SKIPPED = collections.Counter()  # non-numeric values group() left out, per colu
 def clean_dir():
     if os.environ.get("DA_CLEAN_DIR"):
         return os.environ["DA_CLEAN_DIR"]
-    found = sorted(glob.glob(os.path.join("deliverables", "working", "*-clean-data-*")), key=os.path.getmtime)
+    here, found = os.path.abspath("."), []
+    for _ in range(4):  # the working folder, or up to three folders above it
+        found = sorted(glob.glob(os.path.join(here, "deliverables", "working", "*-clean-data-*")), key=os.path.getmtime)
+        if found or os.path.basename(here) == "deliverables":
+            found = found or sorted(glob.glob(os.path.join(here, "working", "*-clean-data-*")), key=os.path.getmtime)
+        if found:
+            break
+        here = os.path.dirname(here)
     if not found:
         raise SystemExit("STOP: ما في بيانات نظيفة بـ deliverables/working. شغّل /1-da-check أول.\n      No clean data: run /1-da-check first")
     return found[-1]

@@ -20,4 +20,5 @@ Claude بيكتبه من الموجز، والسكربت `build_dashboard.py` ب
 | `colors` | ألوان الهوية (اختياري) | `{"primary": "#4A1E3F", "alert": "#C0392B"}` |
 
 جودة البيانات بتنقرا لحالها من `cleaning-log.md` بمجلد البيانات النظيفة.
-مثال كامل (شركة التدريب Noor Beauty): `example-config.json` بنفس المجلد.
+مثال للشكل (أعمدة ملف التدريب Noor Beauty، والنصوص بين [ ] بتتبدّل من موجزك وأجوبتك): `example-config.json` بنفس المجلد.
+الخصم مكتوب 10 يعني 10%؟ `discount_pct`. مكتوب 0.1؟ `discount_fraction`.
