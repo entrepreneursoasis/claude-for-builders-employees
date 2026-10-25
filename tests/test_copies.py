@@ -10,4 +10,15 @@ for a, b in PAIRS:
     ok = filecmp.cmp(os.path.join(R, a), os.path.join(R, b), shallow=False)
     fails += not ok
     print("%s  %s == %s" % ("PASS" if ok else "FAIL", a, b))
+# the personal-data rule lives in two scripts that must agree
+import importlib.util
+def mod(path):
+    spec = importlib.util.spec_from_file_location(os.path.basename(path)[:-3], os.path.join(R, path))
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
+a = mod("eo-da/skills/1-da-check/scripts/profile_data.py")
+b = mod("eo-da/skills/3-da-dashboard/scripts/build_dashboard.py")
+for name in ("PRIVATE", "BARE_NAME", "PEOPLE_SHEET"):
+    ok = getattr(a, name).pattern == getattr(b, name).pattern
+    fails += not ok
+    print("%s  %s identical in profile_data.py and build_dashboard.py" % ("PASS" if ok else "FAIL", name))
 sys.exit(1 if fails else 0)

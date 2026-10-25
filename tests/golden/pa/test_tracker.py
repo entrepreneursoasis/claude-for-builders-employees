@@ -51,5 +51,13 @@ check("status without shadda matches شغّال", "شغّال 1" in msg, msg)
 empty = os.path.join(t, "empty.json"); json.dump([], open(empty, "w"))
 rc, msg = run([empty, os.path.join(t, "e.xlsx")]); check("empty rows stop cleanly", rc == 2 and "Traceback" not in msg, msg)
 rc, msg = run([os.path.join(t, "nope.json"), os.path.join(t, "n.xlsx")]); check("missing file stops cleanly", rc == 2 and "Traceback" not in msg, msg)
+ctl = os.path.join(t, "ctl.json"); json.dump([{"workstream": "a\x0bb", "status": "خلص", "source": "doc\x01"}], open(ctl, "w", encoding="utf-8"))
+deep = os.path.join(t, "new", "folder", "x.xlsx")
+rc, msg = run([ctl, deep])
+ok = rc == 0 and os.path.isfile(deep)
+if ok:
+    for part in zipfile.ZipFile(deep).namelist():
+        minidom.parseString(zipfile.ZipFile(deep).read(part))
+check("control characters from .docx stripped, missing folder created", ok, msg)
 print("\n%d failures" % fails)
 sys.exit(1 if fails else 0)

@@ -25,8 +25,11 @@ Input: `AINE-Assets/06-data/noor-beauty-data.xlsx`. Plan bar: `13-employees-v2/0
 | Cleaning log: city blanks filled | 60 |  | 60 | PASS |
 | Cleaning log: zero prices fixed | 6 |  | 6 | PASS |
 | Cleaning log: negatives kept | 8 |  | 8 | PASS |
+| Dashboard in browser: revenue KPI unfiltered | 856830 | 856830 | 856830 | PASS |
+| Dashboard in browser: orders KPI excludes returns |  | 7911 | 7911 | PASS |
+| Dashboard in browser: TikTok Shop filter from the link |  | 188599 | 188599 | PASS |
 | Dashboard has no CDN script | True |  | True | PASS |
 | Dashboard is RTL Arabic | True |  | True | PASS |
 | Dashboard embeds no Customer ID | True |  | True | PASS |
 
-**24 of 24 checks pass.**
+**27 of 27 checks pass.**

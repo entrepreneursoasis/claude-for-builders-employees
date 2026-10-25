@@ -52,6 +52,21 @@ key_env = dict(os.environ, PYTHONPATH=os.path.join(assets, "03-day2", "skills", 
 K = json.loads(run([key_py, xlsx], key_env))
 inv = {i[0]: i for i in K["inventory"]} if K else {}
 
+# 2b. the dashboard in a real headless browser: KPIs unfiltered and with a channel filter from the link
+import csv, glob, shutil
+sales = list(csv.DictReader(open(os.path.join(clean, "Sales.csv"), encoding="utf-8")))
+rev = lambda r: float(r["Quantity"]) * float(r["Unit Price (AED)"]) * (1 - float(r["Discount %"]) / 100)
+tiktok_rev = round(sum(rev(r) for r in sales if r["Channel"] == "TikTok Shop"))
+orders = len({r["Order ID"] for r in sales if float(r["Quantity"]) > 0})
+chrome = next((c for c in ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", shutil.which("google-chrome") or "", shutil.which("chromium") or ""] if c and os.path.isfile(c)), None)
+def kpis(hash_=""):
+    if not chrome:
+        return None
+    out = subprocess.run([chrome, "--headless=new", "--disable-gpu", "--user-data-dir=" + tempfile.mkdtemp(), "--virtual-time-budget=3000",
+                          "--dump-dom", "file://" + dash + hash_], capture_output=True, text=True).stdout
+    return [int(re.sub(r"[^\d]", "", v)) for v in re.findall(r'class="v">([^<]*)', out)[:2]]
+k_all, k_tt = kpis(), kpis("#f0=TikTok%20Shop")
+
 # 3. checks: (name, plan bar, trainer key, plugin actual)
 cover = {c[0]: c for c in ans["q5_lowest_cover"]}
 checks = [
@@ -73,9 +88,12 @@ checks = [
     ("Most overstocked SKU", None, K and K["inventory"][-1][0], ans["q5_highest_cover"][0]),
     ("Dashboard total = net revenue (AED)", 856830, K and K["net_revenue"], dash_total),
     ("Cleaning log: duplicates removed", 35, None, int(re.search(r"exact duplicate rows removed \| (\d+)", log).group(1))),
-    ("Cleaning log: city blanks filled", 60, None, int(re.search(r"City: blanks filled from Customers \| (\d+)", log).group(1))),
+    ("Cleaning log: city blanks filled", 60, None, int(re.search(r"City: .*?blanks filled from Customers \| (\d+)", log).group(1))),
     ("Cleaning log: zero prices fixed", 6, None, int(re.search(r"zero values replaced from Products \| (\d+)", log).group(1))),
-    ("Cleaning log: negatives kept", 8, None, int(re.search(r"Quantity: negative values kept.*?\| (\d+)", log).group(1))),
+    ("Cleaning log: negatives kept", 8, None, int(re.search(r"Quantity: .*?negative values kept.*?\| (\d+)", log).group(1))),
+    ("Dashboard in browser: revenue KPI unfiltered", 856830, K and K["net_revenue"], k_all and k_all[0]),
+    ("Dashboard in browser: orders KPI excludes returns", None, orders, k_all and k_all[1]),
+    ("Dashboard in browser: TikTok Shop filter from the link", None, tiktok_rev, k_tt and k_tt[0]),
     ("Dashboard has no CDN script", True, None, "<script src=" not in html),
     ("Dashboard is RTL Arabic", True, None, '<html lang="ar" dir="rtl">' in html),
     ("Dashboard embeds no Customer ID", True, None, "C1000" not in html and "Customer ID" not in html.split("const D =")[1].split("const C =")[0]),

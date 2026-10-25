@@ -54,7 +54,7 @@ cols = {c["column"]: c for c in P[0]["profile"]} if P else {}
 check("CSV zero and negative counted by profile", cols.get("Price", {}).get("zeros") == 1 and cols.get("Quantity", {}).get("negatives") == 1, cols)
 # clean_data works on one file; build a 2-sheet xlsx-free case through a combined run: use rules on the same sheet
 rc, msg, log = clean(orders, {"fix_zero_from": []}, "c1")
-check("CSV negatives logged (not 0)", "orders.Quantity: negative values kept as they are (check: returns?) | 1" in log, log or msg)
+check("CSV negatives logged (not 0)", "orders.Quantity:" in log and "negative values kept as they are (check: returns?) | 1" in log, log or msg)
 
 # 2. ; separator
 semi = w("semi.csv", "City;Amount\nدبي;100\nالرياض;200\n")
@@ -111,6 +111,42 @@ open(os.path.join(d, "Sales.csv"), "w", encoding="utf-8").write("Product Name,Qt
 cfg["filters"] = [{"column": "Product Name"}]
 rc, msg = run([DASH, d, w("cfg2.json", json.dumps(cfg)), os.path.join(t, "d2.html")])
 check("Product Name allowed as a filter", rc == 0, msg)
+
+# 8. repeated headers, bare Name, percent cells, a folder of files, bad configs
+dupe = w("dupe.csv", "Item,Total,Total\nA,1,2\n")
+rc, msg, log = clean(dupe, {}, "c4")
+head = open(os.path.join(t, "c4", "dupe.csv"), encoding="utf-8").readline().strip() if rc == 0 else ""
+check("repeated header becomes Total_2", head == "Item,Total,Total_2", head or msg)
+fold = os.path.join(t, "exports"); os.makedirs(fold, exist_ok=True)
+open(os.path.join(fold, "Products.csv"), "w", encoding="utf-8").write("SKU,Name\nA,Serum\n")
+open(os.path.join(fold, "Customers.csv"), "w", encoding="utf-8").write("ID,Name,City\nC1,Sara,دبي\n")
+rc, msg, log = clean(fold, {}, "c5")
+ph = open(os.path.join(t, "c5", "Products.csv"), encoding="utf-8").readline().strip() if rc == 0 else ""
+chd = open(os.path.join(t, "c5", "Customers.csv"), encoding="utf-8").readline().strip() if rc == 0 else ""
+check("a folder of CSVs reads as one workbook", rc == 0, msg)
+check("bare Name kept in Products", ph == "SKU,Name", ph)
+check("bare Name dropped in Customers", chd == "ID,City", chd)
+xp = os.path.join(t, "pct.xlsx")
+with zipfile.ZipFile(xp, "w") as z:
+    z.writestr("[Content_Types].xml", '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>')
+    z.writestr("xl/workbook.xml", '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="S" sheetId="1" r:id="rId1"/></sheets></workbook>')
+    z.writestr("xl/_rels/workbook.xml.rels", '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Target="worksheets/sheet1.xml" Type="x"/></Relationships>')
+    z.writestr("xl/styles.xml", '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cellXfs count="2"><xf numFmtId="0"/><xf numFmtId="9"/></cellXfs></styleSheet>')
+    z.writestr("xl/worksheets/sheet1.xml", '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'
+               '<row r="1"><c r="A1" t="inlineStr"><is><t>Discount</t></is></c></row><row r="2"><c r="A2" s="1"><v>0.1</v></c></row></sheetData></worksheet>')
+P, msg = profile(xp)
+c0 = P[0]["profile"][0] if P else {}
+check("Excel percent cell read as shown (0.1 -> 10)", c0.get("min") == 10 and c0.get("percent_cells") == 1, c0 or msg)
+rc, msg = run([DASH, d, w("cfg3.json", json.dumps({"filters": []})), os.path.join(t, "d3.html")])
+check("config without fact stops cleanly", rc == 2 and "Traceback" not in msg, msg)
+rc, msg = run([DASH, d, w("cfg4.json", json.dumps({"fact": {"sheet": "Sales", "date": "Date", "value": {"column": "Qty"}}, "filters": [{"label": "x"}]})), os.path.join(t, "d4.html")])
+check("filter without column stops cleanly", rc == 2 and "Traceback" not in msg, msg)
+rp = w("listrules.json", "[]")
+rc, msg = run([CLEAN, dupe, rp, os.path.join(t, "c6")])
+check("rules file as a list stops cleanly", rc == 2 and "Traceback" not in msg, msg)
+rp = w("badrule.json", json.dumps({"fill_blank_from": [{"sheet": "dupe", "column": "Item"}]}))
+rc, msg = run([CLEAN, dupe, rp, os.path.join(t, "c7")])
+check("rule missing from_sheet stops cleanly", rc == 2 and "Traceback" not in msg, msg)
 
 print("\n%d failures" % fails)
 sys.exit(1 if fails else 0)
