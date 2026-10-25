@@ -1,0 +1,5 @@
+# exported from shop (practice data)
+Order,Total,Status
+#1001,120,paid
+#1002,0,refunded
+#1003,85.5,paid

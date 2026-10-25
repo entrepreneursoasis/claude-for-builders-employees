@@ -4,6 +4,7 @@
   dist/eo-xx.zip                the plugin (Customize, Plugins, Add, upload)
   dist/eo-xx-workspace.zip      an empty working folder my-company-XX/: START-HERE.md, input/, deliverables/
   dist/eo-xx-noor-practice.zip  noor-XX-practice/: the same folder filled with the Noor Beauty practice inputs
+  dist/eo-stress-pack.zip       stress-pack/: messy files and prompts for the team's stress test
 
 Usage: python3 tools/build_dist.py
 Standard library only. Each zip is rebuilt from scratch; nothing outside dist/ is touched.
@@ -65,6 +66,10 @@ def main():
         entries += [(s, os.path.join(top, a)) for s, a in files_under(template) if a not in own and a not in PLACEHOLDERS]
         n = write_zip(os.path.join(DIST, name + "-noor-practice.zip"), entries)
         print("dist/%s-noor-practice.zip  %d files" % (name, n))
+
+    stress = os.path.join(ROOT, "tests", "stress-pack")
+    n = write_zip(os.path.join(DIST, "eo-stress-pack.zip"), [(s, os.path.join("stress-pack", a)) for s, a in files_under(stress)])
+    print("dist/eo-stress-pack.zip  %d files" % n)
 
 
 if __name__ == "__main__":
