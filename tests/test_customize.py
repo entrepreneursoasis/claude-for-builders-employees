@@ -1,0 +1,92 @@
+"""package_plugin.py (the /9-xx-customize engine): an edited copy packages only when every invariant holds.
+Positive: prepare, a K16-style edit (description and one rule), build: the .plugin passes `claude plugin validate`,
+keeps every name, and the version is bumped; a second build never overwrites (-2).
+Negative: each break stops with one STOP line, exit 2, and no file.
+Usage: python3 tests/test_customize.py
+"""
+import sys, os, json, re, shutil, subprocess, tempfile, zipfile
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+T = tempfile.mkdtemp()
+fails = 0
+
+
+def check(name, ok, detail=""):
+    global fails
+    fails += not ok
+    print("%s  %s%s" % ("PASS" if ok else "FAIL", name, "" if ok else "  " + str(detail)[:500]))
+
+
+def run(script, *args):
+    p = subprocess.run([sys.executable, "-B", script] + list(args), capture_output=True, text=True)
+    return p.returncode, p.stdout + p.stderr
+
+
+def edit(path, a, b):
+    s = open(path, encoding="utf-8").read()
+    assert a in s, (path, a[:40])
+    open(path, "w", encoding="utf-8").write(s.replace(a, b, 1))
+
+
+for name, code in (("eo-pa", "pa"), ("eo-da", "da"), ("eo-sms", "sms")):
+    plugin = os.path.join(ROOT, "plugins", name)
+    script = os.path.join(plugin, "skills", "9-%s-customize" % code, "scripts", "package_plugin.py")
+    version = json.load(open(os.path.join(plugin, ".claude-plugin", "plugin.json"), encoding="utf-8"))["version"]
+
+    # positive: a K16-style edit
+    copy = os.path.join(T, name, "good")
+    rc, out = run(script, "prepare", plugin, copy)
+    check("%s prepare" % name, rc == 0 and os.path.isfile(os.path.join(copy, ".customize-manifest.json")), out)
+    pj = os.path.join(copy, ".claude-plugin", "plugin.json")
+    meta = json.load(open(pj, encoding="utf-8")); meta["description"] = "noor-%s · " % code.upper() + meta["description"]
+    json.dump(meta, open(pj, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    first_skill = sorted(d for d in os.listdir(os.path.join(copy, "skills")) if d[0] in "1")[0]
+    edit(os.path.join(copy, "skills", first_skill, "SKILL.md"), "## Rules\n", "## Rules\n- قاعدة من التعليم: العملة دايمًا درهم، لأن كل أرقامي بالدرهم.\n")
+    out_file = os.path.join(T, name, "deliverables", "noor-%s.plugin" % code.upper())
+    rc, out = run(script, "build", copy, out_file)
+    check("%s build after a K16-style edit" % name, rc == 0 and os.path.isfile(out_file), out)
+    unz = os.path.join(T, name, "unzipped")
+    zipfile.ZipFile(out_file).extractall(unz)
+    v = subprocess.run(["claude", "plugin", "validate", unz], capture_output=True, text=True)
+    check("%s packaged plugin validates" % name, v.returncode == 0 and "passed" in v.stdout + v.stderr, v.stdout[-200:])
+    m2 = json.load(open(os.path.join(unz, ".claude-plugin", "plugin.json"), encoding="utf-8"))
+    check("%s name kept, version bumped" % name, m2["name"] == name and m2["version"] != version, (m2["name"], m2["version"]))
+    check("%s commands and skills kept" % name, sorted(os.listdir(os.path.join(unz, "commands"))) == sorted(os.listdir(os.path.join(plugin, "commands")))
+          and sorted(os.listdir(os.path.join(unz, "skills"))) == sorted(os.listdir(os.path.join(plugin, "skills"))))
+    check("%s manifest not shipped" % name, not os.path.exists(os.path.join(unz, ".customize-manifest.json")))
+    rc, out = run(script, "build", copy, out_file)
+    check("%s second build never overwrites (-2)" % name, rc == 0 and os.path.isfile(out_file[:-7] + "-2.plugin"), out)
+
+    # negatives: each one breaks a fresh copy
+    def broken(label, mutate):
+        c = os.path.join(T, name, re.sub(r"\W+", "-", label))
+        run(script, "prepare", plugin, c)
+        mutate(c)
+        o = os.path.join(T, name, "bad", re.sub(r"\W+", "-", label) + ".plugin")
+        rc, out = run(script, "build", c, o)
+        check("%s refuses: %s" % (name, label), rc == 2 and "STOP" in out and "Traceback" not in out and not os.path.exists(o), out)
+
+    cmd0 = sorted(f for f in os.listdir(os.path.join(plugin, "commands")))[1]
+    broken("renamed command", lambda c: os.rename(os.path.join(c, "commands", cmd0), os.path.join(c, "commands", "x-" + cmd0)))
+    broken("removed skill", lambda c: shutil.rmtree(os.path.join(c, "skills", first_skill)))
+    broken("changed plugin name", lambda c: edit(os.path.join(c, ".claude-plugin", "plugin.json"), '"name": "%s"' % name, '"name": "noor-%s"' % code))
+    def drop_safety(c):
+        p = os.path.join(c, "commands", cmd0); s = open(p, encoding="utf-8").read()
+        lines = [l for l in s.splitlines() if not re.search(r"ترسل|تنشر|تحذف|مسودات بس|قراءة بس|بينرسل|بينشر|بتنرسل", l)]
+        open(p, "w", encoding="utf-8").write("\n".join(lines) + "\n")
+    broken("deleted safety line", drop_safety)
+    def four_metrics(c):
+        p = os.path.join(c, "skills", first_skill, "SKILL.md"); s = open(p, encoding="utf-8").read()
+        s = re.sub(r"(قيّمه من ١٠ على: )[^،]+، ", r"\1", s, count=1); open(p, "w", encoding="utf-8").write(s)
+    broken("four metrics", four_metrics)
+    def token(c):
+        p = os.path.join(c, ".mcp.json"); j = json.load(open(p, encoding="utf-8"))
+        j["mcpServers"]["salesmfast"]["headers"]["Authorization"] = "Bearer pit-" + "a1b2c3d4" * 4
+        json.dump(j, open(p, "w", encoding="utf-8"))
+    broken("real token in .mcp.json", token)
+    broken("bare Bash", lambda c: edit(os.path.join(c, "commands", cmd0), "Bash(python3:*), Bash(python:*), Bash(mkdir:*), Bash(ls:*)", "Bash"))
+    def no_manifest(c):
+        os.remove(os.path.join(c, ".customize-manifest.json"))
+    broken("copy without prepare", no_manifest)
+
+print("\n%d failures" % fails)
+sys.exit(1 if fails else 0)
