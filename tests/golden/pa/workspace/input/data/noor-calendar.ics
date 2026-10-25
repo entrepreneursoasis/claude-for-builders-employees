@@ -1,0 +1,62 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Noor Beauty practice//AR
+X-WR-TIMEZONE:Asia/Riyadh
+BEGIN:VEVENT
+UID:E1@noor-practice
+DTSTART;TZID=Asia/Riyadh:20261025T100000
+DTEND;TZID=Asia/Riyadh:20261025T103000
+SUMMARY:اجتماع إطلاق الشتاء الأسبوعي
+DESCRIPTION:المتابعة الأسبوعية: العلب، الميزانية، الحملة، المخزون، خدمة العملاء
+RRULE:FREQ=WEEKLY;BYDAY=SU
+END:VEVENT
+BEGIN:VEVENT
+UID:E2@noor-practice
+DTSTART;TZID=Asia/Riyadh:20261026T140000
+DTEND;TZID=Asia/Riyadh:20261026T143000
+SUMMARY:مكالمة Pack&Go: موعد العلب
+DESCRIPTION:نحتاج تاريخ نهائي أو ننقل الطلب للمورد البديل
+END:VEVENT
+BEGIN:VEVENT
+UID:E3@noor-practice
+DTSTART;TZID=Asia/Riyadh:20261027T110000
+DTEND;TZID=Asia/Riyadh:20261027T120000
+SUMMARY:مراجعة إبداعات تيك توك
+DESCRIPTION:مراجعة الفيديوهات الأربعة والنصوص قبل الإطلاق
+END:VEVENT
+BEGIN:VEVENT
+UID:E4@noor-practice
+DTSTART;TZID=Asia/Riyadh:20261028T160000
+DTEND;TZID=Asia/Riyadh:20261028T164500
+SUMMARY:مراجعة الميزانية مع مازن
+DESCRIPTION:ليش تيك توك ٤٠٪؟ جهّزي أرقام نسبة النقر والمبيعات من القناة
+END:VEVENT
+BEGIN:VEVENT
+UID:E5@noor-practice
+DTSTART;TZID=Asia/Riyadh:20261029T110000
+DTEND;TZID=Asia/Riyadh:20261029T120000
+SUMMARY:اجتماع متاجر لمسة: دخول ٢٠ فرع
+DESCRIPTION:مع نوف القحطاني، مديرة المشتريات. طلباتهم: هامش ٣٥٪، حصرية عود رويال، معايير تغليف. المكان: مكتب متاجر لمسة، الرياض
+END:VEVENT
+BEGIN:VEVENT
+UID:E6@noor-practice
+DTSTART;TZID=Asia/Riyadh:20261029T150000
+DTEND;TZID=Asia/Riyadh:20261029T153000
+SUMMARY:١:١ مع خالد
+DESCRIPTION:المستودع في جدة، التسريب، طلب السيروم
+END:VEVENT
+BEGIN:VEVENT
+UID:E7@noor-practice
+DTSTART;VALUE=DATE:20261102
+DTEND;VALUE=DATE:20261103
+SUMMARY:موعد نهائي: وصول العلب
+DESCRIPTION:آخر يوم ممكن عشان نلحق الإطلاق
+END:VEVENT
+BEGIN:VEVENT
+UID:E8@noor-practice
+DTSTART;VALUE=DATE:20261112
+DTEND;VALUE=DATE:20261113
+SUMMARY:إطلاق مجموعة الشتاء
+DESCRIPTION:الإطلاق على المتجر وتيك توك شوب
+END:VEVENT
+END:VCALENDAR

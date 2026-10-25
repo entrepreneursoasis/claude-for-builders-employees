@@ -1,0 +1,68 @@
+"""Build the Skool fallback channel: three zips per employee, written to dist/.
+
+  dist/eo-xx.zip                the plugin (Customize, Plugins, Add, upload)
+  dist/eo-xx-workspace.zip      an empty working folder my-company-XX/: START-HERE.md, input/, deliverables/
+  dist/eo-xx-noor-practice.zip  noor-XX-practice/: the same folder filled with the Noor Beauty practice inputs
+
+Usage: python3 tools/build_dist.py
+Standard library only. Each zip is rebuilt from scratch; nothing outside dist/ is touched.
+"""
+import os, sys, zipfile
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+DIST = os.path.join(ROOT, "dist")
+EMPLOYEES = [("eo-pa", "PA", "pa"), ("eo-da", "DA", "da"), ("eo-sms", "SMs", "sms")]
+SKIP = (".DS_Store", ".pyc")
+# template placeholders that the practice folder replaces with real files
+PLACEHOLDERS = {os.path.join("input", "data", "README.md"), os.path.join("input", "references", "README.md")}
+
+
+def files_under(base):
+    for d, dirs, fs in os.walk(base):
+        dirs[:] = [x for x in dirs if x != "__pycache__"]
+        for f in sorted(fs):
+            if not f.endswith(SKIP):
+                full = os.path.join(d, f)
+                yield full, os.path.relpath(full, base)
+
+
+def write_zip(path, entries):
+    """entries: list of (source file, name inside the zip). Empty folders get an explicit entry."""
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        seen = set()
+        for src, arc in entries:
+            arc = arc.replace(os.sep, "/")
+            if arc in seen:
+                continue
+            seen.add(arc)
+            z.write(src, arc)
+    with zipfile.ZipFile(path) as z:
+        return len(z.namelist())
+
+
+def main():
+    os.makedirs(DIST, exist_ok=True)
+    for name, suf, code in EMPLOYEES:
+        plugin = os.path.join(ROOT, "plugins", name)
+        template = os.path.join(plugin, "workspace-template")
+        practice = os.path.join(ROOT, "tests", "golden", code, "workspace")
+        if not os.path.isdir(practice):
+            sys.exit("STOP: practice folder missing: %s" % practice)
+
+        n = write_zip(os.path.join(DIST, name + ".zip"), list(files_under(plugin)))
+        print("dist/%s.zip  %d files" % (name, n))
+
+        top = "my-company-%s" % suf
+        n = write_zip(os.path.join(DIST, name + "-workspace.zip"), [(s, os.path.join(top, a)) for s, a in files_under(template)])
+        print("dist/%s-workspace.zip  %d files" % (name, n))
+
+        top = "noor-%s-practice" % suf
+        own = {a for _, a in files_under(practice)}
+        entries = [(s, os.path.join(top, a)) for s, a in files_under(practice)]
+        entries += [(s, os.path.join(top, a)) for s, a in files_under(template) if a not in own and a not in PLACEHOLDERS]
+        n = write_zip(os.path.join(DIST, name + "-noor-practice.zip"), entries)
+        print("dist/%s-noor-practice.zip  %d files" % (name, n))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,5 +1,5 @@
 # eo-sms golden test · Reem / Noor Beauty
-Inputs: `workspace/` (brief in Gulf Arabic, LinkedIn, 3 pillars; voice; 3 practice example posts; `03-data/noor-facts.md` with every number taken from the eo-da golden answers on `noor-beauty-data.xlsx`).
+Inputs: `workspace/` (brief in Gulf Arabic, LinkedIn, 3 pillars; voice; 3 practice example posts; `input/data/noor-facts.md` with every number taken from the eo-da golden answers on `noor-beauty-data.xlsx`).
 Outputs: `out/`, produced by following each skill's Steps on that workspace, rendered with Chrome headless through `plugins/eo-sms/skills/2-sms-infographic/scripts/render.py`, and inspected by eye.
 Bar: `13-employees-v2/00-PLAN.md` section 3, SMs rows.
 
@@ -8,9 +8,9 @@ Bar: `13-employees-v2/00-PLAN.md` section 3, SMs rows.
 | 3 posts | 3 posts, one per pillar | 3 posts: أرقامي الحقيقية · قنوات البيع · خلف الكواليس | `out/noor-posts-2026-10-25.md` | PASS |
 | Hook in line 1 | first line ≤ 12 words, number or confession | 10, 9, 8 words; two open on a number, one on a confession | same | PASS |
 | One CTA | one question, last line | one closing question per post (post 3 had a second question; rewritten) | same | PASS |
-| Voice matches the 3 examples | opens on a number or confession, short lines, closes with a question, «صراحة / الحين / وايد» register | matches; checked by eye against `workspace/02-examples/` | same | PASS (human re-check in checklist) |
+| Voice matches the 3 examples | opens on a number or confession, short lines, closes with a question, «صراحة / الحين / وايد» register | matches; checked by eye against `workspace/input/references/` | same | PASS (human re-check in checklist) |
 | Arabic dialect as briefed | Gulf conversational, tech terms in Latin | Gulf («وش»، «الحين»، «مو»، «يجيني»), ROAS / TikTok Shop / SKU in Latin | same | PASS |
-| No banned words, no dashes | none | none | `python3 tests/golden/sms/check_posts.py out/noor-posts-2026-10-25.md workspace/00-brief/brief.md workspace/03-data/noor-facts.md`: 19 of 19 PASS | PASS |
+| No banned words, no dashes | none | none | `python3 tests/golden/sms/check_posts.py out/noor-posts-2026-10-25.md workspace/input/brief.md workspace/input/data/noor-facts.md`: 19 of 19 PASS | PASS |
 | Every number has a source | every number in the facts file | all numbers found in `noor-facts.md`; each post lists its source | same | PASS |
 | Infographic RTL, Arabic shaping | right to left, joined letters, Latin tokens not flipped | correct; source line order fixed with `<span class="ltr">` after the first render showed it reversed | `out/noor-infographic-2026-10-25.png` | PASS |
 | Infographic 1080x1350 | exact | 1080x1350 (PNG header) | same | PASS |
