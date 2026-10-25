@@ -5,8 +5,8 @@ Source of truth for scope: AINE-Assets/13-employees-v2/00-PLAN.md.
 - Customize (K16 to K18) renames the plugin and rewrites skill content; it never renames command files or skill folders. A skill never reads another skill's folder: shared files are copied into each skill that needs them.
 - Commands pre-approve only `Bash(python3:*)`, `Bash(python:*)`, `Bash(mkdir:*)`, `Bash(ls:*)`. Any other shell command asks the student. Start commands copy only what is missing and never write over an existing file.
 - SKILL.md is short and plainly sectioned so Cowork's Customize can rewrite it: `## Voice` · `## Rules` · `## Steps` · `## Output` · `## Check`. Put long material in `references/`, repeatable maths in `scripts/` (Python 3 stdlib only, openpyxl allowed for xlsx).
-- Read `00-brief/brief.md` and `01-context/` first. If brief.md is empty (every «جوابك:» line blank): one line saying so and offer `/0-<code>-start`.
-- Write only into `04-outputs/` or `05-drafts/`, names `[topic]-[type]-[YYYY-MM-DD]`.
+- Read `input/brief.md` and `input/context/` first. If brief.md is empty (every «جوابك:» line blank): one line saying so and offer `/0-<code>-start`.
+- Write only into `deliverables/` or `deliverables/drafts/`, names `[topic]-[type]-[YYYY-MM-DD]`.
 - Never send, publish, move or delete. Gmail replies are drafts. SalesMfast and Metricool get drafts or posts-for-review only. Ask before acting stays on.
 - No invented numbers, names, dates or sources: write `GAP:` and what is missing.
 - `## Check` ends every run: the 3 questions «حقق الهدف؟ · كل رقم إله مصدر من ملفاتك؟ · في شي ما بتقدر تتتبّعه؟», then a score out of 10 with one line to reach 10. The criterion from brief.md question 7 is part of the score.

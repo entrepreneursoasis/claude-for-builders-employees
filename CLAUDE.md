@@ -7,4 +7,4 @@ Lessons: every correction and every escaped bug lands in `.claude/lessons.md` (l
 - `claude plugin validate .` and `claude plugin validate plugins/<name>`
 - `python3 tests/golden/da/run_golden.py <noor-beauty-data.xlsx>`, `tests/golden/da/test_failures.py`, `tests/golden/da/test_inputs.py`, `tests/golden/pa/test_tracker.py`, `tests/golden/sms/test_renders.py` (re-render first), `tests/test_copies.py`
 - No em or en dashes, no banned words (CONVENTIONS.md), no secrets, client names or internal paths
-- `tools/build_dist.sh` for the zips
+- `python3 tools/build_dist.py` for the nine zips (plugin, empty workspace, Noor practice per employee)

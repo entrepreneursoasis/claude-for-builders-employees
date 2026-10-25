@@ -127,7 +127,7 @@ def fail(ar, en):
 def load_any(path):
     """Read .xlsx/.xlsm/.csv with a plain message for every common failure."""
     if not os.path.isfile(path):
-        fail("ما لقيت الملف: %s. تأكد إنه بمجلد 03-data واسمه صح." % path, "File not found: %s" % path)
+        fail("ما لقيت الملف: %s. تأكد إنه بمجلد input/data واسمه صح." % path, "File not found: %s" % path)
     low = path.lower()
     if low.endswith(".xls"):
         fail("هالملف بصيغة Excel القديمة (.xls). افتحه واحفظه كـ .xlsx أو CSV وجرّب مرة ثانية.", "Old .xls format: save as .xlsx or .csv")

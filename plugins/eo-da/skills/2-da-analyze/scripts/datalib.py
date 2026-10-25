@@ -4,7 +4,7 @@ Import from an analysis script you write per question:
     import sys; sys.path.insert(0, "<path to this folder>")
     from datalib import load, num, group, share, ratio, months, trace
 Works on the clean CSVs written by 1-da-check (one CSV per sheet). Standard library only.
-Clean folder: $DA_CLEAN_DIR if set, otherwise the newest 04-outputs/*-clean-data-* folder.
+Clean folder: $DA_CLEAN_DIR if set, otherwise the newest deliverables/working/*-clean-data-* folder.
 """
 import csv, os, re, sys, glob, collections
 
@@ -16,9 +16,9 @@ SKIPPED = collections.Counter()  # non-numeric values group() left out, per colu
 def clean_dir():
     if os.environ.get("DA_CLEAN_DIR"):
         return os.environ["DA_CLEAN_DIR"]
-    found = sorted(glob.glob(os.path.join("04-outputs", "*-clean-data-*")), key=os.path.getmtime)
+    found = sorted(glob.glob(os.path.join("deliverables", "working", "*-clean-data-*")), key=os.path.getmtime)
     if not found:
-        raise SystemExit("STOP: ما في بيانات نظيفة بـ 04-outputs. شغّل /1-da-check أول.\n      No clean data: run /1-da-check first")
+        raise SystemExit("STOP: ما في بيانات نظيفة بـ deliverables/working. شغّل /1-da-check أول.\n      No clean data: run /1-da-check first")
     return found[-1]
 
 
