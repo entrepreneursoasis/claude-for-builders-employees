@@ -1,0 +1,198 @@
+"""Customize by copy: copy the installed plugin, let Claude edit the copy, then check it and package it.
+
+Usage:
+  python3 package_plugin.py prepare <plugin_root> <copy_dir>
+      Copies the plugin into copy_dir and writes .customize-manifest.json: the things that must never change.
+  python3 package_plugin.py build <copy_dir> <out.plugin>
+      Checks the edited copy against the manifest, bumps the patch version, writes out.plugin (never over an
+      existing file: adds -2, -3), prints OK and the path. Any broken rule: one STOP line, exit 2, no file.
+
+Never changes: the plugin name, command files, skill folders and their names, safety lines (drafts only, never
+send, publish, move or delete), the expert gate with five metrics, connectors beyond a directory URL (header
+values may only be ${PLACEHOLDERS}), no tokens anywhere, no bare Bash in allowed-tools.
+Standard library only. The installed plugin is only read, never edited.
+"""
+import sys, os, re, json, shutil, zipfile
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+MANIFEST = ".customize-manifest.json"
+SKIP_DIRS = {"__pycache__", ".git"}
+SKIP_FILES = {".DS_Store", MANIFEST}
+# a line that carries a safety rule: it must survive every customization word for word
+SAFETY = re.compile(r"ترسل|تنشر|تحذف|تنقل|بينرسل|بينشر|بتنرسل|ينحذف|مسودات بس|مسودة بس|قراءة بس|ما في نشر|ما في إرسال|draft")
+TOKEN = re.compile(r"pit-[A-Za-z0-9-]{8,}|Bearer\s+(?!\$\{)[A-Za-z0-9._-]{12,}|\bsk-[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{20,}|xox[bpa]-[A-Za-z0-9-]{10,}"
+                   r"|api[_-]?key\s*[:=]\s*['\"]?[A-Za-z0-9]{16,}", re.I)
+PLACEHOLDER = re.compile(r"^(Bearer )?\$\{[A-Z0-9_]+\}$")
+
+
+def stop(ar, en):
+    print("STOP: %s\n      %s" % (ar, en))
+    sys.exit(2)
+
+
+def files(root):
+    for d, dirs, fs in os.walk(root):
+        dirs[:] = [x for x in dirs if x not in SKIP_DIRS]
+        for f in sorted(fs):
+            if f not in SKIP_FILES and not f.endswith(".pyc"):
+                yield os.path.relpath(os.path.join(d, f), root)
+
+
+def read(root, rel):
+    try:
+        return open(os.path.join(root, rel), encoding="utf-8").read()
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
+def frontmatter_name(text):
+    m = re.search(r"^---\n(.*?)\n---", text or "", re.S)
+    n = re.search(r"^name:\s*(.+)$", m.group(1), re.M) if m else None
+    return n.group(1).strip().strip("\"'") if n else None
+
+
+def snapshot(root):
+    """The invariants of a plugin folder."""
+    pj = os.path.join(root, ".claude-plugin", "plugin.json")
+    if not os.path.isfile(pj):
+        stop("ما في .claude-plugin/plugin.json بالمجلد: هذا مش Plugin.", "Not a plugin folder: %s" % root)
+    try:
+        meta = json.load(open(pj, encoding="utf-8"))
+    except ValueError as e:
+        stop("plugin.json مش مقروء: %s" % e, "plugin.json is not valid JSON")
+    commands = sorted(f for f in os.listdir(os.path.join(root, "commands")) if f.endswith(".md")) if os.path.isdir(os.path.join(root, "commands")) else []
+    skills = {}
+    sdir = os.path.join(root, "skills")
+    for s in sorted(os.listdir(sdir)) if os.path.isdir(sdir) else []:
+        if os.path.isfile(os.path.join(sdir, s, "SKILL.md")):
+            skills[s] = frontmatter_name(read(sdir, os.path.join(s, "SKILL.md")))
+    safety = {}
+    for rel in files(root):
+        if rel.endswith(".md") and (rel.startswith("commands") or rel.startswith("skills")):
+            lines = [l.strip() for l in (read(root, rel) or "").splitlines() if SAFETY.search(l) and l.strip()]
+            if lines:
+                safety[rel] = lines
+    return {"name": meta.get("name"), "version": meta.get("version", "0.0.0"), "commands": commands, "skills": skills, "safety": safety}
+
+
+def prepare(plugin_root, copy_dir):
+    if not os.path.isdir(plugin_root):
+        stop("ما لقيت الـ Plugin: %s" % plugin_root, "Plugin root not found")
+    if os.path.exists(copy_dir) and os.listdir(copy_dir):
+        stop("المجلد %s فيه ملفات من قبل. اختار اسم جديد (زيد -2) عشان ما نكتب فوق شي." % copy_dir, "Copy folder is not empty")
+    snap = snapshot(plugin_root)
+    shutil.copytree(plugin_root, copy_dir, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store", ".git"))
+    json.dump(snap, open(os.path.join(copy_dir, MANIFEST), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("OK   نسخة جاهزة للتعديل: %s" % copy_dir)
+    print("     (%d أوامر، %d مهارات، %d ملف فيه قواعد أمان محفوظة)" % (len(snap["commands"]), len(snap["skills"]), len(snap["safety"])))
+
+
+def check(copy_dir):
+    mpath = os.path.join(copy_dir, MANIFEST)
+    if not os.path.isfile(mpath):
+        stop("ما في manifest: شغّل prepare أول على نسخة جديدة.", "No manifest: run prepare first")
+    want = json.load(open(mpath, encoding="utf-8"))
+    have = snapshot(copy_dir)
+    problems = []
+    if have["name"] != want["name"]:
+        problems.append("اسم الـ Plugin تغيّر من %s لـ %s: الاسم بيضل، واسم شركتك بأول الوصف" % (want["name"], have["name"]))
+    for c in sorted(set(want["commands"]) - set(have["commands"])):
+        problems.append("أمر انشال أو انعاد تسميته: commands/%s" % c)
+    for s, n in want["skills"].items():
+        if s not in have["skills"]:
+            problems.append("مهارة انشالت أو انعاد تسميتها: skills/%s" % s)
+        elif have["skills"][s] != n:
+            problems.append("اسم المهارة skills/%s تغيّر (name: %s)" % (s, have["skills"][s]))
+    for rel, lines in want["safety"].items():
+        text = read(copy_dir, rel)
+        if text is None:
+            continue  # already reported as a missing command or skill
+        current = {l.strip() for l in text.splitlines()}
+        for l in lines:
+            if l not in current:
+                problems.append("قاعدة أمان تغيّرت بـ %s: «%s»" % (rel, l[:80]))
+    for s in have["skills"]:
+        body = read(copy_dir, os.path.join("skills", s, "SKILL.md")) or ""
+        part = body.split("## Check", 1)[1] if "## Check" in body else ""
+        if "احكم على المخرج بعين" not in part:
+            problems.append("بوابة الخبير انشالت من skills/%s (قسم Check)" % s)
+            continue
+        m = re.search(r"قيّمه من ١٠ على:(.*?)ومعيار صاحب الشغل", part, re.S)
+        metrics = [x for x in re.split(r"[،,]", m.group(1)) if x.strip()] if m else []
+        if len(metrics) != 5:
+            problems.append("skills/%s فيها %d مقاييس بدل ٥" % (s, len(metrics)))
+    mcp = os.path.join(copy_dir, ".mcp.json")
+    if os.path.isfile(mcp):
+        try:
+            servers = json.load(open(mcp, encoding="utf-8")).get("mcpServers", {})
+        except ValueError:
+            servers = None
+            problems.append(".mcp.json مش مقروء")
+        for k, v in (servers or {}).items():
+            if not isinstance(v, dict) or v.get("type") not in ("http", "sse") or not str(v.get("url", "")).startswith("https://"):
+                problems.append("الموصّل %s لازم يكون عنوان https من الدليل بس" % k)
+                continue
+            extra = set(v) - {"type", "url", "headers"}
+            if extra:
+                problems.append("الموصّل %s فيه %s: مسموح عنوان بس" % (k, "، ".join(sorted(extra))))
+            for hk, hv in (v.get("headers") or {}).items():
+                if not PLACEHOLDER.match(str(hv)):
+                    problems.append("الموصّل %s فيه قيمة حقيقية بـ %s: مسموح بس ${PLACEHOLDER}" % (k, hk))
+    for rel in files(copy_dir):
+        text = read(copy_dir, rel)
+        if text is None or rel.endswith("cairo.css"):
+            continue
+        if TOKEN.search(text):
+            problems.append("شكله token أو مفتاح بـ %s: شيله، والقيم بتنحط على جهازك بس" % rel)
+        if rel.startswith("commands") and re.search(r"^allowed-tools:.*\bBash\b(?!\()", text, re.M):
+            problems.append("%s بيسمح بأي أمر shell: خليه Bash(python3:*) وأخواتها بس" % rel)
+    return want, problems
+
+
+def bump(version):
+    m = re.match(r"^(\d+)\.(\d+)\.(\d+)", version or "")
+    return "%s.%s.%d" % (m.group(1), m.group(2), int(m.group(3)) + 1) if m else "0.0.1"
+
+
+def free_path(path):
+    if not os.path.exists(path):
+        return path
+    stem, ext = os.path.splitext(path)
+    n = 2
+    while os.path.exists("%s-%d%s" % (stem, n, ext)):
+        n += 1
+    return "%s-%d%s" % (stem, n, ext)
+
+
+def build(copy_dir, out):
+    want, problems = check(copy_dir)
+    if problems:
+        print("STOP: النسخة ما انبنت، في %d مشكلة:" % len(problems))
+        for p in problems:
+            print("  - " + p)
+        print("      Nothing was packaged.")
+        sys.exit(2)
+    pj = os.path.join(copy_dir, ".claude-plugin", "plugin.json")
+    meta = json.load(open(pj, encoding="utf-8"))
+    meta["version"] = bump(meta.get("version"))
+    json.dump(meta, open(pj, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    out = free_path(out)
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        for rel in files(copy_dir):
+            z.write(os.path.join(copy_dir, rel), rel.replace(os.sep, "/"))
+    print("OK   %s" % out)
+    print("     %s · نسخة %s · كل القواعد سليمة" % (meta.get("name"), meta["version"]))
+
+
+def main():
+    if len(sys.argv) != 4 or sys.argv[1] not in ("prepare", "build"):
+        print(__doc__)
+        sys.exit(1)
+    (prepare if sys.argv[1] == "prepare" else build)(os.path.abspath(sys.argv[2]), os.path.abspath(sys.argv[3]))
+
+
+if __name__ == "__main__":
+    main()
