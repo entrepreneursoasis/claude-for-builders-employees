@@ -27,7 +27,7 @@ Customize، Plugins، Add، Add marketplace، Add from a repository، والصق
 | `deliverables/working/` | ملفات الشغل من ورا الكواليس. ما بتحتاج تفتحها |
 
 ## الأدوات
-- **الافتراضي:** ولا أداة. كل شي بيطلع كملفات جاهزة للنشر: نص المنشور، صورة 1080x1350، وكاروسيل PDF لـ LinkedIn.
+- **الافتراضي:** ولا أداة. كل شي بيطلع كملفات جاهزة للنشر: نص المنشور، صورة 1080x1350، وكاروسيل PDF لـ LinkedIn. الـ Plugin بيعرض موصّلين اختياريين: Google Drive (الشعار والصور) و Metricool.
 - **إضافة للأتمتة:** SalesMfast social planner، أو Metricool (من Customize، Connectors، بضغطة وحدة، وبيشتغل على Metricool Free). بالحالتين: مسودات للمراجعة بس، ما في نشر.
 «الموصّل الافتراضي يكفيك تبدأ. SalesMfast إضافة للأتمتة، وتقدر تضيف أي أداة ثانية عندها Connector: Metricool، HubSpot، Notion...»
 بدك أداة ثانية؟ ضيفها بـ Customize، Connectors، وبعدين اذكرها بخطوة التخصيص (K16).

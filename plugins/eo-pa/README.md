@@ -1,0 +1,35 @@
+# Executive Personal Assistant · `eo-pa`
+المساعد الشخصي التنفيذي. Arabic guide for students: `README-AR.md`.
+
+## Overview
+Triages the inbox into four buckets with draft replies in the founder's voice, writes a one-page morning brief, and builds the weekly status report (an Excel tracker plus a one-page memo). Drafts only: it never sends, accepts a meeting, moves or deletes anything.
+
+## Components
+| Command | What it does |
+|---|---|
+| `/0-pa-start` | Seven questions, folder and connector check |
+| `/1-pa-triage` | Inbox in four buckets plus draft replies; optional days and as-of date |
+| `/2-pa-ceo-brief` | One-page morning brief; runs as a scheduled task with connectors only |
+| `/3-pa-weekly` | Weekly status: right-to-left Excel tracker and a one-page memo |
+
+Each command runs one skill in `skills/` (same number and name), written in five sections: Voice, Rules, Steps, Output, Check. Every Check ends with the three review questions and a score through a named expert's eyes on five metrics, plus the founder's own criterion; anything under 9 is fixed or marked GAP.
+Connectors: see `CONNECTORS.md` (servers listed in `.mcp.json`).
+
+## Setup
+1. Install: Customize, Plugins, Add, Add marketplace, Add from a repository, `entrepreneursoasis/claude-for-builders-employees`. Or upload `eo-pa.plugin` / `eo-pa.zip`.
+2. Working folder: unzip `eo-pa-workspace.zip` (empty) or `eo-pa-noor-practice.zip` (filled practice data), rename it, open it in Cowork. It holds `START-HERE.md`, `input/` (brief, context, references, data) and `deliverables/` (finished work, `drafts/`, `working/`).
+3. Connect the tools in `CONNECTORS.md` (Customize, Connectors). All optional fallbacks are files in `input/data/`.
+
+## Usage
+Run `/0-pa-start`, then the numbered commands in order. Outputs go only to `deliverables/`, named `[topic]-[type]-[YYYY-MM-DD]`, and reruns never overwrite (`-2`, `-3`).
+
+## Customization
+- K16 in Customize: personalise voice, rules and check from the working folder. The plugin keeps its name; the company name goes at the start of the description.
+- K17 in the chat, then K18 in Customize: lock coached rules into the skill they belong to.
+- Swap a connector: see `CONNECTORS.md`.
+- Never renamed: command files and skill folders. Never removed: the safety rules and the expert gate.
+
+## Safety
+Drafts only. It never sends, publishes, moves or deletes. No secrets, tokens or customer names inside the plugin. Shell access is limited to `python3`, `mkdir` and `ls`; anything else asks first.
+
+Entrepreneurs Oasis is an SMOrchestra company. Operated by SMOrchestra LLC.

@@ -27,7 +27,7 @@ Customize، Plugins، Add، Add marketplace، Add from a repository، والصق
 | `deliverables/working/` | ملفات الشغل من ورا الكواليس. ما بتحتاج تفتحها |
 
 ## الأدوات
-- **الافتراضي:** Gmail و Google Drive، و Google Calendar بنفس حساب Google (منصوح فيه لملخص الصبح). Customize، Connectors، وبعدين Connect لكل وحدة.
+- **الافتراضي:** Gmail و Google Calendar و Google Drive. الـ Plugin بيعرضهم كموصّلات، وإنت بتوصلهم بحسابك من Customize، Connectors. بتشتغل على Outlook؟ Microsoft 365 بديل (شوف `CONNECTORS.md`).
 - **إضافة للأتمتة:** SalesMfast (المواعيد، المحادثات المفتوحة، الصفقات). قراءة بس، وبحسابك إنت.
 «الموصّل الافتراضي يكفيك تبدأ. SalesMfast إضافة للأتمتة، وتقدر تضيف أي أداة ثانية عندها Connector: Metricool، HubSpot، Notion...»
 بدك أداة ثانية؟ ضيفها بـ Customize، Connectors، وبعدين اذكرها بخطوة التخصيص (K16).

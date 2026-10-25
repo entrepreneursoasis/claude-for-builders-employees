@@ -15,6 +15,6 @@ Default tools: PA Gmail + Google Drive (+ Calendar) · DA Google Drive · SMs ma
 Drafts only. Nothing is sent, published, moved or deleted on its own.
 
 ## For builders
-Rules: `CONVENTIONS.md`. Tests: `tests/golden/da/run_golden.py`, `tests/golden/da/test_failures.py`, checklists in `tests/checklist-*.md`. Zips: `python3 tools/build_dist.py` (plugin, empty workspace, Noor practice per employee).
+Rules: `CONVENTIONS.md`. Tests: `tests/golden/da/run_golden.py`, `tests/golden/da/test_failures.py`, checklists in `tests/checklist-*.md`. Build: `python3 tools/build_dist.py` (per employee: `.plugin`, plugin zip, empty workspace, Noor practice).
 
 Entrepreneurs Oasis is an SMOrchestra company. Operated by SMOrchestra LLC.

@@ -26,7 +26,7 @@ allowed-tools: Read, Write, Edit, Glob, Bash(python3:*), Bash(python:*), Bash(mk
 اقرأ كمان ملفات `input/context/` و `input/references/` إذا موجودة، ولخّص بسطرين شو فهمت منها.
 
 ## خطوة ٣ · الأدوات
-الأدوات الافتراضية: Google Drive (ملفات Excel و Google Sheets والتقارير المصدّرة)، أو ملفات بمجلد input/data.
+الأدوات الافتراضية (الـ Plugin بيعرضها كموصّلات، وإنت بتوصلها بحسابك): Google Drive أو Microsoft 365 (OneDrive و SharePoint)، وحدة منهم بتكفي. أو بدون موصّل: ملفاتك بمجلد input/data.
 إضافات اختيارية للأتمتة: SalesMfast (الـ pipeline، الفرص، العمليات المالية). وأي أداة ثانية عندها Connector بتنضاف بخطوة التخصيص.
 جرّب قراءة خفيفة من كل أداة افتراضية (بدون أي تعديل). اكتب جدول صغير: الأداة، موصولة؟، شو قريت كمثال بسطر. إذا مش موصولة: «Customize، Connectors، ابحث عنها واضغط Connect».
 

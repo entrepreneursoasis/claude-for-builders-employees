@@ -1,5 +1,6 @@
-"""Build the Skool fallback channel: three zips per employee, written to dist/.
+"""Build the Skool fallback channel, written to dist/: per employee the plugin twice and two working folders.
 
+  dist/eo-xx.plugin             the plugin, same bytes as the zip: in Cowork it opens with a preview and an Accept button
   dist/eo-xx.zip                the plugin (Customize, Plugins, Add, upload)
   dist/eo-xx-workspace.zip      an empty working folder my-company-XX/: START-HERE.md, input/, deliverables/
   dist/eo-xx-noor-practice.zip  noor-XX-practice/: the same folder filled with the Noor Beauty practice inputs
@@ -7,7 +8,7 @@
 Usage: python3 tools/build_dist.py
 Standard library only. Each zip is rebuilt from scratch; nothing outside dist/ is touched.
 """
-import os, sys, zipfile
+import os, sys, shutil, zipfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DIST = os.path.join(ROOT, "dist")
@@ -51,6 +52,8 @@ def main():
 
         n = write_zip(os.path.join(DIST, name + ".zip"), list(files_under(plugin)))
         print("dist/%s.zip  %d files" % (name, n))
+        shutil.copyfile(os.path.join(DIST, name + ".zip"), os.path.join(DIST, name + ".plugin"))
+        print("dist/%s.plugin  %d files" % (name, n))
 
         top = "my-company-%s" % suf
         n = write_zip(os.path.join(DIST, name + "-workspace.zip"), [(s, os.path.join(top, a)) for s, a in files_under(template)])

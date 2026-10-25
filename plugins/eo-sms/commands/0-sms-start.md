@@ -26,7 +26,7 @@ allowed-tools: Read, Write, Edit, Glob, Bash(python3:*), Bash(python:*), Bash(mk
 اقرأ كمان ملفات `input/context/` و `input/references/` إذا موجودة، ولخّص بسطرين شو فهمت منها.
 
 ## خطوة ٣ · الأدوات
-الافتراضي: ولا Connector. الشغل يدوي: الملفات بتطلع جاهزة بـ `deliverables/` و `deliverables/drafts/`، وإنت بتنشرها.
+الافتراضي: الشغل يدوي، الملفات بتطلع جاهزة بـ `deliverables/` و `deliverables/drafts/`، وإنت بتنشرها. الـ Plugin بيعرض موصّلين اختياريين: Google Drive (الشعار والهوية والصور) و Metricool (أفضل أوقات النشر ومسودات للمراجعة).
 إضافات اختيارية للأتمتة: SalesMfast (الـ social planner) أو Metricool (أفضل أوقات النشر). بالحالتين مسودات للمراجعة بس، ما في نشر. وأي أداة ثانية عندها Connector بتنضاف بخطوة التخصيص.
 شوف إذا أدوات SalesMfast أو Metricool موجودة بالجلسة (بدون أي تعديل). اكتب جدول صغير: الأداة، موصولة؟، سطر. إذا مش موصولة: «مش ضروري. إذا بدك ياها: Customize، Connectors، ابحث عنها واضغط Connect».
 الألوان: إذا سؤال ٥ ما فيه ألوان علامتك وما في ملف هوية بـ `input/context/` أو `input/data/`، قول: «بستعمل ألوان محايدة (أسود وأبيض ورمادي) لين تحطلي ألوانك».

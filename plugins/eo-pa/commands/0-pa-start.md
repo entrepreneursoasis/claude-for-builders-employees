@@ -26,7 +26,7 @@ allowed-tools: Read, Write, Edit, Glob, Bash(python3:*), Bash(python:*), Bash(mk
 اقرأ كمان ملفات `input/context/` و `input/references/` إذا موجودة، ولخّص بسطرين شو فهمت منها.
 
 ## خطوة ٣ · الأدوات
-الأدوات الافتراضية: Gmail و Google Drive (و Google Calendar بنفس حساب Google، منصوح فيه لملخص الصبح).
+الأدوات الافتراضية (الـ Plugin بيعرضها كموصّلات، وإنت بتوصلها بحسابك): Gmail و Google Calendar و Google Drive. بتشتغل على Outlook؟ Microsoft 365 بديل بخطوة التخصيص (`CONNECTORS.md`)، والمسودات وقتها بـ `deliverables/drafts/`.
 إضافات اختيارية للأتمتة: SalesMfast (المواعيد، المحادثات المفتوحة، الصفقات اللي تحركت أو وقفت). وأي أداة ثانية عندها Connector بتنضاف بخطوة التخصيص.
 جرّب قراءة خفيفة من كل أداة افتراضية (بدون أي تعديل). اكتب جدول صغير: الأداة، موصولة؟، شو قريت كمثال بسطر. إذا مش موصولة: «Customize، Connectors، ابحث عنها واضغط Connect».
 

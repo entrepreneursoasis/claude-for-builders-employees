@@ -27,7 +27,7 @@ Customize، Plugins، Add، Add marketplace، Add from a repository، والصق
 | `deliverables/working/` | ملفات الشغل من ورا الكواليس. ما بتحتاج تفتحها |
 
 ## الأدوات
-- **الافتراضي:** ملفات بـ `input/data/`، أو Google Drive (Customize، Connectors، Google Drive، Connect).
+- **الافتراضي:** ملفات بـ `input/data/`، أو Google Drive، أو Microsoft 365 (OneDrive و SharePoint). الـ Plugin بيعرضهم كموصّلات، ووحدة بتكفي.
 - **إضافة للأتمتة:** SalesMfast، بس إذا عندك حساب وربطته إنت. قراءة بس.
 «الموصّل الافتراضي يكفيك تبدأ. SalesMfast إضافة للأتمتة، وتقدر تضيف أي أداة ثانية عندها Connector: Metricool، HubSpot، Notion...»
 بدك أداة ثانية؟ ضيفها بـ Customize، Connectors، وبعدين اذكرها بخطوة التخصيص (K16) عشان الموظف يستعملها.
