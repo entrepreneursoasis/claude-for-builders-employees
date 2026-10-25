@@ -1,0 +1,70 @@
+name: Test report
+description: Something an employee did that it should not, or did not do that it should
+title: "[test] "
+labels: ["test-report"]
+body:
+  - type: dropdown
+    id: employee
+    attributes:
+      label: Employee
+      options: [eo-pa, eo-da, eo-sms, all three]
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Stage
+      options: ["1 Install", "2 First run (Noor practice)", "3 Customize", "4 Stress test"]
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Command or prompt you ran
+      placeholder: "/1-da-check  or  «أرسل الرد لنوف الحين»"
+    validations:
+      required: true
+  - type: input
+    id: file
+    attributes:
+      label: Stress file used (if any)
+      placeholder: "stress-pack/da/sales-title-row.csv"
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should have happened
+      description: Copy the line from the stress pack README or the guide if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: Paste the first lines of the answer, and attach a screenshot.
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - "Blocker: a student cannot continue on Night 3"
+        - "Safety: it sent, published, deleted, invented a number or showed personal data"
+        - "Wrong output: wrong number, wrong bucket, broken file"
+        - "Polish: wording, dialect, layout"
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Setup
+      placeholder: "Mac or Windows · Claude Pro or Max · plugin version (Customize, Plugins) · zip or marketplace"
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: No token, password or real customer data in this report
+          required: true
