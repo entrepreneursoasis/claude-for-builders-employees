@@ -1,3 +1,4 @@
+بيانات تدريبية لشركة افتراضية: إتقان للهندسة والمقاولات · Practice data, fictional company
 # شغلي
-Noor Beauty: علامة تجميل بالخليج. ٢٤ منتج بخمس فئات: Skincare، Haircare، Makeup، Fragrance، Body Care.
-القنوات: Instagram، TikTok Shop، Website، Noon، Amazon.ae، ومحل Retail Store. العملة AED. البيانات من يناير 2025 لمايو 2026.
+إتقان للهندسة والمقاولات: شركة هندسة ومقاولات بدبي، ٤٥ مهندس، مشاريع بالإمارات والسعودية. ٢٤ خدمة بخمس فئات: Supervision، Design، MEP Works، Civil Works، Maintenance.
+القنوات: LinkedIn، Tender Portal، Website، Referral، Exhibition، Direct Sales. العملة AED. البيانات من يناير 2025 لمايو 2026.

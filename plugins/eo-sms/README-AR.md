@@ -13,7 +13,7 @@ Customize، Plugins، Add، Add marketplace، Add from a repository، والصق
 
 ## مجلد الشغل
 **الأسهل:** نزّل `eo-sms-workspace.zip` من Skool، فكّه، وغيّر اسم المجلد لاسم شركتك، وافتحه بـ Cowork. جوّاه `START-HERE.md` بيقلك شو تحط وين.
-**للتجربة:** `eo-sms-noor-practice.zip` مجلد معبّى بشركة التدريب Noor Beauty، عشان تشوف الدورة كاملة قبل ما تحط بياناتك.
+**للتجربة:** `eo-sms-itqan-practice.zip` مجلد معبّى بشركة التدريب إتقان للهندسة والمقاولات، عشان تشوف الدورة كاملة قبل ما تحط بياناتك.
 **أو:** افتح مجلد فاضي وشغّل `/0-sms-start`: بيعمل الأقسام لحاله.
 | المجلد | شو فيه |
 |---|---|
@@ -61,6 +61,6 @@ Customize، Plugins، Add، Add marketplace، Add from a repository، والصق
 | الصورة ما تحولت PNG | افتح ملف HTML بالمتصفح، وخذ لقطة شاشة أو Print، Save as PDF |
 | Metricool أو SalesMfast مش موصول | كمّل بالملفات الجاهزة وانشرها بإيدك |
 | Customize ما زبط على الـ Plugin | الصق K16 بمحادثة الموظف ومجلد الـ Plugin مفتوح، وارفع الـ zip اللي بيعمله Claude |
-| علقت أكثر من ٥ دقايق | كمّل على مجلد التدريب Noor Beauty عشان تشوف الدورة كاملة |
+| علقت أكثر من ٥ دقايق | كمّل على مجلد التدريب إتقان للهندسة والمقاولات عشان تشوف الدورة كاملة |
 
 Entrepreneurs Oasis is an SMOrchestra company. Operated by SMOrchestra LLC.

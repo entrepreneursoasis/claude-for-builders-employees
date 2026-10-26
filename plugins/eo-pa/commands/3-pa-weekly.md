@@ -1,7 +1,7 @@
 ---
 description: "تقرير الخميس: ملف Excel بالمسؤول والحالة والعائق وأيام التوقف والمصدر، وصفحة وحدة فيها المخاطر ومين يحتاج مساعدة."
 allowed-tools: Read, Write, Edit, Glob, Bash(python3:*), Bash(python:*), Bash(mkdir:*), Bash(ls:*)
-argument-hint: "[وسم المشروع بالبريد، مثال: [إطلاق الشتاء]] [تاريخ اليوم YYYY-MM-DD، اختياري]"
+argument-hint: "[وسم المشروع بالبريد، مثال: [واحة الياسمين]] [تاريخ اليوم YYYY-MM-DD، اختياري]"
 ---
 
 شغّل مهارة `3-pa-weekly`.

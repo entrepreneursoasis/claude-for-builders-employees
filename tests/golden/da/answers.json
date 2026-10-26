@@ -1,97 +1,97 @@
 {
  "rows_after_clean": 7919,
- "net_revenue": 856830,
+ "net_revenue": 85683035,
  "q1_channel_share_first3": {
-  "Instagram": 29.0,
-  "Retail Store": 18.5,
+  "LinkedIn": 29.0,
+  "Direct Sales": 18.5,
   "Website": 15.6,
-  "Noon": 15.0,
-  "Amazon.ae": 12.7,
-  "TikTok Shop": 9.2
+  "Referral": 15.0,
+  "Exhibition": 12.7,
+  "Tender Portal": 9.2
  },
  "q1_channel_share_last3": {
-  "TikTok Shop": 29.7,
-  "Instagram": 23.6,
+  "Tender Portal": 29.7,
+  "LinkedIn": 23.6,
   "Website": 16.1,
-  "Noon": 13.5,
-  "Amazon.ae": 9.1,
-  "Retail Store": 7.9
+  "Referral": 13.5,
+  "Exhibition": 9.1,
+  "Direct Sales": 7.9
  },
  "q2_roas_by_channel": {
-  "Instagram": 0.29,
-  "TikTok Shop": 0.3,
-  "Website": 0.58,
-  "Noon": 0.4,
-  "Amazon.ae": 0.38
+  "LinkedIn": 1.43,
+  "Tender Portal": 1.51,
+  "Website": 2.91,
+  "Referral": 1.99,
+  "Exhibition": 1.88
  },
  "q3_orders_per_customer_by_acquisition": {
-  "Instagram": 12.76,
-  "TikTok Shop": 9.05,
-  "Retail Store": 6.33,
+  "LinkedIn": 12.76,
+  "Tender Portal": 9.05,
+  "Direct Sales": 6.33,
   "Website": 6.12,
-  "Noon": 5.98,
-  "Amazon.ae": 5.83
+  "Referral": 5.98,
+  "Exhibition": 5.83
  },
  "q4_top_skus": [
   [
-   "SK-001",
-   "Rose Glow Serum",
-   146348
+   "SV-001",
+   "Site Supervision Month",
+   14634750
   ],
   [
-   "FR-001",
-   "Oud Royale Eau de Parfum",
-   120046
+   "CV-001",
+   "Foundations Block",
+   12004650
   ],
   [
-   "FR-004",
-   "Amber Nights Gift Set",
-   101750
+   "CV-004",
+   "Boundary Wall 100m",
+   10175000
   ],
   [
-   "FR-002",
-   "Musk Al Layl Perfume",
-   88784
+   "CV-002",
+   "Concrete Frame Floor",
+   8878400
   ],
   [
-   "HC-001",
-   "Argan Silk Hair Oil",
-   41694
+   "DS-001",
+   "Structural Design Package",
+   4169420
   ]
  ],
  "q5_under_reorder_count": 11,
  "q5_lowest_cover": [
   [
-   "SK-001",
-   "Rose Glow Serum",
-   48,
-   145,
-   0.5,
+   "SV-001",
+   "Site Supervision Month",
+   480,
+   1450,
+   15,
    true
   ],
   [
-   "HC-004",
-   "Curl Defining Cream",
-   9,
-   27,
-   0.5,
+   "DS-004",
+   "BIM Model",
+   90,
+   270,
+   15,
    true
   ],
   [
-   "BC-004",
-   "Rose Water Body Lotion",
-   10,
-   26,
-   0.6,
+   "MT-004",
+   "Energy Audit",
+   100,
+   260,
+   17,
    true
   ]
  ],
  "q5_highest_cover": [
-  "MK-003",
-  "Kohl Eyeliner Classic",
-  68,
-  14,
-  6.8,
+  "MP-003",
+  "Electrical Panel Package",
+  680,
+  140,
+  204,
   false
  ]
 }

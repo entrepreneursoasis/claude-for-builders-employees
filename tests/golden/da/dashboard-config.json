@@ -1,18 +1,18 @@
 {
- "title": "Noor Beauty · وين نحط ميزانية الشتاء؟",
- "reader": "ريم، صاحبة نور بيوتي",
- "decision": "هل نعطي TikTok Shop ٤٠٪ من ميزانية حملة الشتاء؟",
+ "title": "إتقان للهندسة والمقاولات · وين نحط ميزانية تطوير الأعمال؟",
+ "reader": "فهد العتيبي، مؤسس إتقان",
+ "decision": "هل نعطي Tender Portal ٤٠٪ من ميزانية تطوير الأعمال للربع الرابع؟",
  "period": "يناير 2025 إلى مايو 2026",
  "updated": "2026-10-25",
  "currency": "AED",
  "assumptions": [
   "الإيراد = الكمية × السعر × (1 - الخصم)",
-  "المرتجعات (كمية سالبة) محسوبة بالسالب"
+  "الإلغاءات (كمية سالبة) محسوبة بالسالب"
  ],
  "fact": {
-  "sheet": "Sales",
+  "sheet": "Work Orders",
   "date": "Order Date",
-  "order_id": "Order ID",
+  "order_id": "Work Order ID",
   "units": "Quantity",
   "value": {
    "multiply": [
@@ -30,8 +30,8 @@
   {
    "column": "Category",
    "label": "الفئة",
-   "from_sheet": "Products",
-   "key": "SKU"
+   "from_sheet": "Services",
+   "key": "Service Code"
   },
   {
    "column": "City",
@@ -42,36 +42,36 @@
   {
    "label": "صافي الإيراد",
    "type": "sum",
-   "source": "Sales"
+   "source": "Work Orders"
   },
   {
-   "label": "عدد الطلبات",
+   "label": "عدد أوامر العمل",
    "type": "distinct",
-   "source": "Order ID"
+   "source": "Work Order ID"
   },
   {
-   "label": "متوسط الطلب",
+   "label": "متوسط أمر العمل",
    "type": "avg_per",
-   "source": "الإيراد ÷ الطلبات"
+   "source": "الإيراد ÷ أوامر العمل"
   },
   {
-   "label": "الوحدات المباعة",
+   "label": "الوحدات المنفّذة",
    "type": "units",
    "source": "Quantity"
   }
  ],
  "alerts": [
   {
-   "text": "SK-001 (Rose Glow Serum) باقي منه 0.5 شهر بس، وهو المنتج الأول بالإيراد",
-   "action": "اطلب كمية جديدة هالأسبوع"
+   "text": "SV-001 (Site Supervision Month) سعة مهندسيها تكفي 15 يوم بس، وهي الخدمة الأولى بالإيراد",
+   "action": "رتّب مهندسين إضافيين هالأسبوع"
   },
   {
-   "text": "ROAS أقل من 1 على كل القنوات: من 0.29 (Instagram) لـ 0.58 (Website)",
-   "action": "راجع الإعلانات قبل ما تزيد الميزانية"
+   "text": "ROAS فوق 1 على كل القنوات: من 1.43 (LinkedIn) لـ 2.91 (Website)",
+   "action": "قارن ROAS القناة قبل ما تزيد ميزانيتها"
   },
   {
-   "text": "حصة TikTok Shop طلعت من 9.2% لـ 29.7%",
-   "action": "جرّب تنقل جزء من ميزانية Instagram"
+   "text": "حصة Tender Portal طلعت من 9.2% لـ 29.7%",
+   "action": "جرّب تنقل جزء من ميزانية Exhibition"
   }
  ],
  "sections": [
@@ -83,22 +83,22 @@
   {
    "question": "أي قناة كبرت وأي قناة صغرت؟",
    "chart": "share:القناة",
-   "insight": "ركّز على TikTok Shop: حصته تضاعفت ثلاث مرات تقريبًا."
+   "insight": "ركّز على Tender Portal: حصته تضاعفت ثلاث مرات تقريبًا، و Direct Sales نزلت من 18.5% لـ 7.9%."
   },
   {
    "question": "مين أكبر قناة بالإيراد؟",
    "chart": "bar:القناة",
-   "insight": "Instagram الأكبر بالمجموع، بس TikTok Shop أسرع نمو."
+   "insight": "LinkedIn كانت الأكبر بأول ٣ أشهر (29.0%)، و Tender Portal صارت الأكبر بآخر ٣ أشهر (29.7%)."
   },
   {
    "question": "أي فئة بتجيب الإيراد؟",
    "chart": "bar:الفئة",
-   "insight": "Skincare و Fragrance هم الأساس."
+   "insight": "Civil Works و Supervision هم الأساس: 46.4% و 33.3% بآخر ٣ أشهر."
   }
  ],
  "tables": [
   {
-   "question": "كل درهم إعلان، كم رجّع؟ (ROAS)",
+   "question": "كل درهم تطوير أعمال، كم رجّع؟ (ROAS)",
    "columns": [
     "القناة",
     "ROAS"
@@ -106,73 +106,73 @@
    "rows": [
     [
      "Website",
-     "0.58"
+     "2.91"
     ],
     [
-     "Noon",
-     "0.40"
+     "Referral",
+     "1.99"
     ],
     [
-     "Amazon.ae",
-     "0.38"
+     "Exhibition",
+     "1.88"
     ],
     [
-     "TikTok Shop",
-     "0.30"
+     "Tender Portal",
+     "1.51"
     ],
     [
-     "Instagram",
-     "0.29"
+     "LinkedIn",
+     "1.43"
     ]
    ],
-   "insight": "ولا قناة رجّعت الدرهم اللي انصرف عليها.",
-   "source": "إيراد Sales ÷ Spend (AED) من Marketing Spend"
+   "insight": "كل القنوات رجّعت أكثر من الدرهم. أعلى قناة Website وأضعفها LinkedIn.",
+   "source": "إيراد Work Orders ÷ Spend (AED) من BD Spend"
   },
   {
-   "question": "شو المنتجات اللي رح تخلص؟",
+   "question": "أي خدمة ساعات مهندسينها ما تكفي؟",
    "columns": [
-    "SKU",
-    "المنتج",
-    "المخزون",
-    "حد الطلب",
-    "أشهر التغطية"
+    "Service Code",
+    "الخدمة",
+    "الساعات المتاحة",
+    "الساعات المطلوبة",
+    "أيام التغطية"
    ],
    "rows": [
     [
-     "SK-001",
-     "Rose Glow Serum",
-     "48",
-     "145",
-     "0.5"
+     "SV-001",
+     "Site Supervision Month",
+     "480",
+     "1450",
+     "15"
     ],
     [
-     "HC-004",
-     "Curl Defining Cream",
-     "9",
-     "27",
-     "0.5"
+     "DS-004",
+     "BIM Model",
+     "90",
+     "270",
+     "15"
     ],
     [
-     "BC-004",
-     "Rose Water Body Lotion",
-     "10",
-     "26",
-     "0.6"
+     "MT-004",
+     "Energy Audit",
+     "100",
+     "260",
+     "17"
     ],
     [
-     "MK-003",
-     "Kohl Eyeliner Classic",
-     "68",
-     "14",
-     "6.8"
+     "MP-003",
+     "Electrical Panel Package",
+     "680",
+     "140",
+     "204"
     ]
    ],
-   "insight": "11 منتج تحت حد الطلب. MK-003 فيه مخزون زيادة.",
-   "source": "Inventory: Current Stock ÷ Avg Monthly Units Sold"
+   "insight": "11 خدمة من 24 ساعاتها المتاحة أقل من المطلوبة. MP-003 فيها ساعات زيادة.",
+   "source": "Capacity: 30 × Available Hours ÷ Avg Monthly Hours Billed"
   }
  ],
  "gaps": [
-  "هامش الربح لكل قناة: ما في تكلفة توصيل أو عمولة منصة بالملف.",
-  "سبب نمو TikTok Shop: ما في بيانات حملات لكل منتج."
+  "هامش الربح لكل قناة: ما في تكلفة مقاول الباطن أو رسوم العطاء لكل أمر عمل بالملف.",
+  "سبب نمو Tender Portal: ما في بيانات لكل عطاء (عدد العطاءات المقدّمة والمكسوبة)."
  ]
 }

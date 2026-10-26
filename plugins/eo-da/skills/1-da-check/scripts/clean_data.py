@@ -4,11 +4,11 @@ Usage: python3 clean_data.py <file> <rules.json> <out_dir>
 Standard library only. Every change is counted and written to <out_dir>/cleaning-log.md,
 so nothing is cleaned silently. Rules file (all keys optional):
 {
-  "dedupe": ["Sales"],                                   # drop exact duplicate rows
-  "normalize": {"Sales": ["Channel"]},                   # trim + map spelling variants to the most common form
-  "fill_blank_from": [{"sheet": "Sales", "column": "City", "from_sheet": "Customers", "key": "Customer ID"}],
-  "fix_zero_from":   [{"sheet": "Sales", "column": "Unit Price (AED)", "from_sheet": "Products", "key": "SKU"}],
-  "blank_to": {"Sales": {"City": "Unknown"}}             # whatever is still blank after fill
+  "dedupe": ["Work Orders"],                             # drop exact duplicate rows
+  "normalize": {"Work Orders": ["Channel"]},             # trim + map spelling variants to the most common form
+  "fill_blank_from": [{"sheet": "Work Orders", "column": "City", "from_sheet": "Clients", "key": "Client ID"}],
+  "fix_zero_from":   [{"sheet": "Work Orders", "column": "Unit Price (AED)", "from_sheet": "Services", "key": "Service Code"}],
+  "blank_to": {"Work Orders": {"City": "Unknown"}}       # whatever is still blank after fill
 }
 Negative numbers are never changed: they are counted and kept (they are often returns).
 Always, without a rule: columns that hold personal data (names, emails, phones, national IDs, passports, IBANs) are dropped; customer or order codes like C1001 stay from the

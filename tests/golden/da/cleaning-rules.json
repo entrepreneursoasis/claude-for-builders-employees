@@ -1,7 +1,7 @@
 {
-  "dedupe": ["Sales"],
-  "normalize": {"Sales": ["Channel"]},
-  "fill_blank_from": [{"sheet": "Sales", "column": "City", "from_sheet": "Customers", "key": "Customer ID"}],
-  "fix_zero_from": [{"sheet": "Sales", "column": "Unit Price (AED)", "from_sheet": "Products", "key": "SKU"}],
-  "blank_to": {"Sales": {"City": "Unknown"}}
+  "dedupe": ["Work Orders"],
+  "normalize": {"Work Orders": ["Channel"]},
+  "fill_blank_from": [{"sheet": "Work Orders", "column": "City", "from_sheet": "Clients", "key": "Client ID"}],
+  "fix_zero_from": [{"sheet": "Work Orders", "column": "Unit Price (AED)", "from_sheet": "Services", "key": "Service Code"}],
+  "blank_to": {"Work Orders": {"City": "Unknown"}}
 }

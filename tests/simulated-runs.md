@@ -1,4 +1,6 @@
 # Simulated Cowork runs · 2026-10-25
+Record of runs made on 25 Oct with the earlier practice company (Noor Beauty). On 26 Oct the practice company became Itqan Engineering and Contracting; these results are kept as they ran, and the Itqan reruns are added here when done.
+
 Each run: a fresh agent with no other context, the unzipped plugin (from `dist/eo-xx.zip`) and the unzipped Noor practice folder (`dist/eo-xx-noor-practice.zip`). It typed the commands in order and followed the command and SKILL.md files to the letter. Google tools were not connected, so the PA run used the offline fallbacks (inbox export, .ics, Drive files in `input/data/`). Findings were fixed the same day; the list below is what each run proved.
 
 | Employee | Commands | Plan bar (00-PLAN section 3) | Result |

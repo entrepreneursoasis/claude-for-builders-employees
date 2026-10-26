@@ -42,7 +42,7 @@ for part in z.namelist():
 check("all xml parts parse", True)
 check("sheet is right-to-left", 'rightToLeft="1"' in sheet)
 check("status dropdown present", "<dataValidation" in sheet)
-check("TikTok row is not marked done", [r for r in rows if "TikTok" in r["workstream"]][0]["status"] in ("خطر", "متوقف"))
+check("Tender Portal row is not marked done", [r for r in rows if "Tender Portal" in r["workstream"]][0]["status"] in ("خطر", "متوقف"))
 
 bad = os.path.join(t, "bad.json"); json.dump([{"workstream": "x", "status": "90%"}, {"workstream": "y", "status": "شغال"}], open(bad, "w", encoding="utf-8"), ensure_ascii=False)
 rc, msg = run([bad, os.path.join(t, "b.xlsx")])

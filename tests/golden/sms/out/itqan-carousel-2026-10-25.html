@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>كاروسيل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ألوان العلامة: بدّلها من الموجز (سؤال ٥) أو input/context. */
+:root{
+  --bg:#F4F5F7; --ink:#1B2A41; --muted:#6B7280; --brand:#1B2A41; --accent:#E8590C; --card:#FFFFFF; --line:#D9DDE3;
+  --head:"Cairo","IBM Plex Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;
+  --body:"IBM Plex Sans Arabic","Cairo","Geeza Pro","Segoe UI",Tahoma,sans-serif;
+}
+@page{size:1080px 1350px;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg)}
+body{width:1080px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.slide{width:1080px;height:1350px;padding:88px 80px;display:flex;flex-direction:column;justify-content:center;gap:40px;background:var(--bg);color:var(--ink);font-family:var(--body);position:relative;overflow:hidden;break-after:page;page-break-after:always}
+.slide:last-child{break-after:auto;page-break-after:auto}
+.slide .count{position:absolute;top:56px;left:80px;font-size:24px;color:var(--muted);direction:ltr}
+.slide .brand{position:absolute;bottom:56px;right:80px;font-family:var(--head);font-weight:700;font-size:26px;color:var(--brand)}
+.slide .swipe{position:absolute;bottom:56px;left:80px;font-size:24px;color:var(--muted)}
+.cover{background:var(--brand);color:#fff}
+.cover .brand,.cover .count,.cover .swipe{color:rgba(255,255,255,.8)}
+.cover h1{font-family:var(--head);font-weight:800;font-size:84px;line-height:1.25}
+.cover p{font-size:34px;line-height:1.5;opacity:.9}
+.step{font-family:var(--head);font-weight:800;font-size:40px;color:var(--brand);border-bottom:8px solid var(--accent);align-self:flex-start;padding-bottom:6px}
+h2{font-family:var(--head);font-weight:800;font-size:64px;line-height:1.3}
+.body{font-size:36px;line-height:1.6;color:var(--muted)}
+.big{align-self:flex-start;text-align:right;font-family:var(--head);font-weight:800;font-size:150px;line-height:1;color:var(--brand);direction:ltr;unicode-bidi:isolate}
+.src{font-size:22px;color:var(--muted)}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.cta{background:var(--brand);color:#fff;border-bottom:24px solid var(--accent)}
+.cta h2{color:#fff}
+.cta .body{color:#fff}
+.cta .brand,.cta .count{color:rgba(255,255,255,.85)}
+/* للمعاينة: #slide-3 بالرابط بيعرض شريحة وحدة بس (render.py بيستعمله للصور). */
+body.one .slide{display:none}
+body.one .slide.on{display:flex}
+.overflow::after{content:"النص أطول من الشريحة: اختصر";position:absolute;inset:auto 0 0 0;background:#c62828;color:#fff;font-size:28px;text-align:center;padding:12px}
+</style>
+</head>
+<body>
+<!-- ٧ لـ ٩ شرائح. الأولى غلاف بخطّاف، فكرة وحدة لكل شريحة، والأخيرة CTA. كل رقم إله مصدر. -->
+<section class="slide cover"><span class="count"></span>
+  <h1>5 أرقام أراجعها قبل ما أصرف درهم تطوير أعمال</h1>
+  <p>من ملف مشاريع <span class="ltr">Itqan Engineering</span>، يناير 2025 لمايو 2026</p>
+  <span class="brand">فهد العتيبي · إتقان</span><span class="swipe">اسحب ←</span>
+</section>
+<section class="slide"><span class="count"></span>
+  <div class="step">1 · نظافة الملف</div><h2>قبل أي رقم: افحص الملف</h2><p class="body"><span class="ltr">35</span> أمر عمل مكرر، <span class="ltr">60</span> مدينة فاضية، <span class="ltr">6</span> أسعار صفر. كلها كانت بتغيّر القرار.</p>
+  <span class="brand">إتقان للهندسة والمقاولات</span>
+</section>
+<section class="slide"><span class="count"></span>
+  <div class="step">2 · الحصة</div><div class="big">29.7%</div><h2>حصة <span class="ltr">Tender Portal</span>، آخر 3 أشهر</h2><p class="src">كانت <span class="ltr">9.2%</span> بأول 3 أشهر · المصدر: <span class="ltr">itqan-facts.md</span></p>
+  <span class="brand">إتقان للهندسة والمقاولات</span>
+</section>
+<section class="slide"><span class="count"></span>
+  <div class="step">3 · الرجعة</div><div class="big">2.91</div><h2>أعلى <span class="ltr">ROAS</span> عندنا (<span class="ltr">Website</span>)</h2><p class="body">وأضعفها <span class="ltr">LinkedIn</span> بـ <span class="ltr">1.43</span>. القناة الأكبر مو دايمًا الأعلى رجعة.</p><p class="src">المصدر: <span class="ltr">itqan-facts.md</span></p>
+  <span class="brand">إتقان للهندسة والمقاولات</span>
+</section>
+<section class="slide"><span class="count"></span>
+  <div class="step">4 · تكرار التعاقد</div><div class="big">12.76</div><h2>أمر عمل بالمعدل لعميل <span class="ltr">LinkedIn</span></h2><p class="body">مقابل <span class="ltr">9.05</span> لعميل <span class="ltr">Tender Portal</span>، مع إن <span class="ltr">ROAS LinkedIn</span> الأضعف.</p><p class="src">المصدر: <span class="ltr">itqan-facts.md</span></p>
+  <span class="brand">إتقان للهندسة والمقاولات</span>
+</section>
+<section class="slide"><span class="count"></span>
+  <div class="step">5 · سعة الإشراف</div><div class="big">15</div><h2>يوم تغطية لمهندسي الخدمة الأولى</h2><p class="body"><span class="ltr">SV-001</span> أعلى إيراد، و<span class="ltr">11</span> خدمة من <span class="ltr">24</span> ساعاتها أقل من المطلوبة.</p><p class="src">المصدر: <span class="ltr">itqan-facts.md</span>، ورقة <span class="ltr">Capacity</span></p>
+  <span class="brand">إتقان للهندسة والمقاولات</span>
+</section>
+<section class="slide"><span class="count"></span>
+  <h2>الحجم يطمّنك. الرجعة والسعة يقولون لك الحقيقة.</h2><p class="body">ما نزيد صرف قناة إلا لما الحصة والرجعة يمشون سوا، والمهندسين متاحين للشغل.</p>
+  <span class="brand">إتقان للهندسة والمقاولات</span>
+</section>
+<section class="slide cta"><span class="count"></span>
+  <h2>وإنت، وش أول رقم تشوفه قبل ما تقدّم على عطاء؟</h2><p class="body">اكتبه بالتعليقات.</p>
+  <span class="brand">فهد العتيبي · إتقان</span>
+</section>
+<script>
+const S = [...document.querySelectorAll(".slide")];
+S.forEach((s, i) => { s.querySelector(".count").textContent = (i + 1) + " / " + S.length; });
+const m = location.hash.match(/^#slide-(\d+)$/);
+if (m) { document.body.classList.add("one"); const s = S[+m[1] - 1]; if (s) s.classList.add("on"); }
+addEventListener("load", () => S.forEach(s => { if (s.scrollHeight > 1350) s.classList.add("overflow"); }));
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@ Usage: python3 profile_data.py <file> [--json out.json]
 Standard library only, so it runs on any machine. Prints, per sheet:
 rows, columns, column types, blanks, exact duplicate rows, negative and zero
 numbers, date range, and categories that look like the same value spelled
-differently (e.g. "NOON" and "Noon"). The numbers are exact and identical on
+differently (e.g. "REFERRAL" and "Referral"). The numbers are exact and identical on
 every run: the dashboard must match them.
 """
 import sys, os, csv, json, re, zipfile, datetime, collections

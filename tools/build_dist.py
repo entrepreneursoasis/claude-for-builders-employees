@@ -3,7 +3,7 @@
   dist/eo-xx.plugin             the plugin, same bytes as the zip: in Cowork it opens with a preview and an Accept button
   dist/eo-xx.zip                the plugin (Customize, Plugins, Add, upload)
   dist/eo-xx-workspace.zip      an empty working folder my-company-XX/: START-HERE.md, input/, deliverables/
-  dist/eo-xx-noor-practice.zip  noor-XX-practice/: the same folder filled with the Noor Beauty practice inputs
+  dist/eo-xx-itqan-practice.zip itqan-XX-practice/: the same folder filled with the Itqan Engineering practice inputs
   dist/eo-stress-pack.zip       stress-pack/: messy files and prompts for the team's stress test
 
 Usage: python3 tools/build_dist.py
@@ -60,12 +60,12 @@ def main():
         n = write_zip(os.path.join(DIST, name + "-workspace.zip"), [(s, os.path.join(top, a)) for s, a in files_under(template)])
         print("dist/%s-workspace.zip  %d files" % (name, n))
 
-        top = "noor-%s-practice" % suf
+        top = "itqan-%s-practice" % suf
         own = {a for _, a in files_under(practice)}
         entries = [(s, os.path.join(top, a)) for s, a in files_under(practice)]
         entries += [(s, os.path.join(top, a)) for s, a in files_under(template) if a not in own and a not in PLACEHOLDERS]
-        n = write_zip(os.path.join(DIST, name + "-noor-practice.zip"), entries)
-        print("dist/%s-noor-practice.zip  %d files" % (name, n))
+        n = write_zip(os.path.join(DIST, name + "-itqan-practice.zip"), entries)
+        print("dist/%s-itqan-practice.zip  %d files" % (name, n))
 
     stress = os.path.join(ROOT, "tests", "stress-pack")
     n = write_zip(os.path.join(DIST, "eo-stress-pack.zip"), [(s, os.path.join("stress-pack", a)) for s, a in files_under(stress)])

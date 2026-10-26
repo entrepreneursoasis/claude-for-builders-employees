@@ -10,9 +10,9 @@
   "[أي افتراض من التنظيف]"
  ],
  "fact": {
-  "sheet": "Sales",
+  "sheet": "Work Orders",
   "date": "Order Date",
-  "order_id": "Order ID",
+  "order_id": "Work Order ID",
   "units": "Quantity",
   "value": {
    "multiply": [
@@ -30,8 +30,8 @@
   {
    "column": "Category",
    "label": "الفئة",
-   "from_sheet": "Products",
-   "key": "SKU"
+   "from_sheet": "Services",
+   "key": "Service Code"
   },
   {
    "column": "City",
@@ -42,20 +42,20 @@
   {
    "label": "صافي الإيراد",
    "type": "sum",
-   "source": "Sales"
+   "source": "Work Orders"
   },
   {
-   "label": "عدد الطلبات",
+   "label": "عدد أوامر العمل",
    "type": "distinct",
-   "source": "Order ID"
+   "source": "Work Order ID"
   },
   {
-   "label": "متوسط الطلب",
+   "label": "متوسط أمر العمل",
    "type": "avg_per",
-   "source": "الإيراد ÷ الطلبات"
+   "source": "الإيراد ÷ أوامر العمل"
   },
   {
-   "label": "الوحدات المباعة",
+   "label": "الوحدات المنفّذة",
    "type": "units",
    "source": "Quantity"
   }
@@ -85,7 +85,7 @@
  ],
  "tables": [
   {
-   "question": "[سؤال ما بيتغير مع الفلاتر، مثل ROAS أو المخزون]",
+   "question": "[سؤال ما بيتغير مع الفلاتر، مثل ROAS أو السعة]",
    "columns": [
     "[العمود]",
     "[الرقم]"
@@ -103,5 +103,5 @@
  "gaps": [
   "[سؤال ما إله جواب: شو الناقص]"
  ],
- "_note": "مثال للشكل بس، على أعمدة ملف التدريب Noor Beauty. كل نص بين [ ] بيتبدّل من موجزك وأجوبة /2-da-analyze."
+ "_note": "مثال للشكل بس، على أعمدة ملف التدريب إتقان للهندسة والمقاولات. كل نص بين [ ] بيتبدّل من موجزك وأجوبة /2-da-analyze."
 }

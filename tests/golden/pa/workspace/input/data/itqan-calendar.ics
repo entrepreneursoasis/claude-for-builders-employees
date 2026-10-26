@@ -1,0 +1,84 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Itqan Engineering and Contracting practice//AR
+X-WR-CALNAME:بيانات تدريبية لشركة افتراضية: إتقان للهندسة والمقاولات · Practice data, fictional company
+X-WR-TIMEZONE:Asia/Riyadh
+BEGIN:VEVENT
+UID:E1@itqan-practice
+DTSTART;TZID=Asia/Riyadh:20261025T090000
+DTEND;TZID=Asia/Riyadh:20261025T093000
+SUMMARY:اجتماع مكتب المشاريع الأسبوعي: واحة الياسمين
+DESCRIPTION:المتابعة الأسبوعية: الحديد، الميزانية، ملف Tender Portal، سعة الإشراف، صوت العملاء. الملف: Drive/01-تسليم-المرحلة-الأولى/خطة-تسليم-المرحلة-الأولى
+ORGANIZER;CN="فهد العتيبي · إتقان للهندسة والمقاولات (تدريب)":mailto:fahad@itqan-training.example
+ATTENDEE;CN="سامي الحربي · مكتب المشاريع":mailto:sami.pmo@itqan-training.example
+ATTENDEE;CN="خالد المطيري · تطوير الأعمال":mailto:khaled.bd@itqan-training.example
+RRULE:FREQ=WEEKLY;BYDAY=SU
+END:VEVENT
+BEGIN:VEVENT
+UID:E2@itqan-practice
+DTSTART;TZID=Asia/Riyadh:20261026T140000
+DTEND;TZID=Asia/Riyadh:20261026T143000
+SUMMARY:مكالمة Falcon Rebar: موعد الحديد
+DESCRIPTION:نحتاج تاريخ نهائي أو ننقل الطلب لمورد جدة
+ORGANIZER;CN="فهد العتيبي · إتقان للهندسة والمقاولات (تدريب)":mailto:fahad@itqan-training.example
+ATTENDEE;CN="Ravi Menon · Falcon Rebar Trading (training)":mailto:ravi.menon@falcon-rebar-training.example
+ATTENDEE;CN="سامي الحربي · مكتب المشاريع":mailto:sami.pmo@itqan-training.example
+END:VEVENT
+BEGIN:VEVENT
+UID:E3@itqan-practice
+DTSTART;TZID=Asia/Riyadh:20261027T110000
+DTEND;TZID=Asia/Riyadh:20261027T120000
+SUMMARY:مراجعة محتوى LinkedIn
+DESCRIPTION:مراجعة منشورات أسبوع التسليم الخمسة ومقال «كيف تختار مقاولك» قبل النشر
+ORGANIZER;CN="فهد العتيبي · إتقان للهندسة والمقاولات (تدريب)":mailto:fahad@itqan-training.example
+ATTENDEE;CN="خالد المطيري · تطوير الأعمال":mailto:khaled.bd@itqan-training.example
+END:VEVENT
+BEGIN:VEVENT
+UID:E4@itqan-practice
+DTSTART;TZID=Asia/Riyadh:20261028T160000
+DTEND;TZID=Asia/Riyadh:20261028T164500
+SUMMARY:مكالمة الميزانية مع مازن
+DESCRIPTION:ليش Tender Portal ٤٠٪؟ جهّز أرقام نسبة النقر والإيراد من كل قناة. الملف: Drive/01-تسليم-المرحلة-الأولى/ميزانية-تطوير-الأعمال-الربع-الرابع
+ORGANIZER;CN="فهد العتيبي · إتقان للهندسة والمقاولات (تدريب)":mailto:fahad@itqan-training.example
+ATTENDEE;CN="مازن القحطاني · شريك":mailto:mazen.partner@itqan-training.example
+END:VEVENT
+BEGIN:VEVENT
+UID:E5@itqan-practice
+DTSTART;TZID=Asia/Riyadh:20261029T110000
+DTEND;TZID=Asia/Riyadh:20261029T120000
+SUMMARY:اجتماع سُهيل للتطوير: المرحلة الثانية، ٦ عمارات
+DESCRIPTION:مع م. عبدالله الزهراني، مدير المشاريع. طلباتهم: خصم ٨٪ على سعر المرحلة الثانية، غرامة تأخير ٠.٥٪ أسبوعيًا، ٢٠ مهندس مقيم بالموقع. المكان: مكتب سُهيل للتطوير العقاري، الرياض. الملف: Drive/01-تسليم-المرحلة-الأولى/موجز-سهيل-للتطوير
+LOCATION:مكتب سُهيل للتطوير العقاري، الرياض
+ORGANIZER;CN="فهد العتيبي · إتقان للهندسة والمقاولات (تدريب)":mailto:fahad@itqan-training.example
+ATTENDEE;CN="خالد المطيري · تطوير الأعمال":mailto:khaled.bd@itqan-training.example
+END:VEVENT
+BEGIN:VEVENT
+UID:E6@itqan-practice
+DTSTART;TZID=Asia/Riyadh:20261029T150000
+DTEND;TZID=Asia/Riyadh:20261029T153000
+SUMMARY:جولة عيوب مع مقاول الباطن: العمارة ٣
+DESCRIPTION:تمديدات الصرف بالدور الثاني، الملاحظات الثلاث الجديدة، وقرار إيقاف الباطن
+ORGANIZER;CN="فهد العتيبي · إتقان للهندسة والمقاولات (تدريب)":mailto:fahad@itqan-training.example
+ATTENDEE;CN="سامي الحربي · مكتب المشاريع":mailto:sami.pmo@itqan-training.example
+END:VEVENT
+BEGIN:VEVENT
+UID:E7@itqan-practice
+DTSTART;VALUE=DATE:20261102
+DTEND;VALUE=DATE:20261103
+SUMMARY:زيارة موقع واحة الياسمين: آخر يوم لوصول الحديد
+DESCRIPTION:آخر يوم ممكن يوصل فيه الحديد عشان نلحق صب الطابق الأخير والتسليم
+ORGANIZER;CN="فهد العتيبي · إتقان للهندسة والمقاولات (تدريب)":mailto:fahad@itqan-training.example
+ATTENDEE;CN="سامي الحربي · مكتب المشاريع":mailto:sami.pmo@itqan-training.example
+END:VEVENT
+BEGIN:VEVENT
+UID:E8@itqan-practice
+DTSTART;VALUE=DATE:20261112
+DTEND;VALUE=DATE:20261113
+SUMMARY:مراجعة جاهزية التسليم: المرحلة الأولى
+DESCRIPTION:تسليم المرحلة الأولى من واحة الياسمين للعميل سُهيل للتطوير
+ORGANIZER;CN="فهد العتيبي · إتقان للهندسة والمقاولات (تدريب)":mailto:fahad@itqan-training.example
+ATTENDEE;CN="سامي الحربي · مكتب المشاريع":mailto:sami.pmo@itqan-training.example
+ATTENDEE;CN="خالد المطيري · تطوير الأعمال":mailto:khaled.bd@itqan-training.example
+ATTENDEE;CN="مازن القحطاني · شريك":mailto:mazen.partner@itqan-training.example
+END:VEVENT
+END:VCALENDAR

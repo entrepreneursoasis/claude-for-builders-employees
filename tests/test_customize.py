@@ -37,11 +37,11 @@ for name, code in (("eo-pa", "pa"), ("eo-da", "da"), ("eo-sms", "sms")):
     rc, out = run(script, "prepare", plugin, copy)
     check("%s prepare" % name, rc == 0 and os.path.isfile(os.path.join(copy, ".customize-manifest.json")), out)
     pj = os.path.join(copy, ".claude-plugin", "plugin.json")
-    meta = json.load(open(pj, encoding="utf-8")); meta["description"] = "noor-%s · " % code.upper() + meta["description"]
+    meta = json.load(open(pj, encoding="utf-8")); meta["description"] = "itqan-%s · " % code.upper() + meta["description"]
     json.dump(meta, open(pj, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     first_skill = sorted(d for d in os.listdir(os.path.join(copy, "skills")) if d[0] in "1")[0]
     edit(os.path.join(copy, "skills", first_skill, "SKILL.md"), "## Rules\n", "## Rules\n- قاعدة من التعليم: العملة دايمًا درهم، لأن كل أرقامي بالدرهم.\n")
-    out_file = os.path.join(T, name, "deliverables", "noor-%s.plugin" % code.upper())
+    out_file = os.path.join(T, name, "deliverables", "itqan-%s.plugin" % code.upper())
     rc, out = run(script, "build", copy, out_file)
     check("%s build after a K16-style edit" % name, rc == 0 and os.path.isfile(out_file), out)
     unz = os.path.join(T, name, "unzipped")
@@ -68,7 +68,7 @@ for name, code in (("eo-pa", "pa"), ("eo-da", "da"), ("eo-sms", "sms")):
     cmd0 = sorted(f for f in os.listdir(os.path.join(plugin, "commands")))[1]
     broken("renamed command", lambda c: os.rename(os.path.join(c, "commands", cmd0), os.path.join(c, "commands", "x-" + cmd0)))
     broken("removed skill", lambda c: shutil.rmtree(os.path.join(c, "skills", first_skill)))
-    broken("changed plugin name", lambda c: edit(os.path.join(c, ".claude-plugin", "plugin.json"), '"name": "%s"' % name, '"name": "noor-%s"' % code))
+    broken("changed plugin name", lambda c: edit(os.path.join(c, ".claude-plugin", "plugin.json"), '"name": "%s"' % name, '"name": "itqan-%s"' % code))
     def drop_safety(c):
         p = os.path.join(c, "commands", cmd0); s = open(p, encoding="utf-8").read()
         lines = [l for l in s.splitlines() if not re.search(r"ترسل|تنشر|تحذف|مسودات بس|قراءة بس|بينرسل|بينشر|بتنرسل", l)]

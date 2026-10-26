@@ -28,7 +28,7 @@ for name, want in [("sales-latin1.csv", "UTF-8"), ("old-format.xls", ".xls"), ("
     check(out.startswith("STOP:") and want in out and "Traceback" not in out, "%s stops with one clear line" % name)
 
 code, out = profile("sales-semicolon.csv")
-check(code == 0 and "4 columns" in out and '"instagram": ["Instagram", "instagram "]' in out and "zeros=1" in out, "semicolon CSV: 4 columns, channel variants, zero amount")
+check(code == 0 and "4 columns" in out and '"linkedin": ["LinkedIn", "linkedin "]' in out and "zeros=1" in out, "semicolon CSV: 4 columns, channel variants, zero amount")
 code, out = profile("sales-title-row.csv")
 check("headers on row 2" in out and "1 exact duplicate" in out and "dates written as text" in out, "title row skipped, duplicate and text dates found")
 code, out = profile("orders-1001-ids.csv")

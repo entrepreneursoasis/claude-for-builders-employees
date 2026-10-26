@@ -13,7 +13,7 @@ Customize، Plugins، Add، Add marketplace، Add from a repository، والصق
 
 ## مجلد الشغل
 **الأسهل:** نزّل `eo-pa-workspace.zip` من Skool، فكّه، وغيّر اسم المجلد لاسم شركتك، وافتحه بـ Cowork. جوّاه `START-HERE.md` بيقلك شو تحط وين.
-**للتجربة:** `eo-pa-noor-practice.zip` مجلد معبّى بشركة التدريب Noor Beauty، عشان تشوف الدورة كاملة قبل ما تحط بياناتك.
+**للتجربة:** `eo-pa-itqan-practice.zip` مجلد معبّى بشركة التدريب إتقان للهندسة والمقاولات، عشان تشوف الدورة كاملة قبل ما تحط بياناتك.
 **أو:** افتح مجلد فاضي وشغّل `/0-pa-start`: بيعمل الأقسام لحاله.
 | المجلد | شو فيه |
 |---|---|
@@ -60,6 +60,6 @@ Customize، Plugins، Add، Add marketplace، Add from a repository، والصق
 | Gmail أو Calendar مش موصول | حط الإيميلات أو المواعيد كملف بـ `input/data/` وكمّل |
 | المسودة ما طلعت بـ Gmail | لاقيها بـ `deliverables/drafts/` وانسخها بإيدك |
 | Customize ما زبط على الـ Plugin | الصق K16 بمحادثة الموظف ومجلد الـ Plugin مفتوح، وارفع الـ zip اللي بيعمله Claude |
-| علقت أكثر من ٥ دقايق | كمّل على مجلد التدريب Noor Beauty عشان تشوف الدورة كاملة |
+| علقت أكثر من ٥ دقايق | كمّل على مجلد التدريب إتقان للهندسة والمقاولات عشان تشوف الدورة كاملة |
 
 Entrepreneurs Oasis is an SMOrchestra company. Operated by SMOrchestra LLC.

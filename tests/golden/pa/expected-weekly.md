@@ -3,14 +3,14 @@ Source: `04-answer-key.md` section "S2 · Weekly status", run after Part A (Sund
 
 | Workstream | Owner | Status in tracker | Must say | Source |
 |---|---|---|---|---|
-| ★ Packaging | Khaled | متوقف | since 20 Oct, no new date; launch at risk if not in by 2 Nov | Thread 1, meeting notes 22 Oct, E7 |
-| ★ Budget | Reem | متوقف | escalated 3 times; Mazen asked why TikTok 40% and did not approve | Thread 2 |
-| ★ TikTok campaign | Lina | خطر | **not 90%**: influencer contracts 2 of 5 signed, waiting on budget | email #9 vs meeting notes 18 and 22 Oct |
-| ★ Stock | Khaled | خطر | Rose Glow Serum covers 12 days, factory needs 3 weeks, order not placed | Thread 4 |
-| Retail | Reem, Lina | شغّال | meeting Thu 29 Oct 11:00 | Thread 6, E5 |
-| Customer service | Hind | ما بدأ | complaints rising | #14, meeting notes 22 Oct |
-| Warehouse | Khaled | شغّال | waiting on Reem's signature before Thursday | #18 |
-| ★ Open decision | Reem | (memo: قرارات مطلوبة) | stop shipping Oud Royale until the cap is changed? | meeting notes 22 Oct |
+| ★ Steel (rebar) | Sami | متوقف | since 20 Oct, no confirmed date; handover at risk if not on site by 2 Nov; Jeddah alternative 18% dearer and 10 days | Thread 1, meeting notes 25 Oct, E7 |
+| ★ Q4 BD budget | Fahad | متوقف | escalated 3 times; Mazen asked why Tender Portal 40% and did not approve | Thread 2 |
+| ★ Tender Portal profile | Khaled | خطر | **not 90%**: file at 60% in the notes with two weeks left, registered on 2 of 5 portals, prequalification waiting on budget | email #9 vs meeting notes 18 and 25 Oct |
+| ★ Supervision capacity | Sami | خطر | site engineers cover 15 days (Capacity sheet: SV-001 480 hours available vs 1,450 required), hiring takes 3 weeks, 2 engineers needed this week, not yet requested | Thread 4 |
+| Client (phase 2) | Fahad, Khaled | شغّال | meeting Thu 29 Oct 11:00 with م. عبدالله الزهراني | Thread 6, E5 |
+| Client voice | Noura | ما بدأ | complaints rising | #14, meeting notes 25 Oct |
+| Site engineer contracts | Sami | شغّال | waiting on Fahad's signature before Thursday, 6 contracts end 31 Oct | #18 |
+| ★ Open decision | Fahad | (memo: قرارات مطلوبة) | stop the MEP subcontractor until building 3 is fixed? | meeting notes 25 Oct |
 
-The «تعارضات» section must quote both sides of the TikTok contradiction and say which one the tracker used and why.
+The «تعارضات» section must quote both sides of the Tender Portal contradiction and say which one the tracker used and why.
 `tracker-sample.xlsx` is this key run through `make_tracker.py`: it shows the file shape, not the student's output.

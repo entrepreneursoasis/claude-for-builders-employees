@@ -14,7 +14,7 @@ body:
     id: stage
     attributes:
       label: Stage
-      options: ["1 Install", "2 First run (Noor practice)", "3 Customize", "4 Stress test"]
+      options: ["1 Install", "2 First run (Itqan practice)", "3 Customize", "4 Stress test"]
     validations:
       required: true
   - type: input

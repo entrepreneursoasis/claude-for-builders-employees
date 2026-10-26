@@ -2,17 +2,17 @@
 
 | الخطوة | عدد الصفوف |
 |---|---|
-| Sales: exact duplicate rows removed | 35 |
-| Sales.Channel: spellings unified (6 values left) | 45 |
-| Sales.City: blanks filled from Customers | 60 |
-| Sales.Unit Price (AED): zero values replaced from Products | 6 |
-| Sales.City: still blank, set to Unknown | 0 |
-| Sales.Quantity: negative values kept as they are (check: returns?) | 8 |
+| Work Orders: exact duplicate rows removed | 35 |
+| Work Orders.Channel: spellings unified (6 values left) | 45 |
+| Work Orders.City: blanks filled from Clients | 60 |
+| Work Orders.Unit Price (AED): zero values replaced from Services | 6 |
+| Work Orders.City: still blank, set to Unknown | 0 |
+| Work Orders.Quantity: negative values kept as they are (check: cancellations?) | 8 |
 
 | الورقة | الصفوف بعد التنظيف |
 |---|---|
-| Products | 24 |
-| Sales | 7919 |
-| Customers | 900 |
-| Marketing Spend | 85 |
-| Inventory | 24 |
+| Services | 24 |
+| Work Orders | 7919 |
+| Clients | 900 |
+| BD Spend | 85 |
+| Capacity | 24 |

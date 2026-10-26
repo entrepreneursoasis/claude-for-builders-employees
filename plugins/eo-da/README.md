@@ -20,7 +20,7 @@ Connectors: see `CONNECTORS.md` (servers listed in `.mcp.json`).
 ## Setup
 One line in Claude Code: `/plugin install eo-da --marketplace entrepreneursoasis/claude-for-builders-employees`
 1. Install: Customize, Plugins, Add, Add marketplace, Add from a repository, `entrepreneursoasis/claude-for-builders-employees`. Or upload `eo-da.plugin` / `eo-da.zip`.
-2. Working folder: unzip `eo-da-workspace.zip` (empty) or `eo-da-noor-practice.zip` (filled practice data), rename it, open it in Cowork. It holds `START-HERE.md`, `input/` (brief, context, references, data) and `deliverables/` (finished work, `drafts/`, `working/`).
+2. Working folder: unzip `eo-da-workspace.zip` (empty) or `eo-da-itqan-practice.zip` (filled practice data), rename it, open it in Cowork. It holds `START-HERE.md`, `input/` (brief, context, references, data) and `deliverables/` (finished work, `drafts/`, `working/`).
 3. Connect the tools in `CONNECTORS.md` (Customize, Connectors). All optional fallbacks are files in `input/data/`.
 
 ## Usage
