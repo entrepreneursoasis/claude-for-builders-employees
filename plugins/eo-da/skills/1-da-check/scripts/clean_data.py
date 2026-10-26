@@ -175,7 +175,7 @@ def main():
         for i, c in enumerate(h):
             neg = sum(1 for r in rows if is_negative(r[i]))
             if neg:
-                log.append(("%s.%s: قيم سالبة انتركت زي ما هي (مرتجعات؟) · negative values kept as they are (check: returns?)" % (name, c), neg))
+                log.append(("%s.%s: قيم سالبة انتركت زي ما هي (مرتجعات أو إلغاءات؟) · negative values kept as they are (check: returns?)" % (name, c), neg))
 
     # always: personal-data columns out, text dates to ISO
     for name, (h, rows) in list(T.items()):

@@ -1,3 +1,5 @@
+سجل تاريخي من التشغيل الأول على شركة التدريب السابقة (Noor Beauty). مش جزء من المنتج.
+
 # Simulated Cowork runs · 2026-10-25
 Record of runs made on 25 Oct with the earlier practice company (Noor Beauty). On 26 Oct the practice company became Itqan Engineering and Contracting; these results are kept as they ran, and the Itqan reruns are added here when done.
 
