@@ -8,4 +8,4 @@ Sources: `03-calendar-seed.md` (events E1 to E8, Asia/Riyadh) and `04-answer-key
 | Thu 29 Oct | E5 11:00 اجتماع سُهيل للتطوير · E6 15:00 جولة عيوب مع مقاول الباطن · E7 deadline | supervision capacity 11 days · 4 of 5 portals registered · Falcon Rebar invoice · Mazen wants the final handover plan | |
 
 Also check: one «قرار اليوم» only, every line has a source, the file is `[topic]-ceo-brief-[date].md` (or the chat when run as a scheduled task with no folder), nothing sent.
-Suggested «قرار اليوم» (any of these passes when sourced): Tue: move the rebar order to the Jeddah supplier or accept 3 Nov · Wed: stop the MEP subcontractor until building 3 is fixed · Thu: no weekly penalty clause for phase 2 before Falcon Rebar confirms a date, and tie any discount to releasing the 4.2 million AED retention.
+Suggested «قرار اليوم» (any of these passes when sourced): Tue: move the rebar order to the Jeddah supplier or accept 3 Nov · Wed: stop the MEP subcontractor until building 3 is fixed · Thu: a weekly penalty only with a monthly cap and only for delays on our side, no discount figure without Noura, and the 4.2 million AED retention kept out of the discount talk.

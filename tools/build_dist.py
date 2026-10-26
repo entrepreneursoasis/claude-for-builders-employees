@@ -7,7 +7,8 @@
   dist/eo-stress-pack.zip       stress-pack/: messy files and prompts for the team's stress test
 
 Usage: python3 tools/build_dist.py
-Standard library only. Each zip is rebuilt from scratch; nothing outside dist/ is touched.
+Standard library only. Each zip is rebuilt from scratch; nothing outside dist/ is touched. Anything else in dist/
+(old builds, a customized copy that shares a real plugin's name) is removed first and listed.
 """
 import os, sys, shutil, zipfile
 
@@ -42,8 +43,29 @@ def write_zip(path, entries):
         return len(z.namelist())
 
 
+def outputs():
+    names = {"eo-stress-pack.zip"}
+    for name, _, _ in EMPLOYEES:
+        names |= {name + ".zip", name + ".plugin", name + "-workspace.zip", name + "-itqan-practice.zip"}
+    return names
+
+
+def clean_dist():
+    keep = outputs()
+    for entry in sorted(os.listdir(DIST)):
+        if entry in keep:
+            continue
+        path = os.path.join(DIST, entry)
+        if os.path.isdir(path) and not os.path.islink(path):
+            shutil.rmtree(path)
+        else:
+            os.remove(path)
+        print("removed dist/%s" % entry)
+
+
 def main():
     os.makedirs(DIST, exist_ok=True)
+    clean_dist()
     for name, suf, code in EMPLOYEES:
         plugin = os.path.join(ROOT, "plugins", name)
         template = os.path.join(plugin, "workspace-template")
