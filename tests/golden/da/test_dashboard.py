@@ -128,6 +128,12 @@ json.dump(cfg, open(bad, "w", encoding="utf-8"), ensure_ascii=False)
 p = subprocess.run([sys.executable, "-B", os.path.join(SCRIPTS, "build_dashboard.py"), clean, bad, os.path.join(T, "bad.html")], capture_output=True, text=True)
 check("KPI without its column stops the build", p.returncode == 2 and "STOP" in p.stdout and "Traceback" not in p.stdout + p.stderr, p.stdout[-200:])
 
+cfg = json.load(open(os.path.join(HERE, "dashboard-config.json"), encoding="utf-8"))
+cfg["kpis"] = None
+json.dump(cfg, open(bad, "w", encoding="utf-8"), ensure_ascii=False)
+p = subprocess.run([sys.executable, "-B", os.path.join(SCRIPTS, "build_dashboard.py"), clean, bad, os.path.join(T, "nokpi.html")], capture_output=True, text=True)
+check("a config with no KPIs still builds", p.returncode == 0 and "Traceback" not in p.stdout + p.stderr, (p.stdout + p.stderr)[-200:])
+
 # 4. an insight is written for the whole data: it must not pass for the filtered view
 check("no filter: insights show as they are", full["insights"] and not any(i["muted"] for i in full["insights"]), full["insights"][:1])
 check("channel filter: every insight is marked", tender["insights"] and all(i["muted"] for i in tender["insights"]), tender["insights"][:1])
