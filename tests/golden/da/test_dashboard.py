@@ -45,6 +45,10 @@ const out = {kpis: [...document.querySelectorAll('.kpi .v')].map(e => e.textCont
 document.querySelectorAll('.chart svg').forEach(s => { const W = s.viewBox.baseVal.width;
   s.querySelectorAll('text').forEach(t => { const b = t.getBBox();
     if (b.x < -0.5 || b.x + b.width > W + 0.5) out.labels.push([t.textContent, Math.round(b.x), Math.round(b.x + b.width), W]); }); });
+out.overlaps = [];
+document.querySelectorAll('.chart svg').forEach(s => { const rows = {};
+  s.querySelectorAll('text').forEach(t => { const b = t.getBBox(), y = Math.round(b.y); (rows[y] = rows[y] || []).push([b.x, b.x + b.width, t.textContent]); });
+  Object.values(rows).forEach(r => { r.sort((a, c) => a[0] - c[0]); r.forEach((a, i) => { if (i && a[0] < r[i - 1][1] - 0.5) out.overlaps.push([r[i - 1][2], a[2]]); }); }); });
 document.querySelectorAll('#sections .insight').forEach(e => out.insights.push({text: e.textContent, muted: !!e.querySelector('.tag') && e.classList.contains('whole')}));
 const p = document.createElement('pre'); p.id = 'probe'; p.textContent = JSON.stringify(out); document.body.appendChild(p);
 </script>"""
@@ -94,6 +98,8 @@ check("labels fit, wide", not full["labels"], full["labels"][:4])
 check("labels fit, very large values", not page(scale=1000)["labels"], page(scale=1000)["labels"][:4])
 narrow = page(scale=1000, width=340)
 check("labels fit, very large values on a phone width", not narrow["labels"], narrow["labels"][:4])
+check("no two labels overprint, wide", not full["overlaps"], full["overlaps"][:4])
+check("no two labels overprint, phone width", not narrow["overlaps"], narrow["overlaps"][:4])
 
 # 3. the snapshot shows the whole page
 png = os.path.join(T, "shot.png")
@@ -103,6 +109,24 @@ with open(png, "rb") as f:
 w, h = struct.unpack(">II", head[16:24])
 check("snapshot is 1280 wide", w == 1280, w)
 check("snapshot holds the whole page", h >= full["height"], "picture %d, page %d" % (h, full["height"]))
+
+# a page with no closing tags is still measured, and no copy of the page stays in the temp folder
+tall = os.path.join(T, "tall.html")
+open(tall, "w", encoding="utf-8").write('<html><head></head><div style="height:5000px">x</div>')
+tmp = tempfile.mkdtemp()
+subprocess.run([sys.executable, "-B", os.path.join(SCRIPTS, "snapshot.py"), tall, os.path.join(T, "tall.png")], capture_output=True, env=dict(os.environ, TMPDIR=tmp))
+with open(os.path.join(T, "tall.png"), "rb") as f:
+    h2 = struct.unpack(">II", f.read(24)[16:24])[1]
+check("snapshot measures a page with no closing tags", h2 >= 5000, h2)
+check("snapshot leaves nothing in the temp folder", not os.listdir(tmp), os.listdir(tmp))
+
+# a KPI that needs a column it does not have stops the build, instead of showing zero
+cfg = json.load(open(os.path.join(HERE, "dashboard-config.json"), encoding="utf-8"))
+cfg["fact"].pop("order_id")
+bad = os.path.join(T, "bad.json")
+json.dump(cfg, open(bad, "w", encoding="utf-8"), ensure_ascii=False)
+p = subprocess.run([sys.executable, "-B", os.path.join(SCRIPTS, "build_dashboard.py"), clean, bad, os.path.join(T, "bad.html")], capture_output=True, text=True)
+check("KPI without its column stops the build", p.returncode == 2 and "STOP" in p.stdout and "Traceback" not in p.stdout + p.stderr, p.stdout[-200:])
 
 # 4. an insight is written for the whole data: it must not pass for the filtered view
 check("no filter: insights show as they are", full["insights"] and not any(i["muted"] for i in full["insights"]), full["insights"][:1])
