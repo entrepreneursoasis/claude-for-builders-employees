@@ -1,16 +1,19 @@
-"""Take a 1280px-wide picture of a dashboard HTML so you can check it by eye before handing it over.
+"""Take a 1280px-wide picture of a whole dashboard HTML so you can check it by eye before handing it over.
 
 Usage: python3 snapshot.py <dashboard.html> <out.png>
 Standard library only. Uses a Chrome, Chromium, Edge or Brave already on the machine, in headless mode.
 Opens only the local HTML file. No browser found: one line saying how to check by hand, exit 0.
 The phone check stays a human one: open the file on a phone (a headless window is not a phone screen).
 """
-import sys, os, glob, shutil, subprocess, tempfile
+import sys, os, re, glob, shutil, subprocess, tempfile
 from pathlib import Path
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 FONT_CSS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "cairo.css")
+WIDTH, FALLBACK_HEIGHT, MAX_HEIGHT = 1280, 2400, 16000  # browsers refuse pictures much taller than the maximum
+MEASURE = """<script>addEventListener("load", () => setTimeout(() => { const p = document.createElement("pre"); p.id = "page-height";
+p.textContent = document.documentElement.scrollHeight; document.body.appendChild(p); }, 300));</script>"""
 
 
 def find_browser():
@@ -40,6 +43,24 @@ def find_browser():
     return None
 
 
+def chrome(browser, profile, *args):
+    return subprocess.run([browser, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--user-data-dir=" + profile,
+                           "--virtual-time-budget=4000"] + list(args), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+
+
+def page_height(browser, profile, work, page):
+    """The real height of the page, from a first pass in the browser. None when it cannot be measured."""
+    probe = os.path.join(work, "measure.html")
+    tagged = page.replace("</body>", MEASURE + "</body>", 1) if "</body>" in page else page + MEASURE
+    open(probe, "w", encoding="utf-8").write(tagged)
+    try:
+        dom = chrome(browser, profile, "--window-size=%d,%d" % (WIDTH, FALLBACK_HEIGHT), "--dump-dom", Path(probe).as_uri()).stdout
+    except (subprocess.TimeoutExpired, OSError):
+        return None
+    m = re.search(r'id="page-height">(\d+)<', dom or "")
+    return int(m.group(1)) if m else None
+
+
 def main():
     if len(sys.argv) < 3:
         print(__doc__)
@@ -57,20 +78,22 @@ def main():
     page = open(html, encoding="utf-8").read()
     if os.path.isfile(FONT_CSS):
         page = page.replace("<head>", "<head>\n<style>%s</style>" % open(FONT_CSS, encoding="utf-8").read(), 1)
-    shot = os.path.join(tempfile.mkdtemp(), os.path.basename(html))
+    work = tempfile.mkdtemp()  # holds copies of the page: everything in it goes when the picture is done
+    shot, profile = os.path.join(work, os.path.basename(html)), os.path.join(work, "profile")
     open(shot, "w", encoding="utf-8").write(page)
     print("ثواني وبتطلع الصورة...")
-    profile = tempfile.mkdtemp()
+    height = None
     try:
-        rc = subprocess.run([browser, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
-                             "--user-data-dir=" + profile, "--virtual-time-budget=4000", "--window-size=1280,2400",
-                             "--screenshot=" + out, Path(shot).as_uri()], capture_output=True, timeout=120).returncode
-    except subprocess.TimeoutExpired:
+        height = page_height(browser, profile, work, page)
+        rc = chrome(browser, profile, "--window-size=%d,%d" % (WIDTH, min(height or FALLBACK_HEIGHT, MAX_HEIGHT)), "--screenshot=" + out, Path(shot).as_uri()).returncode
+    except (subprocess.TimeoutExpired, OSError):
         rc = -1
     finally:
-        shutil.rmtree(profile, ignore_errors=True)
+        shutil.rmtree(work, ignore_errors=True)
     ok = rc == 0 and os.path.isfile(out)
     print(("OK   %s" if ok else "BAD  %s: افتح الملف بالمتصفح وشوفه بإيدك") % os.path.basename(out))
+    if ok and (height is None or height > MAX_HEIGHT):
+        print("الصورة ممكن تكون مقصوصة من تحت: افتح الملف بالمتصفح وكمّل الفحص بعينك.")
 
 
 if __name__ == "__main__":

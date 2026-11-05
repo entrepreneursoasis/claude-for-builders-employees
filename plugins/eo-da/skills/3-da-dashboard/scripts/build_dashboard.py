@@ -96,6 +96,10 @@ def main():
     missing = [k for k in ("sheet", "date", "value") if k not in fact]
     if missing:
         stop("\"fact\" ناقصه: %s" % "، ".join(missing), "fact missing keys")
+    for k in cfg.get("kpis") or []:
+        key = {"distinct": "order_id", "avg_per": "order_id", "units": "units"}.get(k.get("type") if isinstance(k, dict) else None)
+        if key and not fact.get(key):
+            stop("المؤشر «%s» بيحتاج \"%s\" بـ \"fact\": بدونه بيطلع صفر." % (k.get("label", k.get("type")), key), "KPI needs fact.%s" % key)
     rows = read(clean_dir, fact["sheet"])
     if not rows:
         stop("ورقة «%s» فاضية." % fact["sheet"], "Fact sheet is empty")
