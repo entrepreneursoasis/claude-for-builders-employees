@@ -51,6 +51,8 @@ for plugin, (code, steps) in PLUGINS.items():
         loops.add(m.group(0))
     check("%s setup never says ready without question 7" % plugin, "باقي سؤال ٧ بس" in start and "نعتمد هذا لين تغيّره" in start)
     check("%s asks where the work lives before copying anything" % plugin, start.index("وين شغلك:") < start.index("إذا ناقص مجلد أو ملف"))
+    check("%s asks about the synced folder, no path guess" % plugin, "هذا المجلد المفتوح هو مجلدك المتزامن؟" in start and "CloudStorage" not in start)
+    check("%s run loop never copies INDEX before setup" % plugin, "انسخه من" not in start[start.index("<!-- run-loop:start -->"):])
     check("%s status shows the stop reason" % plugin, "سبب الوقف" in status)
     check("%s status is read only" % plugin, re.search(r"^allowed-tools: Read, Glob$", status, re.M) and "قراءة بس" in status)
     t = os.path.join(ROOT, *base, "workspace-template")
