@@ -49,6 +49,7 @@ for plugin, (code, steps) in PLUGINS.items():
     check("%s start has the run loop" % plugin, bool(m))
     if m:
         loops.add(m.group(0))
+    check("%s setup never says ready without question 7" % plugin, "باقي سؤال ٧ بس" in start and "نعتمد هذا لين تغيّره" in start)
     check("%s status is read only" % plugin, re.search(r"^allowed-tools: Read, Glob$", status, re.M) and "قراءة بس" in status)
     t = os.path.join(ROOT, *base, "workspace-template")
     check("%s template has INDEX.md" % plugin, os.path.isfile(os.path.join(t, "INDEX.md")))
