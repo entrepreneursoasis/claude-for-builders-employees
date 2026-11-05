@@ -8,10 +8,10 @@ Triages the inbox into four buckets with draft replies in the founder's voice, w
 | Command | What it does |
 |---|---|
 | `/9-pa-customize` | Guided customize: make it mine, lock in coaching, or swap a tool; packages a checked `.plugin` |
-| `/0-pa-start setup` | Where your work lives, seven questions, readiness table |
-| `/0-pa-start agentic` | Runs the steps one by one and stops for your approval; after «تمام» the next step starts itself |
-| `/0-pa-start auto` | Runs all the steps and stops only when it needs you |
-| `/8-pa-status` | What is done, with scores, and the exact next step |
+| `/pa-start setup` | Where your work lives, seven questions, readiness table |
+| `/pa-start agentic` | Runs the steps one by one and stops for your approval; after «تمام» the next step starts itself |
+| `/pa-start auto` | Runs all the steps and stops only when it needs you |
+| `/pa-status` | What is done, with scores, and the exact next step |
 | `/1-pa-triage` | Inbox in four buckets plus draft replies; optional days and as-of date |
 | `/2-pa-ceo-brief` | One-page morning brief; runs as a scheduled task with connectors only |
 | `/3-pa-weekly` | Weekly status: right-to-left Excel tracker and a one-page memo |
@@ -26,7 +26,7 @@ One line in Claude Code: `/plugin install eo-pa --marketplace entrepreneursoasis
 3. Connect the tools in `CONNECTORS.md` (Customize, Connectors). All optional fallbacks are files in `input/data/`.
 
 ## Usage
-Run `/0-pa-start setup`, then `/0-pa-start agentic` for a first run with your approval at each step, or `/0-pa-start auto` once you trust it. In both, each step must reach 9 on every score line or it asks for the exact data it needs; `INDEX.md` tracks status and changes, and `/8-pa-status` reports it. Any step also runs alone. Outputs go only to `deliverables/`, named `[topic]-[type]-[YYYY-MM-DD]`, and reruns never overwrite (`-2`, `-3`).
+Run `/pa-start setup`, then `/pa-start agentic` for a first run with your approval at each step, or `/pa-start auto` once you trust it. In both, each step must reach 9 on every score line or it asks for the exact data it needs; `INDEX.md` tracks status and changes, and `/pa-status` reports it. Any step also runs alone. Outputs go only to `deliverables/`, named `[topic]-[type]-[YYYY-MM-DD]`, and reruns never overwrite (`-2`, `-3`).
 
 ## Customization
 - Easy route: `/9-pa-customize`. It reads only the working folder, shows a change table, and after «تمام» edits a copy, checks it (names, safety rules, the expert gate, no secrets) and packages `deliverables/[topic]-XX.plugin` to accept. The installed plugin is never edited in place.

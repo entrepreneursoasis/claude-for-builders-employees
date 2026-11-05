@@ -36,7 +36,7 @@ for plugin, (code, steps) in PLUGINS.items():
     base = ("plugins", plugin)
     cmds = sorted(os.listdir(os.path.join(ROOT, *base, "commands")))
     skills = sorted(os.listdir(os.path.join(ROOT, *base, "skills")))
-    check("%s has exactly the two commands" % plugin, cmds == ["0-%s-start.md" % code, "8-%s-status.md" % code], cmds)
+    check("%s has exactly the two commands" % plugin, cmds == ["%s-start.md" % code, "%s-status.md" % code], cmds)
     check("%s no command shares a skill's name" % plugin, not {c[:-3] for c in cmds} & set(skills))
     start = read(*base, "commands", cmds[0]); status = read(*base, "commands", cmds[1])
     for mode in ("setup", "agentic", "auto"):

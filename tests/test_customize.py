@@ -65,7 +65,7 @@ for name, code in (("eo-pa", "pa"), ("eo-da", "da"), ("eo-sms", "sms")):
         rc, out = run(script, "build", c, o)
         check("%s refuses: %s" % (name, label), rc == 2 and "STOP" in out and "Traceback" not in out and not os.path.exists(o), out)
 
-    cmd0 = "0-%s-start.md" % code
+    cmd0 = "%s-start.md" % code
     broken("renamed command", lambda c: os.rename(os.path.join(c, "commands", cmd0), os.path.join(c, "commands", "x-" + cmd0)))
     broken("removed skill", lambda c: shutil.rmtree(os.path.join(c, "skills", first_skill)))
     broken("changed plugin name", lambda c: edit(os.path.join(c, ".claude-plugin", "plugin.json"), '"name": "%s"' % name, '"name": "itqan-%s"' % code))
