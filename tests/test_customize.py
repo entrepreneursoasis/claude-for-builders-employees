@@ -84,6 +84,13 @@ for name, code in (("eo-pa", "pa"), ("eo-da", "da"), ("eo-sms", "sms")):
         json.dump(j, open(p, "w", encoding="utf-8"))
     broken("real token in .mcp.json", token)
     broken("bare Bash", lambda c: edit(os.path.join(c, "commands", cmd0), "Bash(python3:*), Bash(python:*), Bash(mkdir:*), Bash(ls:*)", "Bash"))
+    broken("bare Bash in a skill", lambda c: edit(os.path.join(c, "skills", first_skill, "SKILL.md"), "Bash(python3:*), Bash(python:*), Bash(mkdir:*), Bash(ls:*)", "Bash"))
+    broken("edited run loop", lambda c: edit(os.path.join(c, "commands", cmd0), "مرتين كحد أقصى", "خمس مرات"))
+    broken("dropped proof column", lambda c: edit(os.path.join(c, "skills", first_skill, "SKILL.md"), " بعمود «الدليل» (وين بالمخرج جاية العلامة)", ""))
+    def no_note(c):
+        p = os.path.join(c, "skills", first_skill, "SKILL.md"); s = open(p, encoding="utf-8").read()
+        open(p, "w", encoding="utf-8").write("\n".join(l for l in s.splitlines() if "**سطر الجولة:**" not in l) + "\n")
+    broken("dropped run note", no_note)
     def no_manifest(c):
         os.remove(os.path.join(c, ".customize-manifest.json"))
     broken("copy without prepare", no_manifest)

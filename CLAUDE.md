@@ -5,6 +5,6 @@ Lessons: every correction and every escaped bug lands in `.claude/lessons.md` (l
 
 ## Checks before any commit
 - `claude plugin validate .` and `claude plugin validate plugins/<name>`
-- `python3 tests/golden/da/run_golden.py <itqan-projects-data.xlsx> [<compute_key.py>]` (needs Chrome for the 3 browser checks; pass the key when the xlsx is not in AINE-Assets/06-data), `tests/golden/da/test_failures.py`, `tests/golden/da/test_inputs.py`, `tests/golden/pa/test_tracker.py`, `tests/golden/sms/test_renders.py` (re-render first), `tests/test_copies.py`, `tests/test_checks.py`, `tests/test_connectors.py`, `tests/test_customize.py`, `tests/test_stress_pack.py`
+- `python3 tests/golden/da/run_golden.py <itqan-projects-data.xlsx> [<compute_key.py>]` (needs Chrome for the 3 browser checks; pass the key when the xlsx is not in AINE-Assets/06-data), `tests/golden/da/test_failures.py`, `tests/golden/da/test_inputs.py`, `tests/golden/pa/test_tracker.py`, `tests/golden/sms/test_renders.py` (re-render first), `tests/test_copies.py`, `tests/test_checks.py`, `tests/test_connectors.py`, `tests/test_customize.py`, `tests/test_stress_pack.py`, `tests/test_modes.py`
 - No em or en dashes, no banned words (CONVENTIONS.md), no secrets, client names or internal paths
 - `python3 tools/build_dist.py` for the thirteen files (per employee: `.plugin`, plugin zip, empty workspace, Itqan practice; plus the stress pack)

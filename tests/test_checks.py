@@ -6,6 +6,7 @@ Usage: python3 tests/test_checks.py
 import sys, os, glob, re
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 QUESTIONS = ("حقق الهدف؟", "كل رقم إله مصدر من ملفاتك؟", "في شي ما بتقدر تتتبّعه؟")
+TOOLS = "allowed-tools: Read, Write, Edit, Glob, Bash(python3:*), Bash(python:*), Bash(mkdir:*), Bash(ls:*)"
 fails, skills = 0, sorted(glob.glob(os.path.join(ROOT, "plugins", "*", "skills", "*", "SKILL.md")))
 
 
@@ -30,5 +31,7 @@ for p in skills:
     check("%s keeps question 7 as the sixth line" % rel, "معيار صاحب الشغل من سؤال ٧" in check_part)
     check("%s fixes anything under 9 or writes GAP" % rel, "أي مقياس تحت ٩" in check_part and "GAP:" in check_part)
     check("%s has no old generic score line" % rel, "بعدها علامة من ١٠" not in s)
+    check("%s shows the proof column" % rel, "«الدليل»" in check_part)
+    check("%s pre-approves only the allowed tools" % rel, TOOLS in s.split("\n---\n", 1)[0])
 print("\n%d failures" % fails)
 sys.exit(1 if fails else 0)
