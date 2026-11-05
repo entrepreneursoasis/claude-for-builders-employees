@@ -50,6 +50,8 @@ for plugin, (code, steps) in PLUGINS.items():
     if m:
         loops.add(m.group(0))
     check("%s setup never says ready without question 7" % plugin, "باقي سؤال ٧ بس" in start and "نعتمد هذا لين تغيّره" in start)
+    check("%s asks where the work lives before copying anything" % plugin, start.index("وين شغلك:") < start.index("إذا ناقص مجلد أو ملف"))
+    check("%s status shows the stop reason" % plugin, "سبب الوقف" in status)
     check("%s status is read only" % plugin, re.search(r"^allowed-tools: Read, Glob$", status, re.M) and "قراءة بس" in status)
     t = os.path.join(ROOT, *base, "workspace-template")
     check("%s template has INDEX.md" % plugin, os.path.isfile(os.path.join(t, "INDEX.md")))
@@ -82,6 +84,10 @@ for plugin, (code, steps) in PLUGINS.items():
     con = read(*base, "CONNECTORS.md")
     check("%s CONNECTORS says Supermetrics is paid and not a technical block" % plugin, "paid" in con and "not a technical block" in con and "LICENSE_NOT_FOUND" in con)
 check("run loop identical in all three", len(loops) == 1, len(loops))
+PINNED = ["ما تجاوب «تمام» عن صاحب الشغل أبدًا", "ولا شي بينرسل أو بينشر أو بينحذف بأي وضع", "كلها ٩ أو أكثر", "القرار إله دايمًا", "٨ كحد أقصى", "مرتين كحد أقصى",
+          "الإعادة والوقف ما بيعملوا ولا مسودة برا المجلد", "ووقّف قبل أي خطوة", "وما بينمسح عشان تنجح"]
+for phrase in PINNED:
+    check("run loop keeps «%s»" % phrase[:32], all(phrase in l for l in loops))
 check("run-note line identical everywhere", len(notes) == 1, len(notes))
 check("INDEX line identical everywhere", len(index_lines) == 1, len(index_lines))
 check("allowlist line identical everywhere", len(sm_lines) == 1, len(sm_lines))
