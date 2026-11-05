@@ -65,12 +65,12 @@ for name, code in (("eo-pa", "pa"), ("eo-da", "da"), ("eo-sms", "sms")):
         rc, out = run(script, "build", c, o)
         check("%s refuses: %s" % (name, label), rc == 2 and "STOP" in out and "Traceback" not in out and not os.path.exists(o), out)
 
-    cmd0 = sorted(f for f in os.listdir(os.path.join(plugin, "commands")))[1]
+    cmd0 = "0-%s-start.md" % code
     broken("renamed command", lambda c: os.rename(os.path.join(c, "commands", cmd0), os.path.join(c, "commands", "x-" + cmd0)))
     broken("removed skill", lambda c: shutil.rmtree(os.path.join(c, "skills", first_skill)))
     broken("changed plugin name", lambda c: edit(os.path.join(c, ".claude-plugin", "plugin.json"), '"name": "%s"' % name, '"name": "itqan-%s"' % code))
     def drop_safety(c):
-        p = os.path.join(c, "commands", cmd0); s = open(p, encoding="utf-8").read()
+        p = os.path.join(c, "skills", first_skill, "SKILL.md"); s = open(p, encoding="utf-8").read()
         lines = [l for l in s.splitlines() if not re.search(r"ترسل|تنشر|تحذف|مسودات بس|قراءة بس|بينرسل|بينشر|بتنرسل", l)]
         open(p, "w", encoding="utf-8").write("\n".join(lines) + "\n")
     broken("deleted safety line", drop_safety)
