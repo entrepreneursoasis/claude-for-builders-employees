@@ -12,7 +12,7 @@ Claude بيكتبه من الموجز، والسكربت `build_dashboard.py` ب
 | `fact.units` | عمود الوحدات (اختياري) | `"Quantity"` |
 | `fact.from` | ابدأ من شهر (للملفات الكبيرة) | `"2025-01"` |
 | `filters` | ٣ كحد أقصى. من نفس الورقة، أو من ورقة ثانية بمفتاح | `{"column": "Category", "label": "الفئة", "from_sheet": "Services", "key": "Service Code"}` |
-| `kpis` | ٤ كحد أقصى. `type`: `sum` · `distinct` · `avg_per` · `units` | `{"label": "صافي الإيراد", "type": "sum", "source": "Work Orders"}` |
+| `kpis` | ٤ كحد أقصى. `type`: `sum` · `distinct` · `avg_per` (بدون الإلغاءات والمرتجعات، زي التحليل) · `units` | `{"label": "صافي الإيراد", "type": "sum", "source": "Work Orders"}` |
 | `sections` | سؤال لكل قسم. `chart`: `trend` · `bar:<label الفلتر>` · `share:<label الفلتر>` | `{"question": "أي قناة كبرت؟", "chart": "share:القناة", "insight": "ركّز على..."}` |
 | `tables` | جداول ثابتة من أجوبة التحليل (ما بتتغير مع الفلاتر) | `{"question": "...", "columns": [...], "rows": [[...]], "insight": "...", "source": "..."}` |
 | `alerts` | ٣ كحد أقصى، من التحليل | `{"text": "...", "action": "..."}` |

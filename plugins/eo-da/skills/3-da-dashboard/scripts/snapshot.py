@@ -1,16 +1,19 @@
-"""Take a 1280px-wide picture of a dashboard HTML so you can check it by eye before handing it over.
+"""Take a 1280px-wide picture of a whole dashboard HTML so you can check it by eye before handing it over.
 
 Usage: python3 snapshot.py <dashboard.html> <out.png>
 Standard library only. Uses a Chrome, Chromium, Edge or Brave already on the machine, in headless mode.
 Opens only the local HTML file. No browser found: one line saying how to check by hand, exit 0.
 The phone check stays a human one: open the file on a phone (a headless window is not a phone screen).
 """
-import sys, os, glob, shutil, subprocess, tempfile
+import sys, os, re, glob, shutil, subprocess, tempfile
 from pathlib import Path
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 FONT_CSS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "cairo.css")
+WIDTH, FALLBACK_HEIGHT, MAX_HEIGHT = 1280, 2400, 16000  # browsers refuse pictures much taller than the maximum
+MEASURE = """<script>addEventListener("load", () => setTimeout(() => { const p = document.createElement("pre"); p.id = "page-height";
+p.textContent = document.documentElement.scrollHeight; document.body.appendChild(p); }, 300));</script>"""
 
 
 def find_browser():
@@ -40,6 +43,19 @@ def find_browser():
     return None
 
 
+def chrome(browser, profile, *args):
+    return subprocess.run([browser, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--user-data-dir=" + profile,
+                           "--virtual-time-budget=4000"] + list(args), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+
+
+def page_height(browser, profile, page):
+    """The real height of the page, from a first pass in the browser. Unknown: the fallback height."""
+    probe = os.path.join(tempfile.mkdtemp(), "measure.html")
+    open(probe, "w", encoding="utf-8").write(page.replace("</body>", MEASURE + "</body>", 1))
+    m = re.search(r'id="page-height">(\d+)<', chrome(browser, profile, "--window-size=%d,%d" % (WIDTH, FALLBACK_HEIGHT), "--dump-dom", Path(probe).as_uri()).stdout)
+    return int(m.group(1)) if m else FALLBACK_HEIGHT
+
+
 def main():
     if len(sys.argv) < 3:
         print(__doc__)
@@ -61,16 +77,18 @@ def main():
     open(shot, "w", encoding="utf-8").write(page)
     print("ثواني وبتطلع الصورة...")
     profile = tempfile.mkdtemp()
+    height = FALLBACK_HEIGHT
     try:
-        rc = subprocess.run([browser, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
-                             "--user-data-dir=" + profile, "--virtual-time-budget=4000", "--window-size=1280,2400",
-                             "--screenshot=" + out, Path(shot).as_uri()], capture_output=True, timeout=120).returncode
+        height = page_height(browser, profile, page)
+        rc = chrome(browser, profile, "--window-size=%d,%d" % (WIDTH, min(height, MAX_HEIGHT)), "--screenshot=" + out, Path(shot).as_uri()).returncode
     except subprocess.TimeoutExpired:
         rc = -1
     finally:
         shutil.rmtree(profile, ignore_errors=True)
     ok = rc == 0 and os.path.isfile(out)
     print(("OK   %s" if ok else "BAD  %s: افتح الملف بالمتصفح وشوفه بإيدك") % os.path.basename(out))
+    if ok and height > MAX_HEIGHT:
+        print("الصفحة أطول من الصورة: آخرها مقصوص. افتح الملف بالمتصفح وكمّل الفحص بعينك.")
 
 
 if __name__ == "__main__":

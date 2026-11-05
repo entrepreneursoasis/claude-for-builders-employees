@@ -45,6 +45,7 @@ h2{font-size:1.1rem;margin:0 0 8px}
 .tag{font-size:.72rem;color:var(--muted);font-weight:400}
 section.card{margin-bottom:16px}
 .insight{margin-top:8px;font-weight:600}
+.insight.whole{opacity:.65;font-weight:400}
 .chart{width:100%;overflow:hidden;position:relative}
 .chart svg{display:block;width:100%;height:auto}
 .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.8rem;color:var(--text2);margin-top:6px}
@@ -130,11 +131,12 @@ function previous() {
 function kpiValue(k, R) {
   const sum = R.reduce((a, r) => a + r[VI], 0);
   // a return (negative units or value) is not an order: same rule as the analysis
-  const orders = new Set(R.filter(r => r[OI] >= 0 && (r[UI] > 0 || (r[UI] === 0 && r[VI] > 0))).map(r => r[OI])).size;
+  const real = R.filter(r => r[OI] >= 0 && (r[UI] > 0 || (r[UI] === 0 && r[VI] > 0)));
+  const orders = new Set(real.map(r => r[OI])).size;
   if (k.type === "sum") return [sum, 0, cur];
   if (k.type === "units") return [R.reduce((a, r) => a + r[UI], 0), 0, ""];
   if (k.type === "distinct") return [orders, 0, ""];
-  if (k.type === "avg_per") return [orders ? sum / orders : 0, 0, cur];
+  if (k.type === "avg_per") return [orders ? real.reduce((a, r) => a + r[VI], 0) / orders : 0, 0, cur];
   return [NaN, 0, ""];
 }
 
@@ -149,8 +151,9 @@ function trend(box, R) {
   const ms = []; for (let i = state.from; i <= state.to; i++) ms.push(i);
   const by = Object.fromEntries(ms.map(m => [m, 0])); R.forEach(r => by[r[0]] += r[VI]);
   const vals = ms.map(m => by[m]);
-  const W = Math.max(300, box.clientWidth), H = 220, pl = 52, pr = 12, pt = 12, pb = 28;
-  const max = Math.max(1, ...vals), x = i => pl + (ms.length < 2 ? 0 : i * (W - pl - pr) / (ms.length - 1)), y = v => pt + (H - pt - pb) * (1 - v / max);
+  const max = Math.max(1, ...vals);
+  const W = Math.max(300, box.clientWidth), H = 220, pl = Math.max(52, fmt(max).length * 5.6 + 12), pr = 12, pt = 12, pb = 28;
+  const x = i => pl + (ms.length < 2 ? 0 : i * (W - pl - pr) / (ms.length - 1)), y = v => pt + (H - pt - pb) * (1 - v / max);
   const s = sv("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "الاتجاه الشهري", direction: "ltr"});
   for (let g = 0; g <= 4; g++) { const yy = pt + g * (H - pt - pb) / 4; s.appendChild(sv("line", {x1: pl, x2: W - pr, y1: yy, y2: yy, stroke: css("--line"), "stroke-width": 1})); const t = sv("text", {x: pl - 6, y: yy + 4, "text-anchor": "end", "font-size": 10, fill: css("--muted")}); t.textContent = fmt(max * (1 - g / 4)); s.appendChild(t); }
   const step = Math.ceil(ms.length / Math.max(2, Math.floor((W - pl) / 64)));
@@ -164,13 +167,15 @@ function bars(box, R, di) {
   const by = {}; R.forEach(r => by[r[1 + di]] = (by[r[1 + di]] || 0) + r[VI]);
   const tot = Object.values(by).reduce((a, b) => a + b, 0) || 1;
   const items = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 12);
+  const note = v => fmt(v) + " (" + fmt(100 * v / tot, 1) + "%)";
   const W = Math.max(300, box.clientWidth), rowH = 30, lab = Math.min(140, W * .32), H = items.length * rowH + 8, max = Math.max(1, ...items.map(i => i[1]));
+  const room = Math.max(118, ...items.map(i => note(i[1]).length * 6.2 + 10));
   const s = sv("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": D.dims[di].label});
   items.forEach(([k, v], i) => {
-    const y = 4 + i * rowH, w = Math.max(2, (W - lab - 118) * v / max);
+    const y = 4 + i * rowH, w = Math.max(2, (W - lab - room) * v / max);
     const t = sv("text", {x: W - 4, y: y + 18, "text-anchor": "start", "font-size": 12, fill: css("--text")}); t.textContent = D.dims[di].values[k]; s.appendChild(t);
     const r = sv("rect", {x: W - lab - w, y: y + 5, width: w, height: rowH - 12, rx: 4, fill: series(+k)}); s.appendChild(r);
-    const n = sv("text", {x: W - lab - w - 6, y: y + 18, "text-anchor": "end", "font-size": 11, fill: css("--text2"), direction: "ltr"}); n.textContent = fmt(v) + " (" + fmt(100 * v / tot, 1) + "%)"; s.appendChild(n);
+    const n = sv("text", {x: W - lab - w - 6, y: y + 18, "text-anchor": "end", "font-size": 11, fill: css("--text2"), direction: "ltr"}); n.textContent = note(v); s.appendChild(n);
     attachTip(box, r, D.dims[di].values[k] + ": " + fmt(v) + " " + cur);
   });
   box.appendChild(s);
@@ -191,7 +196,7 @@ function share(box, R, di) {
       if (h > 0) { const r = sv("rect", {x: pl + i * bw + 1, y: pt + (H - pt - pb) - acc - h, width: Math.max(1, bw - 2), height: Math.max(0, h - 2), fill: series(k)}); s.appendChild(r); attachTip(box, r, D.months[m] + " · " + D.dims[di].values[k] + ": " + fmt(100 * v / tot, 1) + "%"); }
       acc += h; });
     table.push(row);
-    if (i % step === 0 || i === ms.length - 1) { const t = sv("text", {x: pl + i * bw + bw / 2, y: H - 8, "text-anchor": "middle", "font-size": 10, fill: css("--muted")}); t.textContent = D.months[m]; s.appendChild(t); }
+    if (i % step === 0 || i === ms.length - 1) { const last = i === ms.length - 1, t = sv("text", {x: last ? W - pr : pl + i * bw + bw / 2, y: H - 8, "text-anchor": last ? "end" : "middle", "font-size": 10, fill: css("--muted")}); t.textContent = D.months[m]; s.appendChild(t); }
   });
   box.appendChild(s);
   const lg = el("div", {class: "legend"}); keys.forEach(k => { const sp = el("span"); const i = el("i"); i.style.background = series(k); sp.appendChild(i); sp.appendChild(document.createTextNode(D.dims[di].values[k])); lg.appendChild(sp); }); box.appendChild(lg);
@@ -220,6 +225,7 @@ function render() {
     K.appendChild(c);
   });
   const S = $("#sections"); S.innerHTML = "";
+  const filtered = state.from > 0 || state.to < D.months.length - 1 || state.dims.some(v => v >= 0);
   (C.sections || []).forEach(sec => {
     const c = el("section", {class: "card"}); c.appendChild(el("h2", {}, sec.question));
     const box = el("div", {class: "chart"}); c.appendChild(box); S.appendChild(c);
@@ -229,7 +235,7 @@ function render() {
     else if (kind === "bar" && dimIndex(arg) >= 0) t = bars(box, R, dimIndex(arg));
     else if (kind === "share" && dimIndex(arg) >= 0) t = share(box, R, dimIndex(arg));
     else box.appendChild(el("div", {class: "sub"}, "GAP: نوع الرسم أو الفلتر «" + sec.chart + "» مش موجود بالإعداد."));
-    if (sec.insight) c.appendChild(el("div", {class: "insight"}, sec.insight));
+    if (sec.insight) { const n = el("div", {class: filtered ? "insight whole" : "insight"}, sec.insight); if (filtered) n.appendChild(el("span", {class: "tag"}, " من البيانات كلها، مش من الفلتر الحالي")); c.appendChild(n); }
     if (t) { const tw = tableEl(t); tw.hidden = true; const b = el("button", {class: "toggle", type: "button"}, "اعرض كجدول"); b.onclick = () => { tw.hidden = !tw.hidden; b.textContent = tw.hidden ? "اعرض كجدول" : "خبّي الجدول"; }; c.appendChild(b); c.appendChild(tw); }
   });
 }
