@@ -8,13 +8,16 @@ Takes a messy Excel or CSV file to a one-page decision: checks and cleans the da
 | Command | What it does |
 |---|---|
 | `/9-da-customize` | Guided customize: make it mine, lock in coaching, or swap a tool; packages a checked `.plugin` |
-| `/0-da-start` | Seven questions, folder and connector check |
+| `/0-da-start setup` | Where your work lives, seven questions, readiness table |
+| `/0-da-start agentic` | Runs the steps one by one and stops for your approval; after «تمام» the next step starts itself |
+| `/0-da-start auto` | Runs all the steps and stops only when it needs you |
+| `/8-da-status` | What is done, with scores, and the exact next step |
 | `/1-da-check` | What is broken in the data and what was fixed, with a log |
 | `/2-da-analyze` | The five questions answered; every number computed and sourced |
 | `/3-da-dashboard` | One offline HTML dashboard with live filters |
 | `/4-da-brief` | One-page decision brief scored by a named expert |
 
-Each command runs one skill in `skills/` (same number and name), written in five sections: Voice, Rules, Steps, Output, Check. Every Check ends with the three review questions and a score through a named expert's eyes on five metrics, plus the founder's own criterion; anything under 9 is fixed or marked GAP.
+Each numbered step is a skill in `skills/`, called by its name, written in five sections: Voice, Rules, Steps, Output, Check. Every Check ends with the three review questions and a score through a named expert's eyes on five metrics, plus the founder's own criterion; anything under 9 is fixed or marked GAP.
 Connectors: see `CONNECTORS.md` (servers listed in `.mcp.json`).
 
 ## Setup
@@ -24,7 +27,7 @@ One line in Claude Code: `/plugin install eo-da --marketplace entrepreneursoasis
 3. Connect the tools in `CONNECTORS.md` (Customize, Connectors). All optional fallbacks are files in `input/data/`.
 
 ## Usage
-Run `/0-da-start`, then the numbered commands in order. Outputs go only to `deliverables/`, named `[topic]-[type]-[YYYY-MM-DD]`, and reruns never overwrite (`-2`, `-3`).
+Run `/0-da-start setup`, then `/0-da-start agentic` for a first run with your approval at each step, or `/0-da-start auto` once you trust it. In both, each step must reach 9 on every score line or it asks for the exact data it needs; `INDEX.md` tracks status and changes, and `/8-da-status` reports it. Any step also runs alone. Outputs go only to `deliverables/`, named `[topic]-[type]-[YYYY-MM-DD]`, and reruns never overwrite (`-2`, `-3`).
 
 ## Customization
 - Easy route: `/9-da-customize`. It reads only the working folder, shows a change table, and after «تمام» edits a copy, checks it (names, safety rules, the expert gate, no secrets) and packages `deliverables/[topic]-XX.plugin` to accept. The installed plugin is never edited in place.

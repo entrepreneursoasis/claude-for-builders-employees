@@ -6,8 +6,9 @@ Usage: python3 tests/test_connectors.py
 """
 import sys, os, json, filecmp, re
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-EXPECTED = {"eo-pa": {"gmail", "google-calendar", "google-drive", "salesmfast"}, "eo-da": {"google-drive", "microsoft-365", "salesmfast"},
-            "eo-sms": {"metricool", "google-drive", "salesmfast"}}
+EXPECTED = {"eo-pa": {"gmail", "google-calendar", "google-drive", "salesmfast", "microsoft-365", "supermetrics"},
+            "eo-da": {"google-drive", "microsoft-365", "salesmfast", "supermetrics"},
+            "eo-sms": {"metricool", "google-drive", "salesmfast", "microsoft-365", "supermetrics"}}
 SMF = {"type": "http", "url": "https://services.leadconnectorhq.com/mcp/",
        "headers": {"Authorization": "Bearer ${SALESMFAST_PIT}", "locationId": "${SALESMFAST_LOCATION_ID}"}}
 fails = 0

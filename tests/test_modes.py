@@ -1,0 +1,97 @@
+"""Run modes: two commands per plugin, one run loop, a read-only status, INDEX in the template, and every line a deleted
+command carried still alive in its skill. Usage: python3 tests/test_modes.py
+"""
+import sys, os, re, glob
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+PLUGINS = {"eo-pa": ("pa", ["1-pa-triage", "2-pa-ceo-brief", "3-pa-weekly"]),
+           "eo-da": ("da", ["1-da-check", "2-da-analyze", "3-da-dashboard", "4-da-brief"]),
+           "eo-sms": ("sms", ["1-sms-write", "2-sms-infographic", "3-sms-carousel", "4-sms-plan"])}
+# what each deleted command said that must survive in its skill
+MOVED = {"1-pa-triage": ["مسودات بس", "بعد الأمر"], "2-pa-ceo-brief": ["قراءة بس", "بعد الأمر", "مهمة مجدولة"], "3-pa-weekly": ["قراءة بس", "بعد الأمر"],
+         "1-da-check": ["ما تحذف ولا تنقل ولا تعدّل أي ملف موجود، إلا `INDEX.md`"], "2-da-analyze": ["بعد الأمر"], "3-da-dashboard": ["ما بتنرفع"],
+         "4-da-brief": ["ما بتنرسل"], "1-sms-write": ["مسودات بس", "ممنوع تنشر", "بعد الأمر"], "2-sms-infographic": ["ما بتنرفع"],
+         "3-sms-carousel": ["ما بينرفع"], "4-sms-plan": ["ممنوع تنشر"]}
+HINTED = ["1-pa-triage", "2-pa-ceo-brief", "3-pa-weekly", "1-da-check", "2-da-analyze", "1-sms-write", "2-sms-infographic", "3-sms-carousel", "4-sms-plan"]
+SM_SKILLS = ["1-da-check", "3-pa-weekly", "4-sms-plan"]
+SM_TOOLS = ["data_query", "get_async_query_results", "data_source_discovery", "accounts_discovery", "field_discovery", "supermetrics_guide", "get_user_and_team"]
+fails = 0
+
+
+def check(name, ok, detail=""):
+    global fails
+    fails += not ok
+    print("%s  %s%s" % ("PASS" if ok else "FAIL", name, "" if ok else "  " + str(detail)[:300]))
+
+
+def read(*p):
+    return open(os.path.join(ROOT, *p), encoding="utf-8").read()
+
+
+def line(text, mark):
+    return [l for l in text.splitlines() if mark in l]
+
+
+loops, notes, sm_lines, index_lines = set(), set(), set(), set()
+for plugin, (code, steps) in PLUGINS.items():
+    base = ("plugins", plugin)
+    cmds = sorted(os.listdir(os.path.join(ROOT, *base, "commands")))
+    skills = sorted(os.listdir(os.path.join(ROOT, *base, "skills")))
+    check("%s has exactly the two commands" % plugin, cmds == ["0-%s-start.md" % code, "8-%s-status.md" % code], cmds)
+    check("%s no command shares a skill's name" % plugin, not {c[:-3] for c in cmds} & set(skills))
+    start = read(*base, "commands", cmds[0]); status = read(*base, "commands", cmds[1])
+    for mode in ("setup", "agentic", "auto"):
+        check("%s start offers %s" % (plugin, mode), "`%s`" % mode in start)
+    check("%s start reads the parameter" % plugin, "$ARGUMENTS" in start)
+    check("%s start may call skills" % plugin, re.search(r"^allowed-tools:.*\bSkill\b", start, re.M))
+    order = [start.find("`%s`" % s) for s in steps]
+    check("%s start lists the steps in order" % plugin, -1 not in order and order == sorted(order), order)
+    m = re.search(r"<!-- run-loop:start -->.*?<!-- run-loop:end -->", start, re.S)
+    check("%s start has the run loop" % plugin, bool(m))
+    if m:
+        loops.add(m.group(0))
+    check("%s setup never says ready without question 7" % plugin, "باقي سؤال ٧ بس" in start and "نعتمد هذا لين تغيّره" in start)
+    check("%s asks where the work lives before copying anything" % plugin, start.index("وين شغلك:") < start.index("إذا ناقص مجلد أو ملف"))
+    check("%s asks about the synced folder, no path guess" % plugin, "هذا المجلد المفتوح هو مجلدك المتزامن؟" in start and "CloudStorage" not in start)
+    check("%s run loop never copies INDEX before setup" % plugin, "انسخه من" not in start[start.index("<!-- run-loop:start -->"):])
+    check("%s status shows the stop reason" % plugin, "سبب الوقف" in status)
+    check("%s status is read only" % plugin, re.search(r"^allowed-tools: Read, Glob$", status, re.M) and "قراءة بس" in status)
+    t = os.path.join(ROOT, *base, "workspace-template")
+    check("%s template has INDEX.md" % plugin, os.path.isfile(os.path.join(t, "INDEX.md")))
+    idx = open(os.path.join(t, "INDEX.md"), encoding="utf-8").read()
+    check("%s INDEX has a row per step" % plugin, len(re.findall(r"(?m)^\| \d \|", idx)) == len(steps))
+    brief = open(os.path.join(t, "input", "brief.md"), encoding="utf-8").read()
+    blocks = re.split(r"(?m)^## \d\. ", brief)[1:]
+    check("%s brief still has seven questions" % plugin, len(blocks) == 7, len(blocks))
+    for i, b in enumerate(blocks, 1):
+        ok = "مثال:" in b and "جوابك:" in b and b.index("مثال:") < b.index("جوابك:") and not b.split("جوابك:", 1)[1].strip()
+        check("%s question %d: example above an empty answer" % (plugin, i), ok)
+    for name in skills:
+        s = read(*base, "skills", name, "SKILL.md")
+        lines = line(s, "**INDEX.md:**")
+        check("%s/%s logs to INDEX" % (plugin, name), len(lines) == 1, lines)
+        index_lines.update(lines)
+    for name in steps:
+        s = read(*base, "skills", name, "SKILL.md")
+        lines = line(s, "**سطر الجولة:**")
+        check("%s/%s honours the run note" % (plugin, name), len(lines) == 1, lines)
+        notes.update(lines)
+        for phrase in MOVED[name]:
+            check("%s/%s keeps «%s»" % (plugin, name, phrase[:30]), phrase in s)
+        if name in HINTED:
+            check("%s/%s keeps its argument hint" % (plugin, name), re.search(r"^argument-hint: ", s, re.M))
+        if name in SM_SKILLS:
+            lines = line(s, "**Supermetrics (إضافة):**")
+            check("%s/%s has the read-only allowlist" % (plugin, name), len(lines) == 1 and "قراءة بس" in lines[0] and all(x in lines[0] for x in SM_TOOLS), lines)
+            sm_lines.update(lines)
+    con = read(*base, "CONNECTORS.md")
+    check("%s CONNECTORS says Supermetrics is paid and not a technical block" % plugin, "paid" in con and "not a technical block" in con and "LICENSE_NOT_FOUND" in con)
+check("run loop identical in all three", len(loops) == 1, len(loops))
+PINNED = ["ما تجاوب «تمام» عن صاحب الشغل أبدًا", "ولا شي بينرسل أو بينشر أو بينحذف بأي وضع", "كلها ٩ أو أكثر", "القرار إله دايمًا", "٨ كحد أقصى", "مرتين كحد أقصى",
+          "الإعادة والوقف ما بيعملوا ولا مسودة برا المجلد", "ووقّف قبل أي خطوة", "وما بينمسح عشان تنجح"]
+for phrase in PINNED:
+    check("run loop keeps «%s»" % phrase[:32], all(phrase in l for l in loops))
+check("run-note line identical everywhere", len(notes) == 1, len(notes))
+check("INDEX line identical everywhere", len(index_lines) == 1, len(index_lines))
+check("allowlist line identical everywhere", len(sm_lines) == 1, len(sm_lines))
+print("\n%d failures" % fails)
+sys.exit(1 if fails else 0)

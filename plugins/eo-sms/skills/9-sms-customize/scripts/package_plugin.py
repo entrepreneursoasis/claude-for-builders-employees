@@ -8,11 +8,12 @@ Usage:
       existing file: adds -2, -3), prints OK and the path. Any broken rule: one STOP line, exit 2, no file.
 
 Never changes: the plugin name, command files, skill folders and their names, safety lines (drafts only, never
-send, publish, move or delete), the expert gate with five metrics, connectors beyond a directory URL (header
-values may only be ${PLACEHOLDERS}), no tokens anywhere, no bare Bash in allowed-tools.
+send, publish, move or delete), the expert gate with five metrics and its proof column, the run-loop block of the
+start command, the run-note line of each work skill, connectors beyond a directory URL (header values may only be
+${PLACEHOLDERS}), no tokens anywhere, no bare Bash in allowed-tools of a command or a skill.
 Standard library only. The installed plugin is only read, never edited.
 """
-import sys, os, re, json, shutil, zipfile
+import sys, os, re, json, shutil, zipfile, hashlib
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -21,10 +22,13 @@ MANIFEST = ".customize-manifest.json"
 SKIP_DIRS = {"__pycache__", ".git"}
 SKIP_FILES = {".DS_Store", MANIFEST}
 # a line that carries a safety rule: it must survive every customization word for word
-SAFETY = re.compile(r"ترسل|تنشر|تحذف|تنقل|بينرسل|بينشر|بتنرسل|ينحذف|مسودات بس|مسودة بس|قراءة بس|ما في نشر|ما في إرسال|draft")
+SAFETY = re.compile(r"ترسل|تنشر|تحذف|تنقل|بينرسل|بينشر|بتنرسل|ينحذف|مسودات بس|مسودة بس|قراءة بس|ما في نشر|ما في إرسال|draft|INDEX\.md")
 TOKEN = re.compile(r"pit-[A-Za-z0-9-]{8,}|Bearer\s+(?!\$\{)[A-Za-z0-9._-]{12,}|\bsk-[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{20,}|xox[bpa]-[A-Za-z0-9-]{10,}"
                    r"|api[_-]?key\s*[:=]\s*['\"]?[A-Za-z0-9]{16,}", re.I)
 PLACEHOLDER = re.compile(r"^(Bearer )?\$\{[A-Z0-9_]+\}$")
+RUN_LOOP = re.compile(r"<!-- run-loop:start -->.*?<!-- run-loop:end -->", re.S)
+RUN_NOTE = "**سطر الجولة:**"
+PROOF = "«الدليل»"
 
 
 def stop(ar, en):
@@ -74,7 +78,11 @@ def snapshot(root):
             lines = [l.strip() for l in (read(root, rel) or "").splitlines() if SAFETY.search(l) and l.strip()]
             if lines:
                 safety[rel] = lines
-    return {"name": meta.get("name"), "version": meta.get("version", "0.0.0"), "commands": commands, "skills": skills, "safety": safety}
+    loops = [RUN_LOOP.search(read(root, os.path.join("commands", c)) or "") for c in commands if "-start" in c]
+    loop = hashlib.sha256(loops[0].group(0).encode("utf-8")).hexdigest() if loops and loops[0] else None
+    notes = sorted(s for s in skills if RUN_NOTE in (read(sdir, os.path.join(s, "SKILL.md")) or ""))
+    return {"name": meta.get("name"), "version": meta.get("version", "0.0.0"), "commands": commands, "skills": skills, "safety": safety,
+            "run_loop": loop, "run_note": notes}
 
 
 def prepare(plugin_root, copy_dir):
@@ -113,6 +121,11 @@ def check(copy_dir):
         for l in lines:
             if l not in current:
                 problems.append("قاعدة أمان تغيّرت بـ %s: «%s»" % (rel, l[:80]))
+    if want.get("run_loop") and have.get("run_loop") != want["run_loop"]:
+        problems.append("قسم الجولة بأمر البداية تغيّر: هذا القسم بيضل زي ما هو")
+    for s in want.get("run_note", []):
+        if s in have["skills"] and s not in have.get("run_note", []):
+            problems.append("سطر الجولة انشال من skills/%s" % s)
     for s in have["skills"]:
         body = read(copy_dir, os.path.join("skills", s, "SKILL.md")) or ""
         part = body.split("## Check", 1)[1] if "## Check" in body else ""
@@ -123,6 +136,8 @@ def check(copy_dir):
         metrics = [x for x in re.split(r"[،,]", m.group(1)) if x.strip()] if m else []
         if len(metrics) != 5:
             problems.append("skills/%s فيها %d مقاييس بدل ٥" % (s, len(metrics)))
+        if PROOF not in part:
+            problems.append("عمود «الدليل» انشال من skills/%s (قسم Check)" % s)
     mcp = os.path.join(copy_dir, ".mcp.json")
     if os.path.isfile(mcp):
         try:
@@ -146,7 +161,7 @@ def check(copy_dir):
             continue
         if TOKEN.search(text):
             problems.append("شكله token أو مفتاح بـ %s: شيله، والقيم بتنحط على جهازك بس" % rel)
-        if rel.startswith("commands") and re.search(r"^allowed-tools:.*\bBash\b(?!\()", text, re.M):
+        if (rel.startswith("commands") or rel.endswith("SKILL.md")) and re.search(r"^allowed-tools:.*\bBash\b(?!\()", text, re.M):
             problems.append("%s بيسمح بأي أمر shell: خليه Bash(python3:*) وأخواتها بس" % rel)
     return want, problems
 
