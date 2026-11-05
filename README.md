@@ -19,6 +19,8 @@ Drafts only. Nothing is sent, published, moved or deleted on its own.
 ## Upgrading to 3.1
 The two commands lost their numbers: `/pa-start` and `/pa-status` (same for `da` and `sms`). The numbered steps keep theirs.
 
+3.1.1 corrects K16 in `START-HERE.md`: the plugin keeps its name, your company name goes first in the description.
+
 ## Upgrading to 3.0
 Your working folder carries over: `INDEX.md` is added on the next start. The numbered steps keep their names, now as skills. A customized plugin built on 2.x stays on the old version until you rebuild it with `/9-xx-customize`.
 
