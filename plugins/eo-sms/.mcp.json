@@ -15,6 +15,14 @@
         "Authorization": "Bearer ${SALESMFAST_PIT}",
         "locationId": "${SALESMFAST_LOCATION_ID}"
       }
+    },
+    "microsoft-365": {
+      "type": "http",
+      "url": "https://microsoft365.mcp.claude.com/mcp"
+    },
+    "supermetrics": {
+      "type": "http",
+      "url": "https://mcp.supermetrics.com/mcp"
     }
   }
 }
