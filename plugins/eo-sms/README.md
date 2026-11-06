@@ -7,6 +7,7 @@ Prepares a LinkedIn week in the founder's voice: three posts on their pillars, a
 ## Components
 | Command | What it does |
 |---|---|
+| `/8-sms-learn` | Saves a correction as a lesson after you type «احفظ»; it applies on every later run with no rebuild |
 | `/9-sms-customize` | Guided customize: make it mine, lock in coaching, or swap a tool; packages a checked `.plugin` |
 | `/sms-start setup` | Where your work lives, seven questions, readiness table |
 | `/sms-start agentic` | Runs the steps one by one and stops for your approval; after «تمام» the next step starts itself |
@@ -30,6 +31,7 @@ One line in Claude Code: `/plugin install eo-sms --marketplace entrepreneursoasi
 Run `/sms-start setup`, then `/sms-start agentic` for a first run with your approval at each step, or `/sms-start auto` once you trust it. In both, each step must reach 9 on every score line or it asks for the exact data it needs; `INDEX.md` tracks status and changes, and `/sms-status` reports it. Any step also runs alone. Outputs go only to `deliverables/`, named `[topic]-[type]-[YYYY-MM-DD]`, and reruns never overwrite (`-2`, `-3`).
 
 ## Customization
+- Lessons: `/8-sms-learn` saves a correction to `lessons.md`, read before every run. Facts go in `input/context/`; permanent habits go through Customize.
 - Easy route: `/9-sms-customize`. It reads only the working folder, shows a change table, and after «تمام» edits a copy, checks it (names, safety rules, the expert gate, no secrets) and packages `deliverables/[topic]-XX.plugin` to accept. The installed plugin is never edited in place.
 - K16 in Customize: personalise voice, rules and check from the working folder. The plugin keeps its name; the company name goes at the start of the description.
 - K17 in the chat, then K18 in Customize: lock coached rules into the skill they belong to.

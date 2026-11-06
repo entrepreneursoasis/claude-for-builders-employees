@@ -7,6 +7,7 @@ Takes a messy Excel or CSV file to a one-page decision: checks and cleans the da
 ## Components
 | Command | What it does |
 |---|---|
+| `/8-da-learn` | Saves a correction as a lesson after you type «احفظ»; it applies on every later run with no rebuild |
 | `/9-da-customize` | Guided customize: make it mine, lock in coaching, or swap a tool; packages a checked `.plugin` |
 | `/da-start setup` | Where your work lives, seven questions, readiness table |
 | `/da-start agentic` | Runs the steps one by one and stops for your approval; after «تمام» the next step starts itself |
@@ -30,6 +31,7 @@ One line in Claude Code: `/plugin install eo-da --marketplace entrepreneursoasis
 Run `/da-start setup`, then `/da-start agentic` for a first run with your approval at each step, or `/da-start auto` once you trust it. In both, each step must reach 9 on every score line or it asks for the exact data it needs; `INDEX.md` tracks status and changes, and `/da-status` reports it. Any step also runs alone. Outputs go only to `deliverables/`, named `[topic]-[type]-[YYYY-MM-DD]`, and reruns never overwrite (`-2`, `-3`).
 
 ## Customization
+- Lessons: `/8-da-learn` saves a correction to `lessons.md`, read before every run. Facts go in `input/context/`; permanent habits go through Customize.
 - Easy route: `/9-da-customize`. It reads only the working folder, shows a change table, and after «تمام» edits a copy, checks it (names, safety rules, the expert gate, no secrets) and packages `deliverables/[topic]-XX.plugin` to accept. The installed plugin is never edited in place.
 - K16 in Customize: personalise voice, rules and check from the working folder. The plugin keeps its name; the company name goes at the start of the description.
 - K17 in the chat, then K18 in Customize: lock coached rules into the skill they belong to.
