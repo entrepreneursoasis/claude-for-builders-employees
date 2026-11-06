@@ -74,6 +74,8 @@ s = M.scrub("Dear Mr Khalil, لأحمد 050/123/4567", ["Ahmad Khalil"], True)
 check("every part of the name goes, even glued to a prefix", "Khalil" not in s and "أحمد" in M.scrub("لأحمد", ["خالد"], True) and "4567" not in s, s)
 s = M.scrub("شكرًا لأحمد", ["أحمد خليل"], True)
 check("an Arabic name with a prefix goes", "أحمد" not in s, s)
+s = M.scrub("Dear Hassan and Mr Rashid", ["Noor-Hassan", "Al-Rashid"], True)
+check("hyphenated names go too", "Hassan" not in s and "Rashid" not in s, s)
 cases = {"name": "Ahmad Khalil", "id": "abcd1234"}
 check("names are masked", M.mask_name("Ahmad Khalil") == "Ahmad K." and M.mask_name("أحمد خليل") == "أحمد خ.")
 check("an email as a name becomes an id", M.mask_name("a@b.co", "xy1234") == "Contact #1234")

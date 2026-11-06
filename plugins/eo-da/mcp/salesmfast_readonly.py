@@ -188,7 +188,7 @@ def scrub(text, names=(), first_names=False):
         if n:
             t = re.sub(re.escape(n), mask_name(n), t, flags=re.I)
             if first_names:  # any part of the name, also glued to a prefix such as «لأحمد»
-                for part in n.split():
+                for part in re.split(r"[\s\-'’.]+", n):
                     if len(part) >= 3:
                         t = re.sub(re.escape(part), "[الاسم]", t, flags=re.I)
     return PHONE.sub("[رقم]", EMAIL.sub("[إيميل]", t))
