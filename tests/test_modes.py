@@ -78,7 +78,7 @@ for plugin, (code, steps) in PLUGINS.items():
         lines = line(s, "**الدروس:**")
         check("%s/%s reads lessons through the frozen line" % (plugin, name), len(lines) == 1 and "`lessons.md`" in lines[0], lines)
         lesson_lines.update(lines)
-        check("%s/%s points corrections at the learn skill" % (plugin, name), "/8-%s-learn" % code in s)
+        check("%s/%s offers «احفظها» for a correction" % (plugin, name), "قول «احفظها»" in s)
         for phrase in MOVED[name]:
             check("%s/%s keeps «%s»" % (plugin, name, phrase[:30]), phrase in s)
         if name in HINTED:
@@ -87,16 +87,18 @@ for plugin, (code, steps) in PLUGINS.items():
             lines = line(s, "**Supermetrics (إضافة):**")
             check("%s/%s has the read-only allowlist" % (plugin, name), len(lines) == 1 and "قراءة بس" in lines[0] and all(x in lines[0] for x in SM_TOOLS), lines)
             sm_lines.update(lines)
-    learn = read(*base, "skills", "8-%s-learn" % code, "SKILL.md")
+    check("%s has no skill for lessons" % plugin, not [x for x in skills if "learn" in x], skills)
+    learn = read(*base, "lessons-rules.md")
     for rule in ("«احفظ»", "«تمام» مش موافقة", "كلام صاحب الشغل بهالمحادثة بس", "هذي قاعدة أمان", "ما تحفظ شي", "ما في حذف"):
-        check("%s learn skill says «%s»" % (plugin, rule), rule in learn)
-    check("%s start offers lessons at the end of a run, and «تمام» does not save" % plugin, "اسمها بينتهي بـ learn" in start and "«تمام» ما بتحفظ" in start)
+        check("%s lessons rules say «%s»" % (plugin, rule), rule in learn)
+    check("%s start offers lessons at the end of a run, and «تمام» does not save" % plugin, "lessons-rules.md" in start and "«تمام» ما بتحفظ" in start)
     check("%s status reports lessons" % plugin, "`lessons.md`" in status and "`lessons (1).md`" in status)
     custom = read(*base, "skills", "9-%s-customize" % code, "SKILL.md")
-    check("%s customize never writes lessons" % plugin, "مهارة الدروس بس بتكتب فيه" in custom and "الدروس بتغلب نص المهارة" in custom)
-    check("%s no skill names lessons.py write commands outside learn" % plugin, not re.search(r"lessons\.py\" (add|cancel|stamp|repair)", custom))
+    check("%s customize never writes lessons" % plugin, "التخصيص ما بيكتب فيه" in custom and "الدروس بتغلب نص المهارة" in custom)
+    check("%s customize names no lessons.py write command" % plugin, not re.search(r"lessons\.py\" (add|cancel|stamp|repair)", custom))
     con = read(*base, "CONNECTORS.md")
     check("%s CONNECTORS says Supermetrics is paid and not a technical block" % plugin, "paid" in con and "not a technical block" in con and "LICENSE_NOT_FOUND" in con)
+check("lessons rules identical in all three", len({read("plugins", p, "lessons-rules.md") for p in PLUGINS}) == 1)
 check("run loop identical in all three", len(loops) == 1, len(loops))
 PINNED = ["ما تجاوب «تمام» عن صاحب الشغل أبدًا", "ولا شي بينرسل أو بينشر أو بينحذف بأي وضع", "كلها ٩ أو أكثر", "القرار إله دايمًا", "٨ كحد أقصى", "مرتين كحد أقصى",
           "الإعادة والوقف ما بيعملوا ولا مسودة برا المجلد", "ووقّف قبل أي خطوة", "وما بينمسح عشان تنجح"]

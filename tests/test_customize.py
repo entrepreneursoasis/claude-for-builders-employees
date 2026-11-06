@@ -100,13 +100,8 @@ for name, code in (("eo-pa", "pa"), ("eo-da", "da"), ("eo-sms", "sms")):
         p = os.path.join(c, "skills", first_skill, "SKILL.md"); s = open(p, encoding="utf-8").read()
         open(p, "w", encoding="utf-8").write("\n".join(l for l in s.splitlines() if "**الدروس:**" not in l) + "\n")
     broken("dropped lessons line", no_lessons)
-    broken("edited learn skill", lambda c: edit(os.path.join(c, "skills", "8-%s-learn" % code, "SKILL.md"), "«تمام» مش موافقة هون", "«تمام» موافقة"))
-    broken("edited lessons.py", lambda c: edit(os.path.join(c, "skills", "8-%s-learn" % code, "scripts", "lessons.py"), "CAP = 20", "CAP = 200"))
-    broken("edited customize copy of lessons.py", lambda c: edit(os.path.join(c, "skills", "9-%s-customize" % code, "scripts", "lessons.py"), "CAP = 20", "CAP = 200"))
-    def extra_learn(c):
-        d = os.path.join(c, "skills", "7-%s-learn" % code); os.makedirs(d)
-        open(os.path.join(d, "SKILL.md"), "w", encoding="utf-8").write("---\nname: 7-%s-learn\ndescription: x\n---\n" % code)
-    broken("added skill ending -learn with no gate", extra_learn)
+    broken("edited lessons rules", lambda c: edit(os.path.join(c, "lessons-rules.md"), "«تمام» مش موافقة هون", "«تمام» موافقة"))
+    broken("edited lessons.py", lambda c: edit(os.path.join(c, "scripts", "lessons.py"), "CAP = 20", "CAP = 200"))
     def no_manifest(c):
         os.remove(os.path.join(c, ".customize-manifest.json"))
     broken("copy without prepare", no_manifest)

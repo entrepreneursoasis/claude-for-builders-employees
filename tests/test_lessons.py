@@ -1,7 +1,7 @@
 """lessons.py on every copy: the writes, the refusals, the tamper check and the failure paths. Usage: python3 tests/test_lessons.py"""
 import sys, os, re, json, glob, shutil, subprocess, tempfile, filecmp, importlib.util, io, contextlib
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-COPIES = sorted(glob.glob(os.path.join(ROOT, "plugins", "*", "skills", "*", "scripts", "lessons.py")))
+COPIES = sorted(glob.glob(os.path.join(ROOT, "plugins", "*", "scripts", "lessons.py")))
 fails = 0
 
 
@@ -11,7 +11,7 @@ def check(name, ok, detail=""):
     print("%s  %s%s" % ("PASS" if ok else "FAIL", name, "" if ok else "  " + str(detail)[:300]))
 
 
-check("six copies: learn and customize in three plugins", len(COPIES) == 6, len(COPIES))
+check("one copy per plugin", len(COPIES) == 3, len(COPIES))
 for c in COPIES[1:]:
     check("identical: %s" % os.path.relpath(c, ROOT), filecmp.cmp(COPIES[0], c, shallow=False))
 SCRIPT = COPIES[0]
