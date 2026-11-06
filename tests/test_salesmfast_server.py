@@ -120,6 +120,12 @@ text, _ = M.call("salesmfast_pipeline_summary", {})
 check("a capped result says so", "مش كاملة" in text, text)
 M.fetch = route
 
+seen = []
+def capture(method, url, headers, data):
+    seen.append(url); return route(method, url, headers, data)
+M.fetch = capture; M.call("salesmfast_conversations", {"limit": 200}); M.fetch = route
+check("conversations never ask for more than the API allows", "limit=100" in seen[0], seen)
+
 import http.client
 def broken_read(method, url, headers, data):
     raise http.client.IncompleteRead(b"x")

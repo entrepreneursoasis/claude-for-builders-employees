@@ -305,7 +305,7 @@ def tool_contacts(a, token, loc):
 
 
 def tool_conversations(a, token, loc):
-    limit = max(1, min(int(a.get("limit") or 25), MAX_ROWS))
+    limit = max(1, min(int(a.get("limit") or 25), 100))  # this endpoint refuses more than 100 (verified live)
     d = request("GET", "/conversations/search", token, {"locationId": loc, "limit": limit})
     out = []
     for c in d.get("conversations") or []:
