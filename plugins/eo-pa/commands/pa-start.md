@@ -79,6 +79,7 @@ argument-hint: "setup · agentic · auto [تاريخ اليوم YYYY-MM-DD، ا�
 - `/1-pa-triage` فرز البريد بأربع خانات ومسودات ردود
 - `/2-pa-ceo-brief` ملخص الصبح بصفحة
 - `/3-pa-weekly` تقرير الخميس: Excel وصفحة
+- `/8-pa-learn` احفظ تصحيحك درس، ومن الجولة الجاية بيشتغل هيك
 - `/9-pa-customize` خصّص موظفك: من مجلدك، أو ثبّت اللي علّمته، أو بدّل أداة
 
 <!-- run-loop:start -->

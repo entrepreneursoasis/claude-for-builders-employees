@@ -81,6 +81,7 @@ argument-hint: "setup · agentic · auto"
 - `/2-sms-infographic` إنفوجرافيك 1080x1350
 - `/3-sms-carousel` كاروسيل ٧ إلى ٩ شرائح
 - `/4-sms-plan` جدول نشر الأسبوع
+- `/8-sms-learn` احفظ تصحيحك درس، ومن الجولة الجاية بيشتغل هيك
 - `/9-sms-customize` خصّص موظفك: من مجلدك، أو ثبّت اللي علّمته، أو بدّل أداة
 
 <!-- run-loop:start -->

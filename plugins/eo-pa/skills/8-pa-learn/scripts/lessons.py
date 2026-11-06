@@ -34,7 +34,9 @@ TOKEN = re.compile(r"pit-[A-Za-z0-9-]{8,}|Bearer\s+[A-Za-z0-9._-]{12,}|\bsk-[A-Z
                    r"|api[_-]?key\s*[:=]\s*['\"]?[A-Za-z0-9]{16,}", re.I)
 EMAIL = re.compile(r"[^\s@|]+@[^\s@|]+\.[^\s@|]+")
 ISO_DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
-DIGIT_RUN = re.compile(r"\d[\d\s\-]{6,}\d")
+DIGIT_RUN = re.compile(r"[\d(][\d\s\-.()]{6,}\d")
+MARKS = re.compile(r"[\s\u064B-\u0652]+")
+SEPARATOR = re.compile(r"^:?-+:?$")
 ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
 
 
@@ -71,13 +73,19 @@ def parse(text):
     rows, bad = [], []
     for n, line in enumerate(text.splitlines(), 1):
         s = line.strip()
-        if not s or s in (TITLE, NOTE, HEAD, RULE):
+        if not s or s in (TITLE, NOTE):
             continue
         cells = [c.strip() for c in s.strip("|").split("|")] if s.startswith("|") and s.endswith("|") else []
-        if len(cells) != 7 or not ROW_ID.match(cells[0]) or not DATE.match(cells[1]) or cells[5] not in (ACTIVE, CANCELLED):
+        if cells and (cells[0] == "#" or all(SEPARATOR.match(c) for c in cells)):
+            continue  # the table's own header, however an editor reformatted it
+        status = {MARKS.sub("", ACTIVE): ACTIVE, MARKS.sub("", CANCELLED): CANCELLED}.get(MARKS.sub("", cells[5])) if len(cells) == 7 else None
+        if not status or not ROW_ID.match(cells[0]) or not DATE.match(cells[1]):
             bad.append((n, s[:80]))
             continue
-        rows.append(dict(zip(("id", "date", "skill", "rule", "why", "status", "stamp"), cells)))
+        r = dict(zip(("id", "date", "skill", "rule", "why", "status", "stamp"), cells))
+        if cells[5] != status:
+            r["status"], r["stamp"] = status, ""  # typed by hand: keep the row, and let check call it edited
+        rows.append(r)
     return rows, bad
 
 
@@ -89,11 +97,15 @@ def render(rows):
 
 def read_file():
     try:
-        return open(FILE, encoding="utf-8").read()
+        raw = open(FILE, "rb").read()
     except FileNotFoundError:
         return None
-    except (OSError, UnicodeDecodeError) as e:
+    except OSError as e:
         stop("ما قدرت أقرأ %s: %s. افتح المجلد وجرّب مرة ثانية." % (FILE, e.__class__.__name__), "Could not read %s." % FILE)
+    # an editor or a sync may add a BOM or save UTF-16: read what can be read, so repair is never a dead end
+    if raw[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return raw.decode("utf-16", errors="replace")
+    return raw.decode("utf-8-sig", errors="replace")
 
 
 def backup():
@@ -160,7 +172,7 @@ def next_id(rows):
 
 
 def same(a, b):
-    return re.sub(r"[\sً-ْ]+", "", a) == re.sub(r"[\sً-ْ]+", "", b)
+    return MARKS.sub("", a) == MARKS.sub("", b)
 
 
 def add(path):
@@ -168,6 +180,8 @@ def add(path):
         p = json.load(open(path, encoding="utf-8"))
     except (OSError, ValueError):
         stop("ملف الدرس المقترح مش مقروء: %s" % path, "The proposal file cannot be read.")
+    if not isinstance(p, dict):
+        stop("ملف الدرس المقترح لازم يكون فيه skill و rule و why.", "The proposal needs skill, rule and why.")
     skill, rule, why = clean(p.get("skill")), clean(p.get("rule")), clean(p.get("why"))
     if skill != ALL and not SKILL.match(skill):
         stop("اسم المهارة لازم يكون مثل 2-pa-ceo-brief أو «الكل».", "The skill is a skill name or «الكل».")
@@ -178,6 +192,11 @@ def add(path):
     for text in (rule, why):
         why_not = blocked(text)
         if why_not:
+            try:
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write("{}")  # what was refused does not stay on disk either
+            except OSError:
+                pass
             stop(*why_not)
     rows, bad = load()
     need_readable(bad)
@@ -225,18 +244,27 @@ def repair():
     if text is None:
         stop("ما في %s بعد." % FILE, "No %s yet." % FILE)
     rows, bad = parse(text)
-    seen, kept = set(), []
+    seen, kept, moved = {}, [], 0
     for r in rows:
-        if r["id"] not in seen:
-            seen.add(r["id"])
+        first = seen.get(r["id"])
+        if first is None:
+            seen[r["id"]] = r
             kept.append(r)
+        elif not same(first["rule"], r["rule"]):
+            r["id"], r["stamp"] = next_id(rows + kept), ""  # a different rule with the same id: keep it, for the founder to review
+            seen[r["id"]] = r
+            kept.append(r)
+            moved += 1
     dropped = len(bad) + len(rows) - len(kept)
-    if not dropped:
+    if not dropped and not moved:
         print("OK nothing to repair")
         return
-    copy = backup()
+    try:
+        copy = backup()
+    except OSError:
+        stop("ما قدرت أحفظ نسخة قبل الإصلاح، فما غيّرت شي. افتح المجلد وجرّب مرة ثانية.", "Could not keep a copy first, so nothing changed.")
     write_file(kept)
-    print("OK kept %d, dropped %d, copy %s" % (len(kept), dropped, copy))
+    print("OK kept %d, dropped %d, renumbered %d, copy %s" % (len(kept), dropped, moved, copy))
 
 
 def check():
