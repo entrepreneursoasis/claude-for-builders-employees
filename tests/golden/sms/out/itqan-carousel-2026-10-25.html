@@ -1,40 +1,51 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8">
 <title>كاروسيل</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* ألوان العلامة: بدّلها من الموجز (سؤال ٥) أو input/context. */
+/* ثيم KSA: أخضر سعودي وذهبي وعاجي. ألوان علامتك من الموجز (سؤال ٥) أو input/context أو input/data بتبدّل --brand و --accent بس. الداكن: render.py --theme dark. */
 :root{
-  --bg:#F4F5F7; --ink:#1B2A41; --muted:#6B7280; --brand:#1B2A41; --accent:#E8590C; --card:#FFFFFF; --line:#D9DDE3;
+  --bg:#F7F2E7;      /* الخلفية */
+  --ink:#0E2A20;     /* النص */
+  --muted:#4F6057;   /* النص الثانوي */
+  --brand:#00472B;   /* لون العلامة الأساسي */
+  --brand2:#00693E;  /* طرف التدرّج */
+  --accent:#7A5A16;  /* لون التركيز على الفاتح */
+  --gold:#E2C27A;    /* الذهبي على الغامق */
+  --card:#FFFDF8;
+  --line:#E4D9C0;
+  --star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23E2C27A' stroke-opacity='.2'%3E%3Crect x='20' y='20' width='32' height='32'/%3E%3Crect x='20' y='20' width='32' height='32' transform='rotate(45 36 36)'/%3E%3C/g%3E%3C/svg%3E");
   --head:"Cairo","IBM Plex Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;
   --body:"IBM Plex Sans Arabic","Cairo","Geeza Pro","Segoe UI",Tahoma,sans-serif;
 }
+:root[data-theme="dark"]{--bg:#06170F;--ink:#F3EEDF;--muted:#B4C3B8;--accent:#E7CC8E;--card:#0F2C1F;--line:#24503C;--brand:#0B3222;--brand2:#0F4A31}
 @page{size:1080px 1350px;margin:0}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg)}
 body{width:1080px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.slide{width:1080px;height:1350px;padding:88px 80px;display:flex;flex-direction:column;justify-content:center;gap:40px;background:var(--bg);color:var(--ink);font-family:var(--body);position:relative;overflow:hidden;break-after:page;page-break-after:always}
+.slide{width:1080px;height:1350px;padding:96px 88px;display:flex;flex-direction:column;justify-content:center;gap:36px;background:var(--bg);color:var(--ink);font-family:var(--body);position:relative;overflow:hidden;break-after:page;page-break-after:always}
+.slide::before{content:"";position:absolute;inset:30px;border:2px solid var(--accent);border-radius:30px;opacity:.4;pointer-events:none}
 .slide:last-child{break-after:auto;page-break-after:auto}
-.slide .count{position:absolute;top:56px;left:80px;font-size:24px;color:var(--muted);direction:ltr}
-.slide .brand{position:absolute;bottom:56px;right:80px;font-family:var(--head);font-weight:700;font-size:26px;color:var(--brand)}
-.slide .swipe{position:absolute;bottom:56px;left:80px;font-size:24px;color:var(--muted)}
-.cover{background:var(--brand);color:#fff}
-.cover .brand,.cover .count,.cover .swipe{color:rgba(255,255,255,.8)}
+.slide .count{position:absolute;top:62px;left:84px;font-family:var(--head);font-weight:700;font-size:24px;color:var(--accent);direction:ltr}
+.slide .brand{position:absolute;bottom:62px;right:84px;font-family:var(--head);font-weight:700;font-size:26px;color:var(--accent)}
+.slide .swipe{position:absolute;bottom:62px;left:84px;font-size:24px;color:var(--muted)}
+.cover,.cta{background:var(--star),linear-gradient(135deg,var(--brand),var(--brand2));color:#FBF6EA}
+.cover::before,.cta::before{border-color:var(--gold);opacity:.7}
+.cover .brand,.cover .count,.cover .swipe,.cta .brand,.cta .count{color:var(--gold)}
 .cover h1{font-family:var(--head);font-weight:800;font-size:84px;line-height:1.25}
-.cover p{font-size:34px;line-height:1.5;opacity:.9}
-.step{font-family:var(--head);font-weight:800;font-size:40px;color:var(--brand);border-bottom:8px solid var(--accent);align-self:flex-start;padding-bottom:6px}
-h2{font-family:var(--head);font-weight:800;font-size:64px;line-height:1.3}
-.body{font-size:36px;line-height:1.6;color:var(--muted)}
-.big{align-self:flex-start;text-align:right;font-family:var(--head);font-weight:800;font-size:150px;line-height:1;color:var(--brand);direction:ltr;unicode-bidi:isolate}
-.src{font-size:22px;color:var(--muted)}
+.cover h1::after{content:"";display:block;width:120px;height:5px;border-radius:3px;background:var(--gold);margin-top:30px}
+.cover p{font-size:34px;line-height:1.5;opacity:.92}
+.step{align-self:flex-start;min-width:84px;padding:12px 28px;border-radius:99px;background:var(--brand);border:2.5px solid var(--gold);color:var(--gold);text-align:center;font-family:var(--head);font-weight:800;font-size:36px;line-height:1.3}
+h2{font-family:var(--head);font-weight:800;font-size:62px;line-height:1.3}
+.body{font-size:35px;line-height:1.6;color:var(--muted);background:var(--card);border:1.5px solid var(--line);border-radius:26px;padding:28px 34px}
+.big{align-self:flex-start;font-family:var(--head);font-weight:800;font-size:150px;line-height:1;color:var(--accent);direction:ltr;unicode-bidi:isolate}
+.src{font-size:26px;color:var(--muted)}
 .ltr{direction:ltr;unicode-bidi:isolate}
-.cta{background:var(--brand);color:#fff;border-bottom:24px solid var(--accent)}
-.cta h2{color:#fff}
-.cta .body{color:#fff}
-.cta .brand,.cta .count{color:rgba(255,255,255,.85)}
+.cta h2{color:#FBF6EA}
+.cta .body{color:#FBF6EA;background:rgba(255,255,255,.08);border-color:var(--gold)}
 /* للمعاينة: #slide-3 بالرابط بيعرض شريحة وحدة بس (render.py بيستعمله للصور). */
 body.one .slide{display:none}
 body.one .slide.on{display:flex}

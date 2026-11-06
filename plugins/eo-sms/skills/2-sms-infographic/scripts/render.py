@@ -3,10 +3,11 @@
 Usage:
   python3 render.py <file.html>                 one PNG next to the HTML
   python3 render.py <file.html> --slides 8      one PNG per slide (file-01.png ...) and file.pdf
+  add --theme dark                              the dark version, written as file-dark...
 Standard library only. Uses a Chrome, Chromium, Edge or Brave already on the machine, in headless mode.
 Opens only the local HTML file. No browser found: one line on how to export by hand, exit 0.
 """
-import sys, os, glob, shutil, struct, subprocess, tempfile
+import sys, os, glob, shutil, struct, subprocess, tempfile, platform
 from pathlib import Path
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -16,12 +17,14 @@ MANUAL = "افتح %s بالمتصفح، وبعدين Print، Save as PDF (أو 
 FONT_CSS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "cairo.css")
 
 
-def with_embedded_font(html):
+def with_embedded_font(html, dark=False):
     """A temporary copy of the page with Cairo embedded, so the picture never depends on the internet or system fonts."""
     page = open(html, encoding="utf-8").read()
     if os.path.isfile(FONT_CSS):
         css = open(FONT_CSS, encoding="utf-8").read()
         page = page.replace("<head>", "<head>\n<style>%s</style>" % css, 1)
+    if dark:
+        page = page.replace('data-theme="light"', 'data-theme="dark"', 1)
     tmp = os.path.join(tempfile.mkdtemp(), os.path.basename(html))
     open(tmp, "w", encoding="utf-8").write(page)
     return tmp
@@ -66,8 +69,10 @@ def chrome(browser, args):
     profile = tempfile.mkdtemp()
     base = [browser, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
             "--no-default-browser-check", "--user-data-dir=" + profile, "--virtual-time-budget=4000"]
+    if platform.system() == "Linux":  # a sandboxed session: Chrome hangs here without these
+        base += ["--no-sandbox", "--disable-dev-shm-usage"]
     try:
-        return subprocess.run(base + args, capture_output=True, text=True, timeout=120).returncode
+        return subprocess.run(base + args, capture_output=True, text=True, timeout=45).returncode
     except subprocess.TimeoutExpired:
         return -1
     finally:
@@ -94,8 +99,9 @@ def main():
         print("ما في متصفح headless هون. " + MANUAL % os.path.basename(html))
         sys.exit(0)
     print("ثواني وبتطلع الصور...")
-    url = Path(with_embedded_font(html)).as_uri()  # percent-encodes spaces, # and Arabic folder names
-    stem = html[: html.rfind(".")]
+    dark = "--theme" in sys.argv and sys.argv[sys.argv.index("--theme") + 1:][:1] == ["dark"]
+    url = Path(with_embedded_font(html, dark)).as_uri()  # percent-encodes spaces, # and Arabic folder names
+    stem = html[: html.rfind(".")] + ("-dark" if dark else "")
     outs = []
     targets = [(url + "#slide-%d" % i, "%s-%02d.png" % (stem, i)) for i in range(1, slides + 1)] if slides else [(url, stem + ".png")]
     bad = 0
@@ -108,6 +114,9 @@ def main():
         bad += not ok
         outs.append(out)
         print("%s  %s  %s" % ("OK " if ok else "BAD", os.path.basename(out), "%dx%d" % size if size else "not written"))
+        if rc == -1:  # the browser hung: the next slide would hang too, so stop waiting
+            print("المتصفح علّق. " + MANUAL % os.path.basename(html))
+            sys.exit(0)
     if slides:
         pdf = stem + ".pdf"
         if os.path.isfile(pdf):

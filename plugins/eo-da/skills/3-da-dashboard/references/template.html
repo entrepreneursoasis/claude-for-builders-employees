@@ -1,75 +1,76 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لوحة التحكم</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
-<style>
-:root{
-  color-scheme:light;
-  --bg:#f6f5f2;--surface:#fcfcfb;--line:#e4e2dc;--text:#0b0b0b;--text2:#52514e;--muted:#8a8984;
-  --primary:#2a78d6;--alert:#e34948;--alert-bg:#fdecec;
-  --s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;--s5:#e87ba4;--s6:#008300;--s7:#6250d6;--s8:#e34948;
-  --font:"IBM Plex Sans Arabic","Cairo","Geeza Pro","Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  color-scheme:dark;--bg:#121211;--surface:#1a1a19;--line:#2e2d2a;--text:#f0efec;--text2:#c3c2b7;--muted:#8f8e87;
-  --primary:#3987e5;--alert:#e66767;--alert-bg:#3a1d1d;
-  --s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#008300;--s7:#9085e9;--s8:#e66767;}}
-:root[data-theme="dark"]{
-  color-scheme:dark;--bg:#121211;--surface:#1a1a19;--line:#2e2d2a;--text:#f0efec;--text2:#c3c2b7;--muted:#8f8e87;
-  --primary:#3987e5;--alert:#e66767;--alert-bg:#3a1d1d;
-  --s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#008300;--s7:#9085e9;--s8:#e66767;}
+<style>/* ksa:start */
+:root{color-scheme:light;--bg:#F7F2E7;--surface:#FFFDF8;--surface2:#F1EADA;--line:#E4D9C0;--text:#0E2A20;--text2:#3F5249;--muted:#5F6E65;--primary:#00693E;--hero:#00472B;--hero2:#00693E;--hero-ink:#FBF6EA;--gold:#B8893A;--gold-ink:#7A5A16;--gold-soft:#F6ECD2;--gold-bright:#E2C27A;--alert:#B3401E;--alert-bg:#FBE9E1;--ok:#00693E;--ok-bg:#DFF0E6;--shadow:0 1px 2px rgba(14,42,32,.05),0 14px 34px -16px rgba(14,42,32,.2);--star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23E2C27A' stroke-opacity='.16'%3E%3Crect x='20' y='20' width='32' height='32'/%3E%3Crect x='20' y='20' width='32' height='32' transform='rotate(45 36 36)'/%3E%3C/g%3E%3C/svg%3E");--head:"Cairo","IBM Plex Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;--font:"IBM Plex Sans Arabic","Cairo","Geeza Pro","Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#06170F;--surface:#0C2419;--surface2:#123022;--line:#1F4332;--text:#F3EEDF;--text2:#C3CDC2;--muted:#94A79B;--primary:#3EC28A;--hero:#03110B;--hero2:#0B3222;--hero-ink:#F7F1E1;--gold:#D9B568;--gold-ink:#E7CC8E;--gold-soft:#2B2612;--gold-bright:#E7CC8E;--alert:#F0906E;--alert-bg:#3A1E14;--ok:#5FD3A2;--ok-bg:#103526;--shadow:0 1px 2px rgba(0,0,0,.4),0 16px 36px -18px rgba(0,0,0,.7)}
+/* ksa:end */
+:root{--alert-bg2:#FBE9E1;--s1:#00693E;--s2:#B8893A;--s3:#2E8B7A;--s4:#8C5A2B;--s5:#6F8F3A;--s6:#3D5A6C;--s7:#C2613A;--s8:#7A6BB0}
+:root[data-theme="dark"]{--s1:#3EC28A;--s2:#D9B568;--s3:#5CC4B2;--s4:#C99A6B;--s5:#A6C766;--s6:#8FB3C9;--s7:#EC9A78;--s8:#AFA3E0}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.65}
 body{overflow-x:hidden}
-.wrap{max-width:1100px;margin:0 auto;padding:16px}
-h1{font-size:1.5rem;margin:0 0 4px}
-h2{font-size:1.1rem;margin:0 0 8px}
+.hero{background:var(--star),linear-gradient(135deg,var(--hero),var(--hero2));color:var(--hero-ink);border-bottom:3px solid var(--gold-bright);padding-block:26px 28px;padding-inline:16px}
+.hero .in{max-width:1100px;margin:0 auto}
+.hero .eye{font-family:var(--head);font-weight:700;font-size:.8rem;color:var(--gold-bright)}
+h1{font-family:var(--head);font-weight:800;font-size:clamp(1.5rem,3.6vw,2.2rem);line-height:1.3;margin:4px 0}
+h2{font-family:var(--head);font-weight:800;font-size:1.08rem;margin:0 0 10px;color:var(--primary)}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px}
 .sub{color:var(--text2);font-size:.92rem}
-.assume{margin-top:6px;font-size:.85rem;color:var(--muted)}
-.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:end}
-.bar label{display:flex;flex-direction:column;font-size:.78rem;color:var(--text2);gap:2px}
-.bar select,.bar button{font:inherit;font-size:.88rem;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);min-width:96px;max-width:44vw}
-.bar button{cursor:pointer;min-width:auto}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
-.kpi .v{font-size:1.6rem;font-weight:700;direction:ltr;unicode-bidi:isolate;display:inline-block}
-.kpi .l{color:var(--text2);font-size:.85rem}
+.hero .sub,.hero .assume{color:var(--hero-ink);opacity:.85}
+.assume{margin-top:4px;font-size:.84rem}
+.bar{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:var(--shadow);padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:center}
+.bar label{display:flex;flex-direction:column;font-family:var(--head);font-weight:600;font-size:.74rem;color:var(--gold-ink);gap:2px}
+.bar select,.bar button{font:inherit;font-size:.88rem;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);min-width:96px;max-width:44vw}
+.bar button{cursor:pointer;min-width:auto;font-family:var(--head);font-weight:700}
+.bar #f-mode{background:var(--hero);color:var(--hero-ink);border-color:var(--gold)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:6px 0 16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:var(--shadow);position:relative;min-width:0}
+.card::before{content:"";position:absolute;inset-inline-start:20px;top:-1px;width:40px;height:3px;border-radius:0 0 3px 3px;background:var(--gold)}
+.kpi .v{font-family:var(--head);font-size:1.75rem;font-weight:800;direction:ltr;unicode-bidi:isolate;display:inline-block;color:var(--primary);font-variant-numeric:tabular-nums}
+.kpi:first-child{background:linear-gradient(135deg,var(--hero),var(--hero2));border-color:var(--gold);color:var(--hero-ink)}
+.kpi:first-child .v{color:var(--gold-bright)}.kpi:first-child .l,.kpi:first-child .chg,.kpi:first-child .src{color:var(--hero-ink);opacity:.86}
+.kpi .l{font-family:var(--head);font-weight:600;color:var(--text2);font-size:.86rem}
 .kpi .src{color:var(--muted);font-size:.72rem;margin-top:4px}
 .kpi .chg{color:var(--text2);font-size:.78rem;direction:rtl}
-.alerts{border:1px solid var(--alert);background:var(--alert-bg);border-radius:12px;padding:12px 14px;margin-bottom:16px}
+.alerts{border:1px solid var(--alert);background:var(--alert-bg);border-radius:18px;padding:14px 18px;margin-bottom:16px}
+.alerts h2{color:var(--alert)}
 .alerts ol{margin:6px 0 0;padding-inline-start:20px}
-.tag{font-size:.72rem;color:var(--muted);font-weight:400}
+.tag{font-family:var(--font);font-size:.72rem;color:var(--muted);font-weight:400}
 section.card{margin-bottom:16px}
-.insight{margin-top:8px;font-weight:600}
+.insight{margin-top:10px;font-weight:600;background:var(--gold-soft);border-radius:10px;padding:8px 12px}
 .insight.whole{font-weight:400;color:var(--text2)}
 .chart{width:100%;overflow:hidden;position:relative}
 .chart svg{display:block;width:100%;height:auto}
 .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.8rem;color:var(--text2);margin-top:6px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px;vertical-align:middle}
 table{width:100%;border-collapse:collapse;font-size:.88rem}
-th,td{text-align:start;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{font-family:var(--head);font-weight:700;background:var(--surface2)}
+th,td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--line)}
 td.n,th.n{direction:ltr;text-align:end;font-variant-numeric:tabular-nums}
 .tablewrap{overflow-x:auto}
-.toggle{font:inherit;font-size:.78rem;background:none;border:none;color:var(--primary);cursor:pointer;padding:0;margin-top:6px}
+.toggle{font:inherit;font-size:.78rem;background:none;border:none;color:var(--primary);cursor:pointer;padding:0;margin-top:8px}
 .tip{position:absolute;pointer-events:none;background:var(--text);color:var(--surface);font-size:.78rem;padding:4px 8px;border-radius:6px;white-space:nowrap;display:none;z-index:3}
 ul.gaps{margin:0;padding-inline-start:20px}
-footer{color:var(--muted);font-size:.75rem;margin:24px 0}
+footer{color:var(--muted);font-size:.75rem;margin:24px 0;text-align:center}
 @media (max-width:600px){.bar{position:static}}
 @media print{.bar{position:static}.toggle{display:none}}
 </style>
 </head>
 <body>
+<header class="hero"><div class="in">
+  <div class="eye">لوحة التحكم</div>
+  <h1 id="title"></h1>
+  <div class="sub" id="meta"></div>
+  <div class="assume" id="assume"></div>
+</div></header>
 <div class="bar" id="bar" role="region" aria-label="الفلاتر"></div>
 <div class="wrap">
-  <header>
-    <h1 id="title"></h1>
-    <div class="sub" id="meta"></div>
-    <div class="assume" id="assume"></div>
-  </header>
   <div class="kpis" id="kpis"></div>
   <div class="alerts" id="alerts" hidden></div>
   <div id="sections"></div>
@@ -88,7 +89,7 @@ const sv = (tag, attrs = {}) => { const e = document.createElementNS(NS, tag); f
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const series = i => `var(--s${(i % 8) + 1})`;
 const cur = C.currency || "";
-if (C.colors && C.colors.primary) document.documentElement.style.setProperty("--primary", C.colors.primary);
+if (C.colors && C.colors.primary) { const r = document.documentElement.style; r.setProperty("--hero", C.colors.primary); r.setProperty("--hero2", C.colors.primary); }
 if (C.colors && C.colors.alert) document.documentElement.style.setProperty("--alert", C.colors.alert);
 
 // ---------- header ----------
@@ -113,8 +114,11 @@ const dimS = D.dims.map((d, di) => sel(d.label, [[-1, "الكل"]].concat(d.valu
 const reset = el("button", {type: "button", id: "f-reset"}, "إعادة ضبط");
 reset.onclick = () => { state.from = 0; state.to = D.months.length - 1; state.dims = D.dims.map(() => -1); fromS.value = 0; toS.value = state.to; dimS.forEach(s => s.value = -1); render(); };
 bar.appendChild(reset);
-const theme = el("button", {type: "button", "aria-label": "فاتح أو داكن"}, "◐");
-theme.onclick = () => { const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; r.dataset.theme = dark ? "light" : "dark"; render(); };
+const theme = el("button", {type: "button", id: "f-mode"});
+const setMode = t => { document.documentElement.dataset.theme = t; theme.textContent = t === "dark" ? "☀ فاتح" : "☾ داكن"; theme.setAttribute("aria-pressed", t === "dark"); };
+let savedMode = "light"; try { savedMode = localStorage.getItem("ksa-theme") || "light"; } catch (e) {}
+setMode(savedMode);
+theme.onclick = () => { const n = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; setMode(n); try { localStorage.setItem("ksa-theme", n); } catch (e) {} render(); };
 bar.appendChild(theme);
 
 // ---------- data ----------
@@ -158,9 +162,9 @@ function trend(box, R) {
   for (let g = 0; g <= 4; g++) { const yy = pt + g * (H - pt - pb) / 4; s.appendChild(sv("line", {x1: pl, x2: W - pr, y1: yy, y2: yy, stroke: css("--line"), "stroke-width": 1})); const t = sv("text", {x: pl - 6, y: yy + 4, "text-anchor": "end", "font-size": 10, fill: css("--muted")}); t.textContent = fmt(max * (1 - g / 4)); s.appendChild(t); }
   const step = Math.ceil(ms.length / Math.max(2, Math.floor((W - pl) / 64)));
   ms.forEach((m, i) => { const last = i === ms.length - 1; if (last || (i % step === 0 && x(ms.length - 1) - x(i) >= 64)) { const t = sv("text", {x: x(i), y: H - 8, "text-anchor": i === ms.length - 1 ? "end" : (i === 0 ? "start" : "middle"), "font-size": 10, fill: css("--muted")}); t.textContent = D.months[m]; s.appendChild(t); } });
-  s.appendChild(sv("polyline", {points: vals.map((v, i) => x(i) + "," + y(v)).join(" "), fill: "none", stroke: css("--primary"), "stroke-width": 2, "stroke-linejoin": "round"}));
+  s.appendChild(sv("polyline", {points: vals.map((v, i) => x(i) + "," + y(v)).join(" "), fill: "none", stroke: css("--primary"), "stroke-width": 2.5, "stroke-linejoin": "round"}));
   box.appendChild(s);
-  vals.forEach((v, i) => { const c = sv("circle", {cx: x(i), cy: y(v), r: 4, fill: css("--primary"), stroke: css("--surface"), "stroke-width": 2}); s.appendChild(c); const hit = sv("rect", {x: x(i) - 12, y: pt, width: 24, height: H - pt - pb, fill: "transparent"}); s.appendChild(hit); attachTip(box, hit, D.months[ms[i]] + ": " + fmt(v) + " " + cur); });
+  vals.forEach((v, i) => { const c = sv("circle", {cx: x(i), cy: y(v), r: 4, fill: css("--gold"), stroke: css("--surface"), "stroke-width": 2}); s.appendChild(c); const hit = sv("rect", {x: x(i) - 12, y: pt, width: 24, height: H - pt - pb, fill: "transparent"}); s.appendChild(hit); attachTip(box, hit, D.months[ms[i]] + ": " + fmt(v) + " " + cur); });
   return [["الشهر", "القيمة"]].concat(ms.map((m, i) => [D.months[m], fmt(vals[i])]));
 }
 function bars(box, R, di) {

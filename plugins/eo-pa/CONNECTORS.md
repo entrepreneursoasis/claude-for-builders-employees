@@ -36,4 +36,7 @@ Not connected? Export emails (`.eml`, `.mbox` or text) and the calendar (`.ics`)
 ## Swapping a tool
 Easiest: run `/9-pa-customize` and choose «بدّل أو زيد أداة». Or by hand: Open Customize on the plugin and say which tool you use instead (for example «بستعمل Outlook بدل Gmail»). Customize finds it in the directory, shows a Connect button and updates `.mcp.json` and the skills that use it. Command names and the safety rules stay.
 
+## Hardcoding a connector you already have
+Run `/9-pa-customize` and choose «بدّل أو زيد أداة». Any https connector goes into the plugin as is. A local one, such as SalesMfast as a Desktop connector, goes in through `connect_tool.py`: the plugin gets the command, and the keys stay in `~/.claude-connectors/` on your computer, so the `.plugin` file holds no secret and works on that computer only.
+
 بالعربي: الموصّل الافتراضي يكفيك تبدأ. SalesMfast إضافة للأتمتة عبر Desktop connector، وتقدر تضيف أي أداة ثانية عندها Connector من Customize.
