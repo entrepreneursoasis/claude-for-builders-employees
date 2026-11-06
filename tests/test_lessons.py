@@ -132,6 +132,10 @@ d9 = box(); propose(d9); propose(d9, rule="قاعدة ثانية"); p = os.path.
 open(p, "w", encoding="utf-8").write(raw.replace("L-002", "L-001"))
 c, o = run(d9, "check"); check("an id used twice is reported, so repair runs", c == 3 and "used twice" in o, o)
 
+d9 = box(); propose(d9); p = os.path.join(d9, "lessons.md"); raw = text(d9)
+open(p, "w", encoding="utf-8").write(raw.replace("> هالملف بيتعدّل لما تقول «احفظها». الموظف بيقراه قبل كل شغل.", "> هالملف بيتعدّل بمهارة التعلّم بس. الموظف بيقراه قبل كل شغل."))
+c, o = run(d9, "check"); check("a file saved by 3.2.0 still reads", c == 0, o)
+
 spec = importlib.util.spec_from_file_location("lessons_mod", SCRIPT); L = importlib.util.module_from_spec(spec); spec.loader.exec_module(L)
 row = {"id": "L-001", "date": "2026-11-07", "skill": "الكل", "rule": "قاعدة", "why": "ليش", "status": L.ACTIVE}; row["stamp"] = L.stamp_of(row)
 real_replace, real_open = os.replace, open

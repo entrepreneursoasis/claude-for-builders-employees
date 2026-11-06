@@ -25,6 +25,7 @@ ACTIVE, CANCELLED = "فعّال", "ملغي"
 ALL = "الكل"
 TITLE = "# دروس موظفك"
 NOTE = "> هالملف بيتعدّل لما تقول «احفظها». الموظف بيقراه قبل كل شغل."
+OLD_NOTE = "> هالملف بيتعدّل بمهارة التعلّم بس. الموظف بيقراه قبل كل شغل."  # files saved by 3.2.0
 HEAD = "| # | التاريخ | المهارة | القاعدة | ليش | الحالة | ختم |"
 RULE = "|---|---|---|---|---|---|---|"
 HEAD_CELLS = [c.strip() for c in HEAD.strip("|").split("|")]
@@ -74,7 +75,7 @@ def parse(text):
     rows, bad = [], []
     for n, line in enumerate(text.splitlines(), 1):
         s = line.strip()
-        if not s or s in (TITLE, NOTE):
+        if not s or s in (TITLE, NOTE, OLD_NOTE):
             continue
         cells = [c.strip() for c in s.strip("|").split("|")] if s.startswith("|") and s.endswith("|") else []
         if cells and (cells == HEAD_CELLS or all(SEPARATOR.match(c) for c in cells)):
