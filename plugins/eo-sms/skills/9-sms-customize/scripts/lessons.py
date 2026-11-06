@@ -27,6 +27,7 @@ TITLE = "# دروس موظفك"
 NOTE = "> هالملف بيتعدّل بمهارة التعلّم بس. الموظف بيقراه قبل كل شغل."
 HEAD = "| # | التاريخ | المهارة | القاعدة | ليش | الحالة | ختم |"
 RULE = "|---|---|---|---|---|---|---|"
+HEAD_CELLS = [c.strip() for c in HEAD.strip("|").split("|")]
 ROW_ID = re.compile(r"^L-\d{3,}$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 SKILL = re.compile(r"^\d+-[a-z]+-[a-z-]+$")
@@ -76,8 +77,8 @@ def parse(text):
         if not s or s in (TITLE, NOTE):
             continue
         cells = [c.strip() for c in s.strip("|").split("|")] if s.startswith("|") and s.endswith("|") else []
-        if cells and (cells[0] == "#" or all(SEPARATOR.match(c) for c in cells)):
-            continue  # the table's own header, however an editor reformatted it
+        if cells and (cells == HEAD_CELLS or all(SEPARATOR.match(c) for c in cells)):
+            continue  # the table's own header, however an editor spaced it; nothing else may pass as one
         status = {MARKS.sub("", ACTIVE): ACTIVE, MARKS.sub("", CANCELLED): CANCELLED}.get(MARKS.sub("", cells[5])) if len(cells) == 7 else None
         if not status or not ROW_ID.match(cells[0]) or not DATE.match(cells[1]):
             bad.append((n, s[:80]))
@@ -187,8 +188,6 @@ def add(path):
         stop("اسم المهارة لازم يكون مثل 2-pa-ceo-brief أو «الكل».", "The skill is a skill name or «الكل».")
     if not rule or not why:
         stop("الدرس لازم يكون فيه قاعدة وليش.", "A lesson needs a rule and a reason.")
-    if len(rule) > LIMIT or len(why) > LIMIT:
-        stop("الدرس طويل: خلّي القاعدة والسبب سطر قصير لكل واحد.", "Keep the rule and the reason to one short line each.")
     for text in (rule, why):
         why_not = blocked(text)
         if why_not:
@@ -198,6 +197,8 @@ def add(path):
             except OSError:
                 pass
             stop(*why_not)
+    if len(rule) > LIMIT or len(why) > LIMIT:
+        stop("الدرس طويل: خلّي القاعدة والسبب سطر قصير لكل واحد.", "Keep the rule and the reason to one short line each.")
     rows, bad = load()
     need_readable(bad)
     active = [r for r in rows if r["status"] == ACTIVE]
@@ -285,6 +286,10 @@ def check():
             issues += 1
     for n, s in bad:
         print("UNREADABLE line %d: %s" % (n, s))
+        issues += 1
+    ids = [r["id"] for r in rows]
+    for rid in sorted({i for i in ids if ids.count(i) > 1}):
+        print("UNREADABLE id %s is used twice" % rid)
         issues += 1
     for f in extra:
         print("COPY %s" % f)

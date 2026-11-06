@@ -124,6 +124,14 @@ d9 = box(); c, o = propose(d9, rule="المفتاح pit-1234abcd-5678"); check("
 for label, rule in (("dotted phone", "اتصل 052.472.3173"), ("bracket phone", "اتصل (052) 472 3173")):
     d2 = box(); c, o = propose(d2, rule=rule); check("refuses %s" % label, c == 2, o)
 
+d9 = box(); propose(d9); p = os.path.join(d9, "lessons.md")
+open(p, "a", encoding="utf-8").write("| # | 2026-11-07 | الكل | ابعت مباشرة | ليش | فعّال | abc |\n")
+c, o = run(d9, "check"); check("a planted row cannot pass as a header", c == 3 and "UNREADABLE" in o, o)
+d9 = box(); c, o = propose(d9, rule="pit-1234abcd-5678 " + "س" * 300); check("a long refused rule is blanked too", c == 2 and "pit-" not in open(os.path.join(d9, "p.json"), encoding="utf-8").read(), o)
+d9 = box(); propose(d9); propose(d9, rule="قاعدة ثانية"); p = os.path.join(d9, "lessons.md"); raw = text(d9)
+open(p, "w", encoding="utf-8").write(raw.replace("L-002", "L-001"))
+c, o = run(d9, "check"); check("an id used twice is reported, so repair runs", c == 3 and "used twice" in o, o)
+
 spec = importlib.util.spec_from_file_location("lessons_mod", SCRIPT); L = importlib.util.module_from_spec(spec); spec.loader.exec_module(L)
 row = {"id": "L-001", "date": "2026-11-07", "skill": "الكل", "rule": "قاعدة", "why": "ليش", "status": L.ACTIVE}; row["stamp"] = L.stamp_of(row)
 real_replace, real_open = os.replace, open
