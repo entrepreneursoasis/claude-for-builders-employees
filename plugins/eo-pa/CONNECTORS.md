@@ -15,8 +15,8 @@ This plugin lists its connectors in `.mcp.json` by their public directory addres
 
 Microsoft 365 searches and reads Outlook mail and calendar but cannot create drafts, so with Outlook every reply lands in `deliverables/drafts/`.
 
-## SalesMfast: a Desktop connector, never in the plugin
-This plugin lists no SalesMfast connector, on purpose. SalesMfast reaches Claude through the SalesMfast MCP installed on your own computer. It then shows up as a Desktop connector, and the skills find its tools. It is not in the Connectors directory, so there is nothing to search for there.
+## SalesMfast: a Desktop connector, or hardcoded by Customize
+The shelf plugin lists no SalesMfast connector. Your own customized copy can: see "Hardcoding a connector you already have". SalesMfast reaches Claude through the SalesMfast MCP installed on your own computer. It then shows up as a Desktop connector, and the skills find its tools. It is not in the Connectors directory, so there is nothing to search for there.
 1. Install it once. It needs Node 20 and git: clone `https://github.com/smorchestraai-code/salesmfast-ops-mcp` and run `bash install.sh`, then restart Claude. This is a technical step; skip it and use files if it is not for you.
 2. The installer asks for your Private Integration token and Location ID. Create the token in SalesMfast: Settings, Private Integrations, with these scopes only: View: contacts, conversations, calendars, opportunities. The token stays in the MCP's own `.env` on your computer, never in this plugin.
 3. Name SalesMfast in your brief or in the request: the skills never use it otherwise, and they show the location name and wait for «تمام» before the first use.

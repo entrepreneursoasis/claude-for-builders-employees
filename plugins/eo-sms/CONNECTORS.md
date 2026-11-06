@@ -6,20 +6,24 @@ This plugin lists its connectors in `.mcp.json` by their public directory addres
 ## Connectors for this plugin
 | Category | Server in `.mcp.json` | Included | Other options | Used by | What it does here |
 |---|---|---|---|---|---|
-| Scheduler | `metricool` | Metricool Social Media Management | Typefully, SalesMfast social planner | 4-sms-plan | Best posting times and drafts for review only, after the founder names it and confirms the account; never publishes |
+| Scheduler | `metricool` | Metricool Social Media Management | Typefully, SalesMfast social planner | 4-sms-plan | Best posting times, then drafts or scheduled posts after the founder names it and approves the table; never publishes at once |
 | Files | `google-drive` | Google Drive | Microsoft 365 (OneDrive), files in `input/data/` | 2-sms-infographic, 3-sms-carousel | Reads the logo, brand guide and product photos |
-| CRM (SalesMfast) | Not in `.mcp.json` | SalesMfast MCP as a Desktop connector | Files in `input/data/` | 4-sms-plan | Creates social planner posts as drafts for review only, after the founder names it and confirms the location; never publishes |
+| CRM (SalesMfast) | Not in `.mcp.json` | SalesMfast MCP as a Desktop connector | Files in `input/data/` | 4-sms-plan | Creates social planner posts as drafts or scheduled posts after the founder names it and approves the table; never publishes at once |
 | Files (Microsoft) | `microsoft-365` | Microsoft 365 (OneDrive, SharePoint) | Files in `input/data/` | 2-sms-infographic, 3-sms-carousel | Reads the logo and brand files when they live on SharePoint or OneDrive and the folder is not synced |
 | Marketing data | `supermetrics` | Supermetrics Marketing Analytics | None | 4-sms-plan | Optional, paid: last 30 days of post performance, read only |
 
 All are optional: with none connected, everything works from files and the founder posts by hand.
 
-## SalesMfast: a Desktop connector, never in the plugin
-This plugin lists no SalesMfast connector, on purpose. SalesMfast reaches Claude through the SalesMfast MCP installed on your own computer. It then shows up as a Desktop connector, and the skills find its tools. It is not in the Connectors directory, so there is nothing to search for there.
+## SalesMfast: a Desktop connector, or hardcoded by Customize
+The shelf plugin lists no SalesMfast connector. Your own customized copy can: see "Hardcoding a connector you already have". SalesMfast reaches Claude through the SalesMfast MCP installed on your own computer. It then shows up as a Desktop connector, and the skills find its tools. It is not in the Connectors directory, so there is nothing to search for there.
 1. Install it once. It needs Node 20 and git: clone `https://github.com/smorchestraai-code/salesmfast-ops-mcp` and run `bash install.sh`, then restart Claude. This is a technical step; skip it and use files if it is not for you.
-2. The installer asks for your Private Integration token and Location ID. Create the token in SalesMfast: Settings, Private Integrations, with these scopes only: View: social planner; Edit: social planner posts (drafts). The token stays in the MCP's own `.env` on your computer, never in this plugin.
+2. The installer asks for your Private Integration token and Location ID. Create the token in SalesMfast: Settings, Private Integrations, with these scopes only: View: social planner; Edit: social planner posts. The token stays in the MCP's own `.env` on your computer, never in this plugin.
 3. Name SalesMfast in your brief or in the request: the skills never use it otherwise, and they show the location name and wait for «تمام» before the first use.
-4. The skill only creates social planner drafts, behind its «تمام» table, and never publishes.
+4. The skill creates drafts or scheduled posts behind its «تمام» table, and never publishes at once.
+
+**Known SalesMfast social planner issues:**
+- `get-accounts` can return 0 accounts while the app shows them connected. Check LinkedIn is connected in the planner and the token has the social planner accounts and posts scopes. Until then the plan stays in the file.
+- The `status` value and the schedule field come from the API documentation and have not been tried through this connector. The first create shows you the exact request, and the skill reads the post back to confirm its state.
 Not installed? Export what you need into `input/data/`; nothing else changes.
 
 ## Supermetrics: optional, paid, read only

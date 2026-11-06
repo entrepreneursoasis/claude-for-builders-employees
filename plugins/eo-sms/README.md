@@ -2,7 +2,7 @@
 أخصائي السوشيال ميديا. Arabic guide for students: `README-AR.md`.
 
 ## Overview
-Prepares a LinkedIn week in the founder's voice: three posts on their pillars, a 1080x1350 infographic, a carousel PDF and a posting plan. Ready-to-post files; it never publishes or schedules anything to go live.
+Prepares a LinkedIn week in the founder's voice: three posts on their pillars, a 1080x1350 infographic, a carousel PDF and a posting plan. Ready-to-post files; it never publishes on its own, and schedules only after the founder approves the table.
 
 ## Components
 | Command | What it does |
@@ -15,7 +15,7 @@ Prepares a LinkedIn week in the founder's voice: three posts on their pillars, a
 | `/1-sms-write` | LinkedIn posts in the founder's voice, saved as drafts |
 | `/2-sms-infographic` | One 1080x1350 infographic, right to left, brand colours |
 | `/3-sms-carousel` | Seven to nine slides as PNGs and one PDF |
-| `/4-sms-plan` | Week plan: post, day, time, file; drafts in a scheduler only when named |
+| `/4-sms-plan` | Week plan: post, day, time, file; drafts or scheduled posts in the founder's own tool, after «تمام» |
 
 Each numbered step is a skill in `skills/`, called by its name, written in five sections: Voice, Rules, Steps, Output, Check. Every Check ends with the three review questions and a score through a named expert's eyes on five metrics, plus the founder's own criterion; anything under 9 is fixed or marked GAP.
 Connectors: see `CONNECTORS.md` (servers listed in `.mcp.json`).

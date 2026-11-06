@@ -28,7 +28,7 @@ Customize، Plugins، Add، Add marketplace، Add from a repository، والصق
 
 ## الأدوات
 - **الافتراضي:** ولا أداة. كل شي بيطلع كملفات جاهزة للنشر: نص المنشور، صورة 1080x1350، وكاروسيل PDF لـ LinkedIn. الـ Plugin بيعرض موصّلين اختياريين: Google Drive (الشعار والصور) و Metricool.
-- **إضافة للأتمتة:** SalesMfast social planner، أو Metricool (من Customize، Connectors، بضغطة وحدة، وبيشتغل على Metricool Free). بالحالتين: مسودات للمراجعة بس، ما في نشر.
+- **إضافة للأتمتة:** SalesMfast social planner، أو Metricool (من Customize، Connectors، بضغطة وحدة، وبيشتغل على Metricool Free). أو أي أداة تختارها: مسودات، أو جدولة بعد «تمام» منك. ما في نشر فوري.
 - **Supermetrics (إضافة مدفوعة):** أرقام الإعلانات والسوشيال، قراءة بس، وبدها اشتراك يشمل AI Chats. شوف `CONNECTORS.md`.
 «الموصّل الافتراضي يكفيك تبدأ. SalesMfast إضافة للأتمتة، وتقدر تضيف أي أداة ثانية عندها Connector: Metricool، HubSpot، Notion...»
 بدك أداة ثانية؟ ضيفها بـ Customize، Connectors، وبعدين اذكرها بخطوة التخصيص (K16).
@@ -58,7 +58,7 @@ Customize، Plugins، Add، Add marketplace، Add from a repository، والصق
 
 ## الجدولة (مسودات بس)
 بمهمة Cowork اكتب مثلًا: «شغّل /1-sms-write كل أحد ٩ الصبح، والمنشورات بـ deliverables/drafts بس.»
-ما في شي بينشر لحاله. إنت بتراجع وبتنشر. «الموظف بيجهّز، وأنا بوقّع.»
+ما في شي بينشر لحاله. إنت بتراجع، وبتنشر أو بتوافق على الجدولة. «الموظف بيجهّز، وأنا بوقّع.»
 
 ## إذا علقت
 | المشكلة | الحل |
