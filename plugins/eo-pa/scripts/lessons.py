@@ -1,9 +1,9 @@
-"""lessons.md: the employee's saved corrections. The learn skill is the only writer, and every write goes through here.
+"""lessons.md: the employee's saved corrections. Every write goes through here, under the rules in lessons-rules.md.
 
 Usage (run from the workspace root):
   python3 lessons.py add <proposal.json>   proposal: {"skill": "...", "rule": "...", "why": "..."}
   python3 lessons.py cancel L-003
-  python3 lessons.py stamp L-003           re-approve a row edited outside the learn skill
+  python3 lessons.py stamp L-003           re-approve a row edited by hand
   python3 lessons.py repair                keep a copy, rebuild the file from the rows that can be read
   python3 lessons.py check                 read only: counts, bad rows, a second copy from a sync
 
@@ -24,7 +24,8 @@ LIMIT = 200
 ACTIVE, CANCELLED = "فعّال", "ملغي"
 ALL = "الكل"
 TITLE = "# دروس موظفك"
-NOTE = "> هالملف بيتعدّل بمهارة التعلّم بس. الموظف بيقراه قبل كل شغل."
+NOTE = "> هالملف بيتعدّل لما تقول «احفظها». الموظف بيقراه قبل كل شغل."
+OLD_NOTE = "> هالملف بيتعدّل بمهارة التعلّم بس. الموظف بيقراه قبل كل شغل."  # files saved by 3.2.0
 HEAD = "| # | التاريخ | المهارة | القاعدة | ليش | الحالة | ختم |"
 RULE = "|---|---|---|---|---|---|---|"
 HEAD_CELLS = [c.strip() for c in HEAD.strip("|").split("|")]
@@ -74,7 +75,7 @@ def parse(text):
     rows, bad = [], []
     for n, line in enumerate(text.splitlines(), 1):
         s = line.strip()
-        if not s or s in (TITLE, NOTE):
+        if not s or s in (TITLE, NOTE, OLD_NOTE):
             continue
         cells = [c.strip() for c in s.strip("|").split("|")] if s.startswith("|") and s.endswith("|") else []
         if cells and (cells == HEAD_CELLS or all(SEPARATOR.match(c) for c in cells)):
@@ -137,8 +138,8 @@ def write_file(rows, keep=""):
         with open(FILE, "w", encoding="utf-8") as f:
             f.write(body)
     except OSError:
-        stop("ما قدرت أحفظ بهالمجلد. افتح المجلد وشغّل مهارة التعلّم مرة ثانية.%s" % (" القاعدة: %s" % keep if keep else ""),
-             "Could not save in this folder. Nothing changed. Open the folder and run the learn skill again.")
+        stop("ما قدرت أحفظ بهالمجلد. افتح المجلد وقول «احفظها» مرة ثانية.%s" % (" القاعدة: %s" % keep if keep else ""),
+             "Could not save in this folder. Nothing changed. Open the folder and try again.")
     finally:
         try:
             os.remove(TMP)

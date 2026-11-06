@@ -1,7 +1,7 @@
 """lessons.py on every copy: the writes, the refusals, the tamper check and the failure paths. Usage: python3 tests/test_lessons.py"""
 import sys, os, re, json, glob, shutil, subprocess, tempfile, filecmp, importlib.util, io, contextlib
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-COPIES = sorted(glob.glob(os.path.join(ROOT, "plugins", "*", "skills", "*", "scripts", "lessons.py")))
+COPIES = sorted(glob.glob(os.path.join(ROOT, "plugins", "*", "scripts", "lessons.py")))
 fails = 0
 
 
@@ -11,7 +11,7 @@ def check(name, ok, detail=""):
     print("%s  %s%s" % ("PASS" if ok else "FAIL", name, "" if ok else "  " + str(detail)[:300]))
 
 
-check("six copies: learn and customize in three plugins", len(COPIES) == 6, len(COPIES))
+check("one copy per plugin", len(COPIES) == 3, len(COPIES))
 for c in COPIES[1:]:
     check("identical: %s" % os.path.relpath(c, ROOT), filecmp.cmp(COPIES[0], c, shallow=False))
 SCRIPT = COPIES[0]
@@ -131,6 +131,10 @@ d9 = box(); c, o = propose(d9, rule="pit-1234abcd-5678 " + "س" * 300); check("a
 d9 = box(); propose(d9); propose(d9, rule="قاعدة ثانية"); p = os.path.join(d9, "lessons.md"); raw = text(d9)
 open(p, "w", encoding="utf-8").write(raw.replace("L-002", "L-001"))
 c, o = run(d9, "check"); check("an id used twice is reported, so repair runs", c == 3 and "used twice" in o, o)
+
+d9 = box(); propose(d9); p = os.path.join(d9, "lessons.md"); raw = text(d9)
+open(p, "w", encoding="utf-8").write(raw.replace("> هالملف بيتعدّل لما تقول «احفظها». الموظف بيقراه قبل كل شغل.", "> هالملف بيتعدّل بمهارة التعلّم بس. الموظف بيقراه قبل كل شغل."))
+c, o = run(d9, "check"); check("a file saved by 3.2.0 still reads", c == 0, o)
 
 spec = importlib.util.spec_from_file_location("lessons_mod", SCRIPT); L = importlib.util.module_from_spec(spec); spec.loader.exec_module(L)
 row = {"id": "L-001", "date": "2026-11-07", "skill": "الكل", "rule": "قاعدة", "why": "ليش", "status": L.ACTIVE}; row["stamp"] = L.stamp_of(row)
