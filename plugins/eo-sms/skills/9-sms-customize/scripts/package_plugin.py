@@ -9,8 +9,8 @@ Usage:
 
 Never changes: the plugin name, command files, skill folders and their names, safety lines (drafts only, never
 send, publish, move or delete), the expert gate with five metrics and its proof column, the run-loop block of the
-start command, the run-note and lessons lines of each work skill, the learn skill and lessons.py, connectors beyond a directory URL (header values may only be
-${PLACEHOLDERS}, and HighLevel's own leadconnectorhq address is refused), no tokens anywhere, no bare Bash in allowed-tools of a command or a skill.
+start command, the run-note and lessons lines of each work skill, the learn skill and lessons.py, the read-only SalesMfast server, connectors beyond a directory URL (header values may only be
+${PLACEHOLDERS}, HighLevel's own leadconnectorhq address is refused, and the one local entry is the exact salesmfast line), no tokens anywhere, no bare Bash in allowed-tools of a command or a skill.
 Standard library only. The installed plugin is only read, never edited.
 """
 import sys, os, re, json, shutil, zipfile, hashlib
@@ -29,6 +29,9 @@ PLACEHOLDER = re.compile(r"^(Bearer )?\$\{[A-Z0-9_]+\}$")
 RUN_LOOP = re.compile(r"<!-- run-loop:start -->.*?<!-- run-loop:end -->", re.S)
 RUN_NOTE = "**سطر الجولة:**"
 LESSONS_NOTE = "**الدروس:**"
+SMF_SERVER = os.path.join("mcp", "salesmfast_readonly.py")
+SMF_ENTRY = {"command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/mcp/salesmfast_readonly.py"],
+             "env": {"SALESMFAST_ENV_FILE": "${CLAUDE_PROJECT_DIR}/salesmfast.env"}}
 PROOF = "«الدليل»"
 
 
@@ -83,7 +86,7 @@ def snapshot(root):
     loop = hashlib.sha256(loops[0].group(0).encode("utf-8")).hexdigest() if loops and loops[0] else None
     notes = sorted(s for s in skills if RUN_NOTE in (read(sdir, os.path.join(s, "SKILL.md")) or ""))
     learn = sorted(s for s in skills if s.endswith("-learn"))
-    fixed = [os.path.join("skills", s, "SKILL.md") for s in learn] + [r for r in files(root) if r.endswith(os.path.join("scripts", "lessons.py"))]
+    fixed = [os.path.join("skills", s, "SKILL.md") for s in learn] + [r for r in files(root) if r.endswith(os.path.join("scripts", "lessons.py")) or r.startswith("mcp" + os.sep)]
     frozen = {r: hashlib.sha256((read(root, r) or "").encode("utf-8")).hexdigest() for r in sorted(fixed)}
     return {"name": meta.get("name"), "version": meta.get("version", "0.0.0"), "commands": commands, "skills": skills, "safety": safety,
             "run_loop": loop, "run_note": notes, "learn": learn, "frozen": frozen}
@@ -134,7 +137,7 @@ def check(copy_dir):
             problems.append("سطر الدروس انشال من skills/%s" % s)
     for rel, sha in want.get("frozen", {}).items():
         if have.get("frozen", {}).get(rel) != sha:
-            problems.append("ملف الدروس تغيّر: %s، هذا الملف بيضل زي ما هو" % rel)
+            problems.append("ملف ثابت تغيّر: %s، هذا الملف بيضل زي ما هو" % rel)
     for s in have["skills"]:
         if s in want.get("learn", []):
             continue  # the shelf's own learn skill is a small utility with no gate; any other skill keeps it
@@ -157,6 +160,8 @@ def check(copy_dir):
             servers = None
             problems.append(".mcp.json مش مقروء")
         for k, v in (servers or {}).items():
+            if k == "salesmfast" and v == SMF_ENTRY and os.path.isfile(os.path.join(copy_dir, SMF_SERVER)):
+                continue  # the plugin's own read-only server: this exact line only, and its file is frozen
             if not isinstance(v, dict) or v.get("type") not in ("http", "sse") or not str(v.get("url", "")).startswith("https://"):
                 problems.append("الموصّل %s لازم يكون عنوان https من الدليل بس" % k)
                 continue

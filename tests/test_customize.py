@@ -83,6 +83,15 @@ for name, code in (("eo-pa", "pa"), ("eo-da", "da"), ("eo-sms", "sms")):
         j["mcpServers"]["google-drive"]["headers"] = {"Authorization": "Bearer pit-" + "a1b2c3d4" * 4}
         json.dump(j, open(p, "w", encoding="utf-8"))
     broken("real token in .mcp.json", token)
+    def smf(mutate):
+        def go(c):
+            p = os.path.join(c, ".mcp.json"); j = json.load(open(p, encoding="utf-8")); mutate(j["mcpServers"]["salesmfast"])
+            json.dump(j, open(p, "w", encoding="utf-8"))
+        return go
+    broken("changed salesmfast command", smf(lambda e: e.update(command="sh")))
+    broken("extra env on salesmfast", smf(lambda e: e["env"].update(SALESMFAST_PIT="x")))
+    broken("edited read-only server", lambda c: edit(os.path.join(c, "mcp", "salesmfast_readonly.py"), 'MAX_ROWS = 200', 'MAX_ROWS = 2000'))
+    broken("removed read-only server", lambda c: os.remove(os.path.join(c, "mcp", "salesmfast_readonly.py")))
     def highlevel(c):
         p = os.path.join(c, ".mcp.json"); j = json.load(open(p, encoding="utf-8"))
         j["mcpServers"]["crm"] = {"type": "http", "url": "https://services.leadconnectorhq.com/mcp/"}

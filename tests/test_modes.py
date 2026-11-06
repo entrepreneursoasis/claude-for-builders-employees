@@ -78,7 +78,7 @@ for plugin, (code, steps) in PLUGINS.items():
         lines = line(s, "**الدروس:**")
         check("%s/%s reads lessons through the frozen line" % (plugin, name), len(lines) == 1 and "`lessons.md`" in lines[0], lines)
         lesson_lines.update(lines)
-        check("%s/%s points corrections at the learn skill" % (plugin, name), "/8-%s-learn" % code in s)
+        check("%s/%s offers «احفظها» for a correction" % (plugin, name), "قول «احفظها»" in s)
         for phrase in MOVED[name]:
             check("%s/%s keeps «%s»" % (plugin, name, phrase[:30]), phrase in s)
         if name in HINTED:

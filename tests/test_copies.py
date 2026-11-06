@@ -6,7 +6,9 @@ R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "plugins")
 PAIRS = [("eo-pa/skills/1-pa-triage/references/buckets.md", "eo-pa/skills/2-pa-ceo-brief/references/buckets.md"),
          ("eo-sms/skills/2-sms-infographic/scripts/render.py", "eo-sms/skills/3-sms-carousel/scripts/render.py"),
          ("eo-sms/skills/9-sms-customize/scripts/package_plugin.py", "eo-pa/skills/9-pa-customize/scripts/package_plugin.py"),
-         ("eo-sms/skills/9-sms-customize/scripts/package_plugin.py", "eo-da/skills/9-da-customize/scripts/package_plugin.py")]
+         ("eo-sms/skills/9-sms-customize/scripts/package_plugin.py", "eo-da/skills/9-da-customize/scripts/package_plugin.py"),
+         ("eo-pa/mcp/salesmfast_readonly.py", "eo-da/mcp/salesmfast_readonly.py"),
+         ("eo-pa/mcp/salesmfast_readonly.py", "eo-sms/mcp/salesmfast_readonly.py")]
 fails = 0
 for a, b in PAIRS:
     ok = filecmp.cmp(os.path.join(R, a), os.path.join(R, b), shallow=False)

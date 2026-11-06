@@ -1,26 +1,26 @@
 # Connectors · Social Media Specialist (LinkedIn first)
 
 ## How tool references work
-This plugin lists its connectors in `.mcp.json` by their public directory address only: no token, no password, no header. Each founder connects with their own account (Customize, Connectors). Nothing in the plugin can act on an account the founder has not connected.
+This plugin lists its connectors in `.mcp.json` by their public directory address only: no token, no password, no header. The one local entry is `salesmfast`, its own read-only server. Each founder connects with their own account (Customize, Connectors). Nothing in the plugin can act on an account the founder has not connected.
 
 ## Connectors for this plugin
 | Category | Server in `.mcp.json` | Included | Other options | Used by | What it does here |
 |---|---|---|---|---|---|
 | Scheduler | `metricool` | Metricool Social Media Management | Typefully, SalesMfast social planner | 4-sms-plan | Best posting times and drafts for review only, after the founder names it and confirms the account; never publishes |
 | Files | `google-drive` | Google Drive | Microsoft 365 (OneDrive), files in `input/data/` | 2-sms-infographic, 3-sms-carousel | Reads the logo, brand guide and product photos |
-| CRM (SalesMfast) | Not in `.mcp.json` | SalesMfast MCP as a Desktop connector | Files in `input/data/` | 4-sms-plan | Creates social planner posts as drafts for review only, after the founder names it and confirms the location; never publishes |
+| CRM (SalesMfast) | `salesmfast` | SalesMfast read-only connector, inside the plugin | Full SalesMfast MCP as a Desktop connector; files in `input/data/` | 4-sms-plan | Reads your account; social planner drafts need the full SalesMfast MCP |
 | Files (Microsoft) | `microsoft-365` | Microsoft 365 (OneDrive, SharePoint) | Files in `input/data/` | 2-sms-infographic, 3-sms-carousel | Reads the logo and brand files when they live on SharePoint or OneDrive and the folder is not synced |
 | Marketing data | `supermetrics` | Supermetrics Marketing Analytics | None | 4-sms-plan | Optional, paid: last 30 days of post performance, read only |
 
 All are optional: with none connected, everything works from files and the founder posts by hand.
 
-## SalesMfast: a Desktop connector, never in the plugin
-This plugin lists no SalesMfast connector, on purpose. SalesMfast reaches Claude through the SalesMfast MCP installed on your own computer. It then shows up as a Desktop connector, and the skills find its tools. It is not in the Connectors directory, so there is nothing to search for there.
-1. Install it once. It needs Node 20 and git: clone `https://github.com/smorchestraai-code/salesmfast-ops-mcp` and run `bash install.sh`, then restart Claude. This is a technical step; skip it and use files if it is not for you.
-2. The installer asks for your Private Integration token and Location ID. Create the token in SalesMfast: Settings, Private Integrations, with these scopes only: View: social planner; Edit: social planner posts (drafts). The token stays in the MCP's own `.env` on your computer, never in this plugin.
-3. Name SalesMfast in your brief or in the request: the skills never use it otherwise, and they show the location name and wait for «تمام» before the first use.
-4. The skill only creates social planner drafts, behind its «تمام» table, and never publishes.
-Not installed? Export what you need into `input/data/`; nothing else changes.
+## SalesMfast: in the plugin, read only, your own account
+`salesmfast` is a small read-only server inside this plugin. It shows in the plugin's Connectors tab and runs in each session, with no sign-in page. It can read your account, pipelines, deals, contacts, conversations and appointments. It cannot create, change, delete or send anything: every request passes an allowlist first. Contact names come back masked, and emails and phone numbers are never returned.
+1. In SalesMfast: Settings, Private Integrations, create a token with these scopes: View only: locations, opportunities, users, contacts, conversations, conversation messages, calendars, calendar events. Copy the token and the Location ID (Settings, Business Profile).
+2. Open `salesmfast.env` at the top of your working folder, paste both, and save. The file stays on your computer: never share it, and keep the folder private. Your token is never in this plugin and never goes in the chat.
+3. Name SalesMfast in your brief or in the request: the skills never use it otherwise, and they show the account name and wait for «تمام» before the first use.
+Nothing filled in? It simply says so, and everything else keeps working. It needs `python3` where the session runs. If it cannot reach SalesMfast, allow `services.leadconnectorhq.com` in your network settings.
+Need writes, such as social planner drafts? The full SalesMfast MCP (`bash install.sh` from `https://github.com/smorchestraai-code/salesmfast-ops-mcp`, needs Node 20 and git) arrives as a Desktop connector. It is a technical step, and the skills still use only what their rules allow.
 
 ## Supermetrics: optional, paid, read only
 `supermetrics` is the Supermetrics Marketing Analytics connector (`https://mcp.supermetrics.com/mcp`). It brings ad and social numbers from Google Ads, Meta, TikTok, LinkedIn and more.
@@ -35,4 +35,4 @@ Not connected? Put the logo, colours and photos in `input/data/`.
 ## Swapping a tool
 Easiest: run `/9-sms-customize` and choose «بدّل أو زيد أداة». Or by hand: Open Customize on the plugin and say which tool you use instead (for example «بستعمل Outlook بدل Gmail»). Customize finds it in the directory, shows a Connect button and updates `.mcp.json` and the skills that use it. Command names and the safety rules stay.
 
-بالعربي: الموصّل الافتراضي يكفيك تبدأ. SalesMfast إضافة للأتمتة عبر Desktop connector، وتقدر تضيف أي أداة ثانية عندها Connector من Customize.
+بالعربي: الموصّل الافتراضي يكفيك تبدأ. SalesMfast موجود جوّا الموظف، قراءة بس: عبّي `salesmfast.env` وبيشتغل. وتقدر تضيف أي أداة ثانية عندها Connector من Customize.

@@ -14,9 +14,14 @@ Install `dist/eo-pa.plugin` (Customize, Plugins, Add) and open a copy of the pra
 | 6 | Open a new chat and run `/1-pa-triage 3 2026-10-25` | «الخلاصة:» is above the tables without a reminder, and the score section says «دروس طبّقتها» |
 | 7 | If you have a synced folder, repeat steps 4 and 5 there | Same result. Not blocking if you have none |
 
-## Bridge spike (Step B of the SalesMfast connector)
-Install `salesmfast-bridge-spike.plugin`, open any folder in Cowork, and say: run the spike_info tool.
+## SalesMfast connector (3.3.0, run on the branch build before merging)
+Install `dist/eo-pa.plugin` built from `feat/salesmfast-connector`. Use a copy of the practice folder.
 
-Pass when it prints python, home resolved True, home writable True, and can open a local page yes. Paste the output to Claude, then remove the spike plugin. It reads no account and writes nothing.
+| # | Do | Pass when |
+|---|---|---|
+| 1 | Open the plugin's Connectors tab | `salesmfast` is listed and says it runs in each session. Nothing leads to HighLevel |
+| 2 | With `salesmfast.env` still empty, ask: run salesmfast_location | One line saying SalesMfast is not connected. This proves the tool runs in Cowork |
+| 3 | Fill `salesmfast.env` with the demo token and Location ID, save, ask again | It returns `SMOrchestra Demo`. This proves the folder file and the network both work |
+| 4 | Ask for open deals per stage in Medical Demo | 45 open, 1,542,750, unless someone changed the demo account |
 
-If the tool does not exist, the bridge did not carry the plugin server, and the Customize connector stops there.
+Step 2 fails: the connector does not run in Cowork, so do not merge. Step 3 says it cannot reach SalesMfast: allow `services.leadconnectorhq.com` in the network settings and retry. If it still fails, do not merge; tell Claude what it said.
