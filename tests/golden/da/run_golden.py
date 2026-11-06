@@ -96,7 +96,7 @@ checks = [
     ("Dashboard in browser: work orders KPI excludes cancellations", None, orders, k_all and k_all[1]),
     ("Dashboard in browser: Tender Portal filter from the link", None, tender_rev, k_tp and k_tp[0]),
     ("Dashboard has no CDN script", True, None, "<script src=" not in html),
-    ("Dashboard is RTL Arabic", True, None, '<html lang="ar" dir="rtl">' in html),
+    ("Dashboard is RTL Arabic", True, None, '<html lang="ar" dir="rtl"' in html),
     ("Dashboard embeds no Client ID", True, None, "CL1000" not in html and "Client ID" not in html.split("const D =")[1].split("const C =")[0]),
 ]
 lines = ["# eo-da golden test · Itqan Engineering and Contracting", "",
