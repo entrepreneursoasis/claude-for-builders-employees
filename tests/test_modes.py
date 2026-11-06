@@ -10,7 +10,7 @@ PLUGINS = {"eo-pa": ("pa", ["1-pa-triage", "2-pa-ceo-brief", "3-pa-weekly"]),
 MOVED = {"1-pa-triage": ["مسودات بس", "بعد الأمر"], "2-pa-ceo-brief": ["قراءة بس", "بعد الأمر", "مهمة مجدولة"], "3-pa-weekly": ["قراءة بس", "بعد الأمر"],
          "1-da-check": ["ما تحذف ولا تنقل ولا تعدّل أي ملف موجود، إلا `INDEX.md`"], "2-da-analyze": ["بعد الأمر"], "3-da-dashboard": ["ما بتنرفع"],
          "4-da-brief": ["ما بتنرسل"], "1-sms-write": ["مسودات بس", "ممنوع تنشر", "بعد الأمر"], "2-sms-infographic": ["ما بتنرفع"],
-         "3-sms-carousel": ["ما بينرفع"], "4-sms-plan": ["ممنوع تنشر"]}
+         "3-sms-carousel": ["ما بينرفع"], "4-sms-plan": ["ما تنشر فورًا أبدًا"]}
 HINTED = ["1-pa-triage", "2-pa-ceo-brief", "3-pa-weekly", "1-da-check", "2-da-analyze", "1-sms-write", "2-sms-infographic", "3-sms-carousel", "4-sms-plan"]
 SM_SKILLS = ["1-da-check", "3-pa-weekly", "4-sms-plan"]
 SM_TOOLS = ["data_query", "get_async_query_results", "data_source_discovery", "accounts_discovery", "field_discovery", "supermetrics_guide", "get_user_and_team"]
@@ -115,5 +115,10 @@ check("brief stops at the given day", "ولين «اليوم» بس" in read("pl
 weekly = read("plugins", "eo-pa", "skills", "3-pa-weekly", "SKILL.md")
 check("weekly falls back to files when Drive has no folder", "أو ما لقيت المجلد عليه" in weekly)
 check("weekly falls back to an ics file", "`.ics`" in weekly)
+plan = read("plugins", "eo-sms", "skills", "4-sms-plan", "SKILL.md")
+check("plan schedules only after the table and «تمام»", "الجدولة مسموحة بأي أداة نشر اختارها" in plan and "واستنى «تمام»" in plan)
+check("plan never publishes at once, unattended stays on drafts", "ما تنشر فورًا أبدًا" in plan and "مهمة مجدولة ما في حدا يرد فيها: مسودات بس" in plan)
+check("plan reads the state back after each create", "لازم تكون draft أو مجدول بنفس الموعد" in plan)
+check("SalesMfast planner issues are noted", "ممكن يرجّع ٠ حسابات" in plan and "Known SalesMfast social planner issues" in read("plugins", "eo-sms", "CONNECTORS.md"))
 print("\n%d failures" % fails)
 sys.exit(1 if fails else 0)
