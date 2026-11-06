@@ -29,7 +29,7 @@ Input: `AINE-Assets/06-data/itqan-projects-data.xlsx`. Plan bar: `13-employees-v
 | Dashboard in browser: work orders KPI excludes cancellations |  | 7911 | 7911 | PASS |
 | Dashboard in browser: Tender Portal filter from the link |  | 18859880 | 18859880 | PASS |
 | Dashboard has no CDN script | True |  | True | PASS |
-| Dashboard is RTL Arabic | True |  | False | FAIL |
+| Dashboard is RTL Arabic | True |  | True | PASS |
 | Dashboard embeds no Client ID | True |  | True | PASS |
 
-**26 of 27 checks pass.**
+**27 of 27 checks pass.**
