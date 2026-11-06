@@ -27,7 +27,7 @@ check("no write verb in the allowlist", not re.search(r'\("(PUT|PATCH|DELETE)"',
 called = []
 def no_net(*a):
     called.append(a); raise AssertionError("network")
-M.http = no_net
+M.fetch = no_net
 try:
     M.request("DELETE", "/contacts/abc", "t"); check("blocked request raises", False)
 except M.Stop:
@@ -42,7 +42,7 @@ def replies(*seq):
         if isinstance(x, Exception):
             raise x
         return x
-    M.http = fake
+    M.fetch = fake
 
 
 def err(*seq):
@@ -67,6 +67,7 @@ for label, m in (("401", err((401, b"")),),):
 cases = {"name": "Ahmad Khalil", "id": "abcd1234"}
 check("names are masked", M.mask_name("Ahmad Khalil") == "Ahmad K." and M.mask_name("أحمد خليل") == "أحمد خ.")
 check("an email as a name becomes an id", M.mask_name("a@b.co", "xy1234") == "Contact #1234")
+check("an email inside a name goes", "@" not in M.mask_name("a@b.co Ahmad", "x") and "1234" not in M.mask_name("Ahmad 0521234567", "x"))
 s = M.scrub("Hi Ahmad Khalil, call +971 52 472 3173 or a.b@c.co", ["Ahmad Khalil"])
 check("scrub removes name, phone and email", "Khalil" not in s and "3173" not in s and "a.b@c.co" not in s, s)
 s = M.scrub("Good day Ahmad, ٠٥٢١٢٣٤٥٦٧", ["Ahmad Khalil"], True)
@@ -85,7 +86,7 @@ def route(method, url, headers, data):
     if "/calendars/events" in url: return 200, b'{"events": [{"title": "Call a@b.co", "startTime": "2026-11-07 10:00", "appointmentStatus": "confirmed"}]}'
     if "/calendars/" in url: return 200, b'{"calendars": [{"id": "k1", "name": "Main"}]}'
     return 404, b""
-M.http = route
+M.fetch = route
 os.environ.update(SALESMFAST_PIT=SECRET, SALESMFAST_LOCATION_ID="abc123")
 os.environ.pop("SALESMFAST_ENV_FILE", None); os.environ.pop("CLAUDE_PROJECT_DIR", None)
 cwd = os.getcwd(); os.chdir(tempfile.mkdtemp()); M.os.path.expanduser = lambda p: os.getcwd()
@@ -93,6 +94,19 @@ for name, _, _, _ in M.TOOLS:
     text, bad = M.call(name, {"limit": 5})
     check("%s answers" % name, not bad, text)
     check("%s leaks no email, phone, full name or token" % name, not re.search(r"@|971|Khalil|" + SECRET, text), text)
+OPP["name"] = "Sara Mansour - Consultation"; OPP["contact"] = {}
+text, _ = M.call("salesmfast_deals", {})
+check("a deal title is never returned", "Sara" not in text and "Mansour" not in text and "Consultation" not in text, text)
+OPP["contact"] = {"name": "Ahmad Khalil", "id": "c1"}
+EV = route
+def titled(method, url, headers, data):
+    if "/calendars/events" in url:
+        return 200, b'{"events": [{"title": "Ahmad Khalil - Consultation", "startTime": "2026-11-07 10:00", "appointmentStatus": "confirmed"}]}'
+    return EV(method, url, headers, data)
+M.fetch = titled
+text, _ = M.call("salesmfast_calendar_events", {})
+check("an appointment title is never returned", "Khalil" not in text and "Consultation" not in text, text)
+M.fetch = route
 text, _ = M.call("salesmfast_pipeline_summary", {"pipeline": "Sales"})
 check("summary gives open deals per stage", "New: 1, AED 100" in text, text)
 
@@ -101,10 +115,22 @@ def pages(method, url, headers, data):
         n = len(called); called.append(1)
         return 200, json.dumps({"opportunities": [dict(OPP, id="o%d" % n)] * 100, "meta": {"startAfterId": "x%d" % n, "startAfter": n}}).encode()
     return route(method, url, headers, data)
-M.http = pages; M.MAX_PAGES = 2
+M.fetch = pages; M.MAX_PAGES = 2
 text, _ = M.call("salesmfast_pipeline_summary", {})
 check("a capped result says so", "مش كاملة" in text, text)
-M.http = route
+M.fetch = route
+
+import http.client
+def broken_read(method, url, headers, data):
+    raise http.client.IncompleteRead(b"x")
+M.fetch = broken_read
+text, bad = M.call("salesmfast_location", {})
+check("a dropped connection is an answer, not a crash", bad and "الشبكة" in text, text)
+M.fetch = route
+text, bad = M.call("salesmfast_deals", {"limit": 10 ** 400})
+check("a huge limit is safe", isinstance(text, str), text)
+text, bad = M.call("salesmfast_deals", {"limit": float("inf")})
+check("an infinite limit is an answer, not a crash", bad and "\n" not in text, text)
 
 d = tempfile.mkdtemp(); f = os.path.join(d, "s.env")
 open(f, "w", encoding="utf-8").write("﻿# note\nSALESMFAST_TOKEN=file-token\nSALESMFAST_LOCATION_ID='loc1'\n")

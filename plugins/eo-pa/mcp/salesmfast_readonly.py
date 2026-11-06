@@ -14,6 +14,7 @@ Adapted from smo-data-analyst (Apache-2.0, see NOTICE).
 from __future__ import annotations
 
 import datetime as dt
+import http.client
 import json
 import os
 import re
@@ -48,7 +49,8 @@ ALLOWLIST = [
 
 EMAIL = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+")
 PHONE = re.compile(r"\+?[\d٠-٩][\d٠-٩\s\-.()]{6,}[\d٠-٩]")
-NOT_CONNECTED = ("SalesMfast مش موصول بهالمجلد. عبّي `salesmfast.env` بمجلد الشغل (الرمز و Location ID) واحفظه، وبعدها جرّب مرة ثانية.")
+NOT_CONNECTED = ("SalesMfast مش موصول. عبّي `salesmfast.env` بمجلد الشغل (الرمز و Location ID) واحفظه وجرّب مرة ثانية. "
+                 "ما زبط أو مجلدك متزامن؟ حطه بـ `~/.salesmfast/salesmfast.env`.")
 
 
 class Stop(Exception):
@@ -113,7 +115,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         raise urllib.error.HTTPError(req.full_url, code, "redirect refused", headers, fp)
 
 
-def http(method, url, headers, data):
+def fetch(method, url, headers, data):
     """One network call. Returns (status, body). Tests replace this function."""
     opener = urllib.request.build_opener(NoRedirect(), urllib.request.HTTPSHandler(context=ssl_context()))
     req = urllib.request.Request(url, data=data, method=method, headers=headers)
@@ -139,10 +141,10 @@ def request(method, path, token, params=None, body=None):
         headers["Content-Type"] = "application/json"
     for attempt in (1, 2, 3):
         try:
-            code, raw = http(method, url, headers, data)
+            code, raw = fetch(method, url, headers, data)
         except ssl.SSLError:
             raise Stop("ما قدرت أتأكد من شهادة SalesMfast من هالجهاز. جرّب من جهاز ثاني أو حدّث Python.")
-        except (urllib.error.URLError, OSError):
+        except (urllib.error.URLError, OSError, http.client.HTTPException):
             if attempt == 3:
                 raise Stop("ما قدرت أوصل لـ %s من هون. بـ Cowork اسمح بهالعنوان بإعدادات الشبكة، وجرّب مرة ثانية." % HOST)
             time.sleep(attempt)
@@ -171,11 +173,10 @@ def one(text):
 
 
 def mask_name(name, fallback=""):
-    n = one(name)
-    if not n or EMAIL.fullmatch(n) or PHONE.fullmatch(n):
+    parts = [p for p in PHONE.sub(" ", EMAIL.sub(" ", one(name))).split() if not any(c.isdigit() for c in p)]
+    if not parts:
         tail = str(fallback or "")[-4:]
         return "Contact #%s" % tail if tail else "Contact"
-    parts = n.split()
     return parts[0] if len(parts) == 1 else "%s %s." % (parts[0], parts[-1][0])
 
 
@@ -214,7 +215,8 @@ def deals(token, loc):
         for o in page:
             c = o.get("contact") or {}
             stage = stages.get(o.get("pipelineStageId"), ("?", 99))
-            rows.append({"title": scrub(o.get("name"), [c.get("name")]), "contact": mask_name(c.get("name"), c.get("id")),
+            # a deal's title is free text that often holds a client's name, so it is never returned
+            rows.append({"contact": mask_name(c.get("name"), c.get("id")),
                          "pipeline": pipes.get(o.get("pipelineId"), "?"), "stage": stage[0], "order": stage[1],
                          "status": (o.get("status") or "open").lower(), "value": float(o.get("monetaryValue") or 0),
                          "owner": o.get("assignedTo") or "", "created": str(o.get("createdAt") or "")[:10]})
@@ -279,7 +281,7 @@ def tool_deals(a, token, loc):
     sel = [r for r in rows if (not status or r["status"] == status) and (not want or want in r["pipeline"].lower())]
     sel.sort(key=lambda r: r["created"], reverse=True)
     head = "%d deals match" % len(sel) + (", showing %d" % limit if len(sel) > limit else "")
-    body = ["- %s · %s · %s / %s · %s · %s · %s" % (r["title"], r["contact"], r["pipeline"], r["stage"], r["status"], money(r["value"], cur), r["created"]) for r in sel[:limit]]
+    body = ["- %s · %s / %s · %s · %s · %s" % (r["contact"], r["pipeline"], r["stage"], r["status"], money(r["value"], cur), r["created"]) for r in sel[:limit]]
     return "\n".join([head, ""] + body + note(capped)) if body else "ما في صفقات."
 
 
@@ -322,7 +324,8 @@ def tool_calendar_events(a, token, loc):
     for c in (request("GET", "/calendars/", token, {"locationId": loc}).get("calendars") or [])[:20]:
         ev = request("GET", "/calendars/events", token, {"locationId": loc, "calendarId": c.get("id"), "startTime": start, "endTime": end})
         for e in ev.get("events") or []:
-            out.append("- %s · %s · %s · %s" % (str(e.get("startTime") or "")[:16], one(c.get("name")), scrub(e.get("title")), one(e.get("appointmentStatus"))))
+            # an appointment's title is free text that often holds a client's name, so it is never returned
+            out.append("- %s · %s · %s" % (str(e.get("startTime") or "")[:16], one(c.get("name")), one(e.get("appointmentStatus"))))
     return "\n".join(["%d appointments in the next %d days." % (len(out), days), ""] + sorted(out)) if out else "ما في مواعيد بالأيام الجاية (%d)." % days
 
 
@@ -350,7 +353,7 @@ def call(name, args):
         return HANDLERS[name](args, token, loc), False
     except Stop as e:
         return str(e), True
-    except (ValueError, TypeError, KeyError, AttributeError) as e:
+    except Exception as e:  # a bug here must not take the connector down, and the class name carries no data
         return "%s ما زبط (%s). جرّب مرة ثانية." % (name, e.__class__.__name__), True
 
 
@@ -381,12 +384,17 @@ def handle(m):
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     for line in sys.stdin:
         try:
             m = json.loads(line)
         except ValueError:
             continue
-        out = handle(m) if isinstance(m, dict) else None
+        try:
+            out = handle(m) if isinstance(m, dict) else None
+        except Exception:
+            out = {"jsonrpc": "2.0", "id": m.get("id"), "error": {"code": -32603, "message": "Internal error"}}
         if out is not None:
             sys.stdout.write(json.dumps(out, ensure_ascii=False) + "\n")
             sys.stdout.flush()

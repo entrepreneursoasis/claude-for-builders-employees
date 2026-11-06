@@ -138,6 +138,9 @@ def check(copy_dir):
     for rel, sha in want.get("frozen", {}).items():
         if have.get("frozen", {}).get(rel) != sha:
             problems.append("ملف ثابت تغيّر: %s، هذا الملف بيضل زي ما هو" % rel)
+    for rel in files(copy_dir):
+        if rel.startswith("mcp" + os.sep) and rel not in want.get("frozen", {}):
+            problems.append("ملف جديد بمجلد mcp: %s، هذا المجلد بيضل زي ما هو" % rel)
     for s in have["skills"]:
         if s in want.get("learn", []):
             continue  # the shelf's own learn skill is a small utility with no gate; any other skill keeps it
@@ -166,7 +169,7 @@ def check(copy_dir):
                 problems.append("الموصّل %s لازم يكون عنوان https من الدليل بس" % k)
                 continue
             if "leadconnectorhq" in str(v.get("url", "")).lower():
-                problems.append("الموصّل %s بيوصل على HighLevel مباشرة: SalesMfast بيوصل كـ Desktop connector، مش من هون" % k)
+                problems.append("الموصّل %s بيوصل على HighLevel مباشرة: SalesMfast موجود جوّا الموظف، ما بدها هالموصّل" % k)
                 continue
             extra = set(v) - {"type", "url", "headers"}
             if extra:

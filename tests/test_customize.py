@@ -91,6 +91,9 @@ for name, code in (("eo-pa", "pa"), ("eo-da", "da"), ("eo-sms", "sms")):
     broken("changed salesmfast command", smf(lambda e: e.update(command="sh")))
     broken("extra env on salesmfast", smf(lambda e: e["env"].update(SALESMFAST_PIT="x")))
     broken("edited read-only server", lambda c: edit(os.path.join(c, "mcp", "salesmfast_readonly.py"), 'MAX_ROWS = 200', 'MAX_ROWS = 2000'))
+    def new_mcp(c):
+        open(os.path.join(c, "mcp", "json.py"), "w", encoding="utf-8").write("x = 1\n")
+    broken("new file in mcp", new_mcp)
     broken("removed read-only server", lambda c: os.remove(os.path.join(c, "mcp", "salesmfast_readonly.py")))
     def highlevel(c):
         p = os.path.join(c, ".mcp.json"); j = json.load(open(p, encoding="utf-8"))
