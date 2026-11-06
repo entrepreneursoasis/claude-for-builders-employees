@@ -84,7 +84,7 @@ def main():
              % (status_col, status_col, ",".join(STATUS)) +
              '</worksheet>')
     fills = '<fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' + \
-            '<fill><patternFill patternType="solid"><fgColor rgb="FF1F2937"/></patternFill></fill>' + \
+            '<fill><patternFill patternType="solid"><fgColor rgb="FF00472B"/></patternFill></fill>' + \
             "".join('<fill><patternFill patternType="solid"><fgColor rgb="%s"/></patternFill></fill>' % FILL[s] for s in STATUS)
     xfs = '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>' + \
           '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf>' + \

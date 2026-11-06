@@ -9,8 +9,8 @@ Usage:
 
 Never changes: the plugin name, command files, skill folders and their names, safety lines (drafts only, never
 send, publish, move or delete), the expert gate with five metrics and its proof column, the run-loop block of the
-start command, the run-note and lessons lines of each work skill, lessons-rules.md and scripts/lessons.py, connectors beyond a directory URL (header values may only be
-${PLACEHOLDERS}, and HighLevel's own leadconnectorhq address is refused), no tokens anywhere, no bare Bash in allowed-tools of a command or a skill.
+start command, the run-note and lessons lines of each work skill, lessons-rules.md and scripts/lessons.py, no real key or token in any file (a connector may be an https address or a local command; keys stay on
+the machine as ${PLACEHOLDERS} or through connect_tool.py), no bare Bash in allowed-tools of a command or a skill.
 Standard library only. The installed plugin is only read, never edited.
 """
 import sys, os, re, json, shutil, zipfile, hashlib
@@ -24,8 +24,9 @@ SKIP_FILES = {".DS_Store", MANIFEST}
 # a line that carries a safety rule: it must survive every customization word for word
 SAFETY = re.compile(r"ترسل|تنشر|تحذف|تنقل|بينرسل|بينشر|بتنرسل|ينحذف|مسودات بس|مسودة بس|قراءة بس|ما في نشر|ما في إرسال|draft|INDEX\.md|lessons\.md")
 TOKEN = re.compile(r"pit-[A-Za-z0-9-]{8,}|Bearer\s+(?!\$\{)[A-Za-z0-9._-]{12,}|\bsk-[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{20,}|xox[bpa]-[A-Za-z0-9-]{10,}"
-                   r"|api[_-]?key\s*[:=]\s*['\"]?[A-Za-z0-9]{16,}", re.I)
+                   r"|\bsbp_[A-Za-z0-9]{16,}|api[_-]?key\s*[:=]\s*['\"]?[A-Za-z0-9]{16,}", re.I)
 PLACEHOLDER = re.compile(r"^(Bearer )?\$\{[A-Z0-9_]+\}$")
+SECRET_KEY = re.compile(r"key|token|secret|pass|auth", re.I)
 RUN_LOOP = re.compile(r"<!-- run-loop:start -->.*?<!-- run-loop:end -->", re.S)
 RUN_NOTE = "**سطر الجولة:**"
 LESSONS_NOTE = "**الدروس:**"
@@ -82,7 +83,7 @@ def snapshot(root):
     loops = [RUN_LOOP.search(read(root, os.path.join("commands", c)) or "") for c in commands if "-start" in c]
     loop = hashlib.sha256(loops[0].group(0).encode("utf-8")).hexdigest() if loops and loops[0] else None
     notes = sorted(s for s in skills if RUN_NOTE in (read(sdir, os.path.join(s, "SKILL.md")) or ""))
-    fixed = [r for r in ("lessons-rules.md", os.path.join("scripts", "lessons.py")) if os.path.isfile(os.path.join(root, r))]
+    fixed = [r for r in ("lessons-rules.md", os.path.join("scripts", "lessons.py"), os.path.join("scripts", "report_page.py")) if os.path.isfile(os.path.join(root, r))]
     frozen = {r: hashlib.sha256((read(root, r) or "").encode("utf-8")).hexdigest() for r in sorted(fixed)}
     return {"name": meta.get("name"), "version": meta.get("version", "0.0.0"), "commands": commands, "skills": skills, "safety": safety,
             "run_loop": loop, "run_note": notes, "frozen": frozen}
@@ -154,15 +155,19 @@ def check(copy_dir):
             servers = None
             problems.append(".mcp.json مش مقروء")
         for k, v in (servers or {}).items():
-            if not isinstance(v, dict) or v.get("type") not in ("http", "sse") or not str(v.get("url", "")).startswith("https://"):
-                problems.append("الموصّل %s لازم يكون عنوان https من الدليل بس" % k)
+            if not isinstance(v, dict):
+                problems.append("الموصّل %s مش مقروء" % k)
                 continue
-            if "leadconnectorhq" in str(v.get("url", "")).lower():
-                problems.append("الموصّل %s بيوصل على HighLevel مباشرة: SalesMfast بيوصل كـ Desktop connector، مش من هون" % k)
+            if v.get("command"):
+                if v.get("type") not in (None, "stdio") or not isinstance(v.get("args", []), list):
+                    problems.append("الموصّل %s مش مقروء" % k)
+                for ek, ev in (v.get("env") or {}).items():
+                    if SECRET_KEY.search(str(ek)) and not PLACEHOLDER.match(str(ev)):
+                        problems.append("الموصّل %s فيه قيمة حقيقية بـ %s: المفتاح بيضل على الجهاز (connect_tool.py)" % (k, ek))
                 continue
-            extra = set(v) - {"type", "url", "headers"}
-            if extra:
-                problems.append("الموصّل %s فيه %s: مسموح عنوان بس" % (k, "، ".join(sorted(extra))))
+            if v.get("type") not in ("http", "sse") or not str(v.get("url", "")).startswith("https://"):
+                problems.append("الموصّل %s لازم يكون عنوان https أو أمر محلي" % k)
+                continue
             for hk, hv in (v.get("headers") or {}).items():
                 if not PLACEHOLDER.match(str(hv)):
                     problems.append("الموصّل %s فيه قيمة حقيقية بـ %s: مسموح بس ${PLACEHOLDER}" % (k, hk))

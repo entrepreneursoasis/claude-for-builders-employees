@@ -83,11 +83,16 @@ for name, code in (("eo-pa", "pa"), ("eo-da", "da"), ("eo-sms", "sms")):
         j["mcpServers"]["google-drive"]["headers"] = {"Authorization": "Bearer pit-" + "a1b2c3d4" * 4}
         json.dump(j, open(p, "w", encoding="utf-8"))
     broken("real token in .mcp.json", token)
-    def highlevel(c):
+    def env_key(c):
         p = os.path.join(c, ".mcp.json"); j = json.load(open(p, encoding="utf-8"))
-        j["mcpServers"]["crm"] = {"type": "http", "url": "https://services.leadconnectorhq.com/mcp/"}
+        j["mcpServers"]["crm"] = {"command": "node", "args": ["server.js"], "env": {"GHL_API_KEY": "plainvalue123"}}
         json.dump(j, open(p, "w", encoding="utf-8"))
-    broken("HighLevel added back", highlevel)
+    broken("real key in a local connector", env_key)
+    def http_plain(c):
+        p = os.path.join(c, ".mcp.json"); j = json.load(open(p, encoding="utf-8"))
+        j["mcpServers"]["crm"] = {"type": "http", "url": "http://example.com/mcp"}
+        json.dump(j, open(p, "w", encoding="utf-8"))
+    broken("connector without https", http_plain)
     broken("bare Bash", lambda c: edit(os.path.join(c, "commands", cmd0), "Bash(python3:*), Bash(python:*), Bash(mkdir:*), Bash(ls:*)", "Bash"))
     broken("bare Bash in a skill", lambda c: edit(os.path.join(c, "skills", first_skill, "SKILL.md"), "Bash(python3:*), Bash(python:*), Bash(mkdir:*), Bash(ls:*)", "Bash"))
     broken("edited run loop", lambda c: edit(os.path.join(c, "commands", cmd0), "مرتين كحد أقصى", "خمس مرات"))

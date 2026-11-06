@@ -166,6 +166,9 @@ def main():
     html = open(TEMPLATE, encoding="utf-8").read()
     blob = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     html = html.replace("/*__DATA__*/null", blob)
+    font = os.path.join(HERE, "..", "assets", "cairo.css")
+    if os.path.isfile(font):  # the page keeps its look with no internet
+        html = html.replace("</head>", "<style>%s</style></head>" % open(font, encoding="utf-8").read(), 1)
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     open(out, "w", encoding="utf-8").write(html)
     print("dashboard written: %s" % out)
