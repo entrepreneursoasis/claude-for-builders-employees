@@ -1,16 +1,13 @@
 """Connectors: every plugin lists at least two directory connectors in .mcp.json, by public https URL only
 (no token, header, env var or local command), each documented in CONNECTORS.md, with an English README.md.
-SalesMfast is the one exception: its headers may only hold the two placeholders, never a value
-and the Arabic README-AR.md. The .plugin files in dist match the plugin zips byte for byte.
+SalesMfast and HighLevel's own MCP are never listed: SalesMfast arrives as a Desktop connector. Plus the Arabic README-AR.md. The .plugin files in dist match the plugin zips byte for byte.
 Usage: python3 tests/test_connectors.py
 """
 import sys, os, json, filecmp, re
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-EXPECTED = {"eo-pa": {"gmail", "google-calendar", "google-drive", "salesmfast", "microsoft-365", "supermetrics"},
-            "eo-da": {"google-drive", "microsoft-365", "salesmfast", "supermetrics"},
-            "eo-sms": {"metricool", "google-drive", "salesmfast", "microsoft-365", "supermetrics"}}
-SMF = {"type": "http", "url": "https://services.leadconnectorhq.com/mcp/",
-       "headers": {"Authorization": "Bearer ${SALESMFAST_PIT}", "locationId": "${SALESMFAST_LOCATION_ID}"}}
+EXPECTED = {"eo-pa": {"gmail", "google-calendar", "google-drive", "microsoft-365", "supermetrics"},
+            "eo-da": {"google-drive", "microsoft-365", "supermetrics"},
+            "eo-sms": {"metricool", "google-drive", "microsoft-365", "supermetrics"}}
 fails = 0
 
 
@@ -28,12 +25,9 @@ for name, want in EXPECTED.items():
     check("%s lists the decided connectors" % name, set(servers) == want, sorted(servers))
     for key, cfg in servers.items():
         check("%s/%s is http with an https URL" % (name, key), cfg.get("type") == "http" and str(cfg.get("url", "")).startswith("https://"), cfg)
-        if key == "salesmfast":
-            check("%s/salesmfast holds placeholders only, never a token" % name, cfg == SMF, cfg)
-        else:
-            check("%s/%s carries no secret or local command" % (name, key), set(cfg) <= {"type", "url"} and "${" not in json.dumps(cfg), cfg)
-    others = json.dumps({k: v for k, v in servers.items() if k != "salesmfast"})
-    check("%s .mcp.json has no token-like text outside the placeholders" % name, not re.search(r"(?i)bearer|token|api[_-]?key|secret|password|pit-", others) and "pit-" not in raw.lower())
+        check("%s/%s carries no secret or local command" % (name, key), set(cfg) <= {"type", "url"} and "${" not in json.dumps(cfg), cfg)
+    check("%s .mcp.json has no token-like text" % name, not re.search(r"(?i)bearer|token|api[_-]?key|secret|password|pit-", raw))
+    check("%s never points at HighLevel" % name, "leadconnectorhq" not in raw.lower() and "salesmfast" not in raw.lower())
     con = open(os.path.join(base, "CONNECTORS.md"), encoding="utf-8").read()
     check("%s CONNECTORS.md documents every server" % name, all("`%s`" % k in con for k in servers), [k for k in servers if "`%s`" % k not in con])
     check("%s has README.md and README-AR.md" % name, os.path.isfile(os.path.join(base, "README.md")) and os.path.isfile(os.path.join(base, "README-AR.md")))

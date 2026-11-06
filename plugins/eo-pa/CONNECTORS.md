@@ -9,18 +9,19 @@ This plugin lists its connectors in `.mcp.json` by their public directory addres
 | Email | `gmail` | Gmail | Microsoft 365 (Outlook) | 1-pa-triage, 2-pa-ceo-brief, 3-pa-weekly | Reads threads; saves replies as Gmail drafts when the tool allows, otherwise in `deliverables/drafts/` |
 | Calendar | `google-calendar` | Google Calendar | Microsoft 365 (Outlook calendar) | 2-pa-ceo-brief, 3-pa-weekly | Reads events only; never accepts, moves or cancels |
 | Files | `google-drive` | Google Drive | Microsoft 365 (OneDrive, SharePoint) | 2-pa-ceo-brief, 3-pa-weekly | Reads plans, meeting notes and budgets |
-| CRM (SalesMfast) | `salesmfast` | SalesMfast (HighLevel MCP) | None | 1-pa-triage, 2-pa-ceo-brief | Reads appointments, open conversations and deals that moved or stalled |
+| CRM (SalesMfast) | Not in `.mcp.json` | SalesMfast MCP as a Desktop connector | Files in `input/data/` | 1-pa-triage, 2-pa-ceo-brief | Reads appointments, open conversations and deals that moved or stalled |
 | Files (Microsoft) | `microsoft-365` | Microsoft 365 (OneDrive, SharePoint) | Files in `input/data/` | 1-pa-triage, 2-pa-ceo-brief, 3-pa-weekly | Reads plans and notes when the work lives on SharePoint or OneDrive and the folder is not synced |
 | Marketing data | `supermetrics` | Supermetrics Marketing Analytics | None | 3-pa-weekly | Optional, paid: one line of spend and results per channel, read only |
 
 Microsoft 365 searches and reads Outlook mail and calendar but cannot create drafts, so with Outlook every reply lands in `deliverables/drafts/`.
 
-## SalesMfast: your own token, never in the plugin
-`salesmfast` points at HighLevel's MCP (`https://services.leadconnectorhq.com/mcp/`) with two header placeholders. The values are never in this plugin: each founder sets them on their own machine.
-1. In SalesMfast: Settings, Private Integrations, create a token with these scopes only: View: contacts, conversations, calendars, opportunities. Copy the token and the Location ID.
-2. Set `SALESMFAST_PIT` (the token) and `SALESMFAST_LOCATION_ID` on your machine, then restart Claude.
+## SalesMfast: a Desktop connector, never in the plugin
+This plugin lists no SalesMfast connector, on purpose. SalesMfast reaches Claude through the SalesMfast MCP installed on your own computer. It then shows up as a Desktop connector, and the skills find its tools. It is not in the Connectors directory, so there is nothing to search for there.
+1. Install it once. It needs Node 20 and git: clone `https://github.com/smorchestraai-code/salesmfast-ops-mcp` and run `bash install.sh`, then restart Claude. This is a technical step; skip it and use files if it is not for you.
+2. The installer asks for your Private Integration token and Location ID. Create the token in SalesMfast: Settings, Private Integrations, with these scopes only: View: contacts, conversations, calendars, opportunities. The token stays in the MCP's own `.env` on your computer, never in this plugin.
 3. Name SalesMfast in your brief or in the request: the skills never use it otherwise, and they show the location name and wait for «تمام» before the first use.
-Without the two values the `salesmfast` connector simply stays off; nothing else changes.
+4. The skills read only: they use the `*-reader` tools and never an `*-updater` tool.
+Not installed? Export what you need into `input/data/`; nothing else changes.
 
 ## Supermetrics: optional, paid, read only
 `supermetrics` is the Supermetrics Marketing Analytics connector (`https://mcp.supermetrics.com/mcp`). It brings ad and social numbers from Google Ads, Meta, TikTok, LinkedIn and more.
@@ -35,4 +36,4 @@ Not connected? Export emails (`.eml`, `.mbox` or text) and the calendar (`.ics`)
 ## Swapping a tool
 Easiest: run `/9-pa-customize` and choose «بدّل أو زيد أداة». Or by hand: Open Customize on the plugin and say which tool you use instead (for example «بستعمل Outlook بدل Gmail»). Customize finds it in the directory, shows a Connect button and updates `.mcp.json` and the skills that use it. Command names and the safety rules stay.
 
-بالعربي: الموصّل الافتراضي يكفيك تبدأ. SalesMfast إضافة للأتمتة، وتقدر تضيف أي أداة ثانية عندها Connector من Customize.
+بالعربي: الموصّل الافتراضي يكفيك تبدأ. SalesMfast إضافة للأتمتة عبر Desktop connector، وتقدر تضيف أي أداة ثانية عندها Connector من Customize.

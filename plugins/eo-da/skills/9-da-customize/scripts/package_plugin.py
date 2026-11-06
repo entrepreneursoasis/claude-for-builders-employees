@@ -10,7 +10,7 @@ Usage:
 Never changes: the plugin name, command files, skill folders and their names, safety lines (drafts only, never
 send, publish, move or delete), the expert gate with five metrics and its proof column, the run-loop block of the
 start command, the run-note line of each work skill, connectors beyond a directory URL (header values may only be
-${PLACEHOLDERS}), no tokens anywhere, no bare Bash in allowed-tools of a command or a skill.
+${PLACEHOLDERS}, and HighLevel's own leadconnectorhq address is refused), no tokens anywhere, no bare Bash in allowed-tools of a command or a skill.
 Standard library only. The installed plugin is only read, never edited.
 """
 import sys, os, re, json, shutil, zipfile, hashlib
@@ -148,6 +148,9 @@ def check(copy_dir):
         for k, v in (servers or {}).items():
             if not isinstance(v, dict) or v.get("type") not in ("http", "sse") or not str(v.get("url", "")).startswith("https://"):
                 problems.append("الموصّل %s لازم يكون عنوان https من الدليل بس" % k)
+                continue
+            if "leadconnectorhq" in str(v.get("url", "")).lower():
+                problems.append("الموصّل %s بيوصل على HighLevel مباشرة: SalesMfast بيوصل كـ Desktop connector، مش من هون" % k)
                 continue
             extra = set(v) - {"type", "url", "headers"}
             if extra:

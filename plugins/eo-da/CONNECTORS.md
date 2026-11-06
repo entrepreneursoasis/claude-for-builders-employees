@@ -8,17 +8,18 @@ This plugin lists its connectors in `.mcp.json` by their public directory addres
 |---|---|---|---|---|---|
 | Files | `google-drive` | Google Drive | Files in `input/data/` | 1-da-check | Downloads the file itself (a Google Sheet is exported as xlsx), never the text summary, then the scripts read it |
 | Files (Microsoft) | `microsoft-365` | Microsoft 365 (OneDrive, SharePoint) | Files in `input/data/` | 1-da-check | Finds and reads files; if it cannot hand over the file itself, the founder downloads it into `input/data/` |
-| CRM (SalesMfast) | `salesmfast` | SalesMfast (HighLevel MCP) | None | 1-da-check | Reads pipeline and opportunities, saved as CSVs in one folder for the scripts |
+| CRM (SalesMfast) | Not in `.mcp.json` | SalesMfast MCP as a Desktop connector | Files in `input/data/` | 1-da-check | Reads pipeline and opportunities, saved as CSVs in one folder for the scripts |
 | Marketing data | `supermetrics` | Supermetrics Marketing Analytics | Files in `input/data/` | 1-da-check | Optional, paid: ad and social numbers saved as CSVs in one folder for the scripts, read only |
 
 Either connector is enough. Most founders only need one of them; files dropped in `input/data/` work with no connector at all.
 
-## SalesMfast: your own token, never in the plugin
-`salesmfast` points at HighLevel's MCP (`https://services.leadconnectorhq.com/mcp/`) with two header placeholders. The values are never in this plugin: each founder sets them on their own machine.
-1. In SalesMfast: Settings, Private Integrations, create a token with these scopes only: View: contacts, opportunities, payments. Copy the token and the Location ID.
-2. Set `SALESMFAST_PIT` (the token) and `SALESMFAST_LOCATION_ID` on your machine, then restart Claude.
+## SalesMfast: a Desktop connector, never in the plugin
+This plugin lists no SalesMfast connector, on purpose. SalesMfast reaches Claude through the SalesMfast MCP installed on your own computer. It then shows up as a Desktop connector, and the skills find its tools. It is not in the Connectors directory, so there is nothing to search for there.
+1. Install it once. It needs Node 20 and git: clone `https://github.com/smorchestraai-code/salesmfast-ops-mcp` and run `bash install.sh`, then restart Claude. This is a technical step; skip it and use files if it is not for you.
+2. The installer asks for your Private Integration token and Location ID. Create the token in SalesMfast: Settings, Private Integrations, with these scopes only: View: contacts, opportunities. The token stays in the MCP's own `.env` on your computer, never in this plugin.
 3. Name SalesMfast in your brief or in the request: the skills never use it otherwise, and they show the location name and wait for «تمام» before the first use.
-Without the two values the `salesmfast` connector simply stays off; nothing else changes.
+4. The skills read only: they use the `*-reader` tools and never an `*-updater` tool.
+Not installed? Export what you need into `input/data/`; nothing else changes.
 
 ## Supermetrics: optional, paid, read only
 `supermetrics` is the Supermetrics Marketing Analytics connector (`https://mcp.supermetrics.com/mcp`). It brings ad and social numbers from Google Ads, Meta, TikTok, LinkedIn and more.
@@ -33,4 +34,4 @@ Not connected? Put the xlsx or CSV in `input/data/`; that is the default path.
 ## Swapping a tool
 Easiest: run `/9-da-customize` and choose «بدّل أو زيد أداة». Or by hand: Open Customize on the plugin and say which tool you use instead (for example «بستعمل Outlook بدل Gmail»). Customize finds it in the directory, shows a Connect button and updates `.mcp.json` and the skills that use it. Command names and the safety rules stay.
 
-بالعربي: الموصّل الافتراضي يكفيك تبدأ. SalesMfast إضافة للأتمتة، وتقدر تضيف أي أداة ثانية عندها Connector من Customize.
+بالعربي: الموصّل الافتراضي يكفيك تبدأ. SalesMfast إضافة للأتمتة عبر Desktop connector، وتقدر تضيف أي أداة ثانية عندها Connector من Customize.
