@@ -48,7 +48,7 @@ ALLOWLIST = [
 ]
 
 EMAIL = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+")
-PHONE = re.compile(r"\+?[\d٠-٩][\d٠-٩\s\-.()]{6,}[\d٠-٩]")
+PHONE = re.compile(r"\+?[\d٠-٩][\d٠-٩\s\-.()/]{6,}[\d٠-٩]")
 NOT_CONNECTED = ("SalesMfast مش موصول. عبّي `salesmfast.env` بمجلد الشغل (الرمز و Location ID) واحفظه وجرّب مرة ثانية. "
                  "ما زبط أو مجلدك متزامن؟ حطه بـ `~/.salesmfast/salesmfast.env`.")
 
@@ -61,7 +61,7 @@ def blocked_reason(method, path):
     for m, rx in ALLOWLIST:
         if m == method and rx.match(path):
             return None
-    return "Blocked %s %s: this connector is read only." % (method, path)
+    return "Blocked: this connector is read only."  # no path here: a token pasted on the wrong line would print
 
 
 def parse_env(path):
@@ -173,7 +173,7 @@ def one(text):
 
 
 def mask_name(name, fallback=""):
-    parts = [p for p in PHONE.sub(" ", EMAIL.sub(" ", one(name))).split() if not any(c.isdigit() for c in p)]
+    parts = [p for p in PHONE.sub(" ", EMAIL.sub(" ", one(name))).split() if "@" not in p and not any(c.isdigit() for c in p)]
     if not parts:
         tail = str(fallback or "")[-4:]
         return "Contact #%s" % tail if tail else "Contact"
@@ -187,8 +187,10 @@ def scrub(text, names=(), first_names=False):
         n = one(n)
         if n:
             t = re.sub(re.escape(n), mask_name(n), t, flags=re.I)
-            if first_names:
-                t = re.sub(r"\b%s\b" % re.escape(n.split()[0]), "[الاسم]", t, flags=re.I)
+            if first_names:  # any part of the name, also glued to a prefix such as «لأحمد»
+                for part in n.split():
+                    if len(part) >= 3:
+                        t = re.sub(re.escape(part), "[الاسم]", t, flags=re.I)
     return PHONE.sub("[رقم]", EMAIL.sub("[إيميل]", t))
 
 
@@ -312,7 +314,7 @@ def tool_conversations(a, token, loc):
         full = c.get("fullName") or c.get("contactName")
         ms = c.get("lastMessageDate")
         when = dt.datetime.fromtimestamp(ms / 1000, dt.timezone.utc).strftime("%Y-%m-%d") if isinstance(ms, (int, float)) else ""
-        out.append("- %s · %s · unread %s · %s · %s" % (mask_name(full, c.get("contactId")), when, c.get("unreadCount", 0), one(c.get("lastMessageType")), scrub(c.get("lastMessageBody"), [full], True)[:140]))
+        out.append("- %s · %s · unread %s · %s · %s" % (mask_name(full, c.get("contactId")), when, c.get("unreadCount", 0), one(c.get("lastMessageType")), scrub(c.get("lastMessageBody"), [c.get("fullName"), c.get("contactName")], True)[:140]))
     return "\n".join(["%s conversations, showing %d." % (d.get("total", len(out)), len(out)), ""] + out) if out else "ما في محادثات."
 
 
@@ -384,8 +386,9 @@ def handle(m):
 
 
 def main():
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    for stream in (sys.stdin, sys.stdout):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     for line in sys.stdin:
         try:
             m = json.loads(line)

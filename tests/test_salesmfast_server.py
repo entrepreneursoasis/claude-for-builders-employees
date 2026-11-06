@@ -64,6 +64,16 @@ check("not JSON stops", "مش مقروء" in err((200, b"<html>")))
 for label, m in (("401", err((401, b"")),),):
     check("no token in an error", SECRET not in label + m)
 
+M.fetch = no_net
+try:
+    M.request("GET", "/locations/" + SECRET + "/x", "t"); check("a bad path stops", False)
+except M.Stop as e:
+    check("a token on the wrong line never prints", SECRET not in str(e), str(e))
+check("a bare address goes from a name", "@" not in M.mask_name("ahmad@gmail Sara", "x"))
+s = M.scrub("Dear Mr Khalil, لأحمد 050/123/4567", ["Ahmad Khalil"], True)
+check("every part of the name goes, even glued to a prefix", "Khalil" not in s and "أحمد" in M.scrub("لأحمد", ["خالد"], True) and "4567" not in s, s)
+s = M.scrub("شكرًا لأحمد", ["أحمد خليل"], True)
+check("an Arabic name with a prefix goes", "أحمد" not in s, s)
 cases = {"name": "Ahmad Khalil", "id": "abcd1234"}
 check("names are masked", M.mask_name("Ahmad Khalil") == "Ahmad K." and M.mask_name("أحمد خليل") == "أحمد خ.")
 check("an email as a name becomes an id", M.mask_name("a@b.co", "xy1234") == "Contact #1234")
