@@ -7,7 +7,9 @@ import sys, os, glob, re
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 QUESTIONS = ("حقق الهدف؟", "كل رقم إله مصدر من ملفاتك؟", "في شي ما بتقدر تتتبّعه؟")
 TOOLS = "allowed-tools: Read, Write, Edit, Glob, Bash(python3:*), Bash(python:*), Bash(mkdir:*), Bash(ls:*)"
-fails, skills = 0, sorted(glob.glob(os.path.join(ROOT, "plugins", "*", "skills", "*", "SKILL.md")))
+fails = 0
+ALL = sorted(glob.glob(os.path.join(ROOT, "plugins", "*", "skills", "*", "SKILL.md")))
+skills = [p for p in ALL if not os.path.basename(os.path.dirname(p)).endswith("-learn")]  # the shelf's learn skills are small utilities with no gate
 
 
 def check(name, ok, detail=""):
@@ -16,7 +18,8 @@ def check(name, ok, detail=""):
     print("%s  %s%s" % ("PASS" if ok else "FAIL", name, "" if ok else "  " + detail))
 
 
-check("found the 14 skills", len(skills) == 14, str(len(skills)))
+check("found the 14 gated skills", len(skills) == 14, str(len(skills)))
+check("found the 3 learn skills", len(ALL) - len(skills) == 3, str(len(ALL) - len(skills)))
 for p in skills:
     rel = os.path.relpath(p, ROOT)
     s = open(p, encoding="utf-8").read()

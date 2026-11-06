@@ -9,7 +9,7 @@ Usage:
 
 Never changes: the plugin name, command files, skill folders and their names, safety lines (drafts only, never
 send, publish, move or delete), the expert gate with five metrics and its proof column, the run-loop block of the
-start command, the run-note line of each work skill, connectors beyond a directory URL (header values may only be
+start command, the run-note and lessons lines of each work skill, the learn skill and lessons.py, connectors beyond a directory URL (header values may only be
 ${PLACEHOLDERS}, and HighLevel's own leadconnectorhq address is refused), no tokens anywhere, no bare Bash in allowed-tools of a command or a skill.
 Standard library only. The installed plugin is only read, never edited.
 """
@@ -22,12 +22,13 @@ MANIFEST = ".customize-manifest.json"
 SKIP_DIRS = {"__pycache__", ".git"}
 SKIP_FILES = {".DS_Store", MANIFEST}
 # a line that carries a safety rule: it must survive every customization word for word
-SAFETY = re.compile(r"ترسل|تنشر|تحذف|تنقل|بينرسل|بينشر|بتنرسل|ينحذف|مسودات بس|مسودة بس|قراءة بس|ما في نشر|ما في إرسال|draft|INDEX\.md")
+SAFETY = re.compile(r"ترسل|تنشر|تحذف|تنقل|بينرسل|بينشر|بتنرسل|ينحذف|مسودات بس|مسودة بس|قراءة بس|ما في نشر|ما في إرسال|draft|INDEX\.md|lessons\.md")
 TOKEN = re.compile(r"pit-[A-Za-z0-9-]{8,}|Bearer\s+(?!\$\{)[A-Za-z0-9._-]{12,}|\bsk-[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{20,}|xox[bpa]-[A-Za-z0-9-]{10,}"
                    r"|api[_-]?key\s*[:=]\s*['\"]?[A-Za-z0-9]{16,}", re.I)
 PLACEHOLDER = re.compile(r"^(Bearer )?\$\{[A-Z0-9_]+\}$")
 RUN_LOOP = re.compile(r"<!-- run-loop:start -->.*?<!-- run-loop:end -->", re.S)
 RUN_NOTE = "**سطر الجولة:**"
+LESSONS_NOTE = "**الدروس:**"
 PROOF = "«الدليل»"
 
 
@@ -81,8 +82,11 @@ def snapshot(root):
     loops = [RUN_LOOP.search(read(root, os.path.join("commands", c)) or "") for c in commands if "-start" in c]
     loop = hashlib.sha256(loops[0].group(0).encode("utf-8")).hexdigest() if loops and loops[0] else None
     notes = sorted(s for s in skills if RUN_NOTE in (read(sdir, os.path.join(s, "SKILL.md")) or ""))
+    learn = sorted(s for s in skills if s.endswith("-learn"))
+    fixed = [os.path.join("skills", s, "SKILL.md") for s in learn] + [r for r in files(root) if r.endswith(os.path.join("scripts", "lessons.py"))]
+    frozen = {r: hashlib.sha256((read(root, r) or "").encode("utf-8")).hexdigest() for r in sorted(fixed)}
     return {"name": meta.get("name"), "version": meta.get("version", "0.0.0"), "commands": commands, "skills": skills, "safety": safety,
-            "run_loop": loop, "run_note": notes}
+            "run_loop": loop, "run_note": notes, "learn": learn, "frozen": frozen}
 
 
 def prepare(plugin_root, copy_dir):
@@ -126,7 +130,14 @@ def check(copy_dir):
     for s in want.get("run_note", []):
         if s in have["skills"] and s not in have.get("run_note", []):
             problems.append("سطر الجولة انشال من skills/%s" % s)
+        elif s in have["skills"] and LESSONS_NOTE not in (read(copy_dir, os.path.join("skills", s, "SKILL.md")) or ""):
+            problems.append("سطر الدروس انشال من skills/%s" % s)
+    for rel, sha in want.get("frozen", {}).items():
+        if have.get("frozen", {}).get(rel) != sha:
+            problems.append("ملف الدروس تغيّر: %s، هذا الملف بيضل زي ما هو" % rel)
     for s in have["skills"]:
+        if s in want.get("learn", []):
+            continue  # the shelf's own learn skill is a small utility with no gate; any other skill keeps it
         body = read(copy_dir, os.path.join("skills", s, "SKILL.md")) or ""
         part = body.split("## Check", 1)[1] if "## Check" in body else ""
         if "احكم على المخرج بعين" not in part:
