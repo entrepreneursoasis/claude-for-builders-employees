@@ -8,18 +8,19 @@ This plugin lists its connectors in `.mcp.json` by their public directory addres
 |---|---|---|---|---|---|
 | Scheduler | `metricool` | Metricool Social Media Management | Typefully, SalesMfast social planner | 4-sms-plan | Best posting times and drafts for review only, after the founder names it and confirms the account; never publishes |
 | Files | `google-drive` | Google Drive | Microsoft 365 (OneDrive), files in `input/data/` | 2-sms-infographic, 3-sms-carousel | Reads the logo, brand guide and product photos |
-| CRM (SalesMfast) | `salesmfast` | SalesMfast (HighLevel MCP) | None | 4-sms-plan | Creates social planner posts as drafts for review only, after the founder names it and confirms the location; never publishes |
+| CRM (SalesMfast) | Not in `.mcp.json` | SalesMfast MCP as a Desktop connector | Files in `input/data/` | 4-sms-plan | Creates social planner posts as drafts for review only, after the founder names it and confirms the location; never publishes |
 | Files (Microsoft) | `microsoft-365` | Microsoft 365 (OneDrive, SharePoint) | Files in `input/data/` | 2-sms-infographic, 3-sms-carousel | Reads the logo and brand files when they live on SharePoint or OneDrive and the folder is not synced |
 | Marketing data | `supermetrics` | Supermetrics Marketing Analytics | None | 4-sms-plan | Optional, paid: last 30 days of post performance, read only |
 
 All are optional: with none connected, everything works from files and the founder posts by hand.
 
-## SalesMfast: your own token, never in the plugin
-`salesmfast` points at HighLevel's MCP (`https://services.leadconnectorhq.com/mcp/`) with two header placeholders. The values are never in this plugin: each founder sets them on their own machine.
-1. In SalesMfast: Settings, Private Integrations, create a token with these scopes only: View: social planner; Edit: social planner posts (drafts). Copy the token and the Location ID.
-2. Set `SALESMFAST_PIT` (the token) and `SALESMFAST_LOCATION_ID` on your machine, then restart Claude.
+## SalesMfast: a Desktop connector, never in the plugin
+This plugin lists no SalesMfast connector, on purpose. SalesMfast reaches Claude through the SalesMfast MCP installed on your own computer. It then shows up as a Desktop connector, and the skills find its tools. It is not in the Connectors directory, so there is nothing to search for there.
+1. Install it once. It needs Node 20 and git: clone `https://github.com/smorchestraai-code/salesmfast-ops-mcp` and run `bash install.sh`, then restart Claude. This is a technical step; skip it and use files if it is not for you.
+2. The installer asks for your Private Integration token and Location ID. Create the token in SalesMfast: Settings, Private Integrations, with these scopes only: View: social planner; Edit: social planner posts (drafts). The token stays in the MCP's own `.env` on your computer, never in this plugin.
 3. Name SalesMfast in your brief or in the request: the skills never use it otherwise, and they show the location name and wait for «تمام» before the first use.
-Without the two values the `salesmfast` connector simply stays off; nothing else changes.
+4. The skill only creates social planner drafts, behind its «تمام» table, and never publishes.
+Not installed? Export what you need into `input/data/`; nothing else changes.
 
 ## Supermetrics: optional, paid, read only
 `supermetrics` is the Supermetrics Marketing Analytics connector (`https://mcp.supermetrics.com/mcp`). It brings ad and social numbers from Google Ads, Meta, TikTok, LinkedIn and more.
@@ -34,4 +35,4 @@ Not connected? Put the logo, colours and photos in `input/data/`.
 ## Swapping a tool
 Easiest: run `/9-sms-customize` and choose «بدّل أو زيد أداة». Or by hand: Open Customize on the plugin and say which tool you use instead (for example «بستعمل Outlook بدل Gmail»). Customize finds it in the directory, shows a Connect button and updates `.mcp.json` and the skills that use it. Command names and the safety rules stay.
 
-بالعربي: الموصّل الافتراضي يكفيك تبدأ. SalesMfast إضافة للأتمتة، وتقدر تضيف أي أداة ثانية عندها Connector من Customize.
+بالعربي: الموصّل الافتراضي يكفيك تبدأ. SalesMfast إضافة للأتمتة عبر Desktop connector، وتقدر تضيف أي أداة ثانية عندها Connector من Customize.
