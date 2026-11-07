@@ -192,6 +192,8 @@ def check(copy_dir):
         text = read(copy_dir, rel)
         if text is None or rel.endswith("cairo.css"):
             continue
+        if re.search(r"^(<<<<<<<|>>>>>>>)( |$)", text, re.M):
+            problems.append("بقايا دمج (<<<<<<< أو >>>>>>>) بـ %s: صلّح الملف قبل البناء" % rel)
         if TOKEN.search(text):
             problems.append("شكله token أو مفتاح بـ %s: شيله، والقيم بتنحط على جهازك بس" % rel)
         if (rel.startswith("commands") or rel.endswith("SKILL.md")) and re.search(r"^allowed-tools:.*\bBash\b(?!\()", text, re.M):
