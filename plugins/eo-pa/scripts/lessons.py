@@ -111,11 +111,11 @@ def read_file():
 
 
 def backup():
-    """A dated copy in deliverables/working/, never over an older copy."""
+    """A dated copy in deliverables/archive/lessons/, never over an older copy."""
     if not os.path.isfile(FILE):
         return None
-    os.makedirs(os.path.join("deliverables", "working"), exist_ok=True)
-    base = os.path.join("deliverables", "working", "lessons-backup-%s" % datetime.date.today().isoformat())
+    os.makedirs(os.path.join("deliverables", "archive", "lessons"), exist_ok=True)
+    base = os.path.join("deliverables", "archive", "lessons", "lessons-backup-%s" % datetime.date.today().isoformat())
     path, n = base + ".md", 2
     while os.path.exists(path):
         path, n = "%s-%d.md" % (base, n), n + 1

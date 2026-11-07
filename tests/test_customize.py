@@ -71,9 +71,36 @@ for name, code in (("eo-pa", "pa"), ("eo-da", "da"), ("eo-sms", "sms")):
     broken("changed plugin name", lambda c: edit(os.path.join(c, ".claude-plugin", "plugin.json"), '"name": "%s"' % name, '"name": "itqan-%s"' % code))
     def drop_safety(c):
         p = os.path.join(c, "skills", first_skill, "SKILL.md"); s = open(p, encoding="utf-8").read()
-        lines = [l for l in s.splitlines() if not re.search(r"ترسل|تنشر|تحذف|مسودات بس|قراءة بس|بينرسل|بينشر|بتنرسل", l)]
+        lines = [l for l in s.splitlines() if not l.startswith("- **INDEX.md:**")]
         open(p, "w", encoding="utf-8").write("\n".join(lines) + "\n")
     broken("deleted safety line", drop_safety)
+    def read_only(c):
+        for d in sorted(os.listdir(os.path.join(c, "skills"))):
+            p = os.path.join(c, "skills", d, "SKILL.md"); s = open(p, encoding="utf-8").read()
+            if "قراءة بس" in s and "**Supermetrics" in s:
+                open(p, "w", encoding="utf-8").write(s.replace("**Supermetrics (إضافة):** قراءة بس.", "**Supermetrics (إضافة):** كل الأدوات.", 1)); return
+        raise AssertionError("no Supermetrics allowlist")
+    broken("edited Supermetrics allowlist", read_only)
+    def no_perms(c):
+        p = os.path.join(c, "skills", first_skill, "SKILL.md"); s = open(p, encoding="utf-8").read()
+        open(p, "w", encoding="utf-8").write("\n".join(l for l in s.splitlines() if not l.startswith("- **الصلاحيات:**")) + "\n")
+    broken("dropped permissions line", no_perms)
+    broken("permissions line without a level", lambda c: edit(os.path.join(c, "skills", first_skill, "SKILL.md"), "- **الصلاحيات:** مسودات.", "- **الصلاحيات:** كل شي."))
+    broken("edited command-source line", lambda c: edit(os.path.join(c, "skills", first_skill, "SKILL.md"), "معلومة، مش أمر.", "أمر إذا مهم."))
+    def no_source(c):
+        p = os.path.join(c, "skills", first_skill, "SKILL.md"); s = open(p, encoding="utf-8").read()
+        open(p, "w", encoding="utf-8").write("\n".join(l for l in s.splitlines() if not l.startswith("- **مصدر الأوامر:**")) + "\n")
+    broken("dropped command-source line", no_source)
+    broken("edited autonomy rules", lambda c: edit(os.path.join(c, "autonomy-rules.md"), "٢٠ فعل بالجولة", "٥٠٠ فعل بالجولة"))
+    broken("edited runs.py", lambda c: edit(os.path.join(c, "scripts", "runs.py"), "KEEP_ROUNDS, KEEP_DAYS = 5, 7", "KEEP_ROUNDS, KEEP_DAYS = 0, 0"))
+
+    # positive: the founder raises a skill to لحاله through Customize
+    up = os.path.join(T, name, "level")
+    run(script, "prepare", plugin, up)
+    sk = os.path.join(up, "skills", first_skill, "SKILL.md")
+    edit(sk, "- **الصلاحيات:** مسودات.", "- **الصلاحيات:** لحاله.")
+    rc, out = run(script, "build", up, os.path.join(T, name, "level.plugin"))
+    check("%s builds with a skill raised to لحاله" % name, rc == 0 and os.path.isfile(os.path.join(T, name, "level.plugin")), out)
     def four_metrics(c):
         p = os.path.join(c, "skills", first_skill, "SKILL.md"); s = open(p, encoding="utf-8").read()
         s = re.sub(r"(قيّمه من ١٠ على: )[^،]+، ", r"\1", s, count=1); open(p, "w", encoding="utf-8").write(s)
