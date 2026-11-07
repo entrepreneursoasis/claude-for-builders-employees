@@ -6,14 +6,14 @@ This plugin lists its connectors in `.mcp.json` by their public directory addres
 ## Connectors for this plugin
 | Category | Server in `.mcp.json` | Included | Other options | Used by | What it does here |
 |---|---|---|---|---|---|
-| Email | `gmail` | Gmail | Microsoft 365 (Outlook) | 1-pa-triage, 2-pa-ceo-brief, 3-pa-weekly | Reads threads; saves replies as Gmail drafts when the tool allows, otherwise in `deliverables/drafts/` |
+| Email | `gmail` | Gmail | Microsoft 365 (Outlook) | 1-pa-triage, 2-pa-ceo-brief, 3-pa-weekly | Reads threads; saves replies as Gmail drafts when the tool allows, otherwise in the triage step folder. The Gmail connector has no send tool, so a send stays a draft |
 | Calendar | `google-calendar` | Google Calendar | Microsoft 365 (Outlook calendar) | 2-pa-ceo-brief, 3-pa-weekly | Reads events only; never accepts, moves or cancels |
 | Files | `google-drive` | Google Drive | Microsoft 365 (OneDrive, SharePoint) | 2-pa-ceo-brief, 3-pa-weekly | Reads plans, meeting notes and budgets |
 | CRM (SalesMfast) | Not in `.mcp.json` | SalesMfast MCP as a Desktop connector | Files in `input/data/` | 1-pa-triage, 2-pa-ceo-brief | Reads appointments, open conversations and deals that moved or stalled |
 | Files (Microsoft) | `microsoft-365` | Microsoft 365 (OneDrive, SharePoint) | Files in `input/data/` | 1-pa-triage, 2-pa-ceo-brief, 3-pa-weekly | Reads plans and notes when the work lives on SharePoint or OneDrive and the folder is not synced |
 | Marketing data | `supermetrics` | Supermetrics Marketing Analytics | None | 3-pa-weekly | Optional, paid: one line of spend and results per channel, read only |
 
-Microsoft 365 searches and reads Outlook mail and calendar but cannot create drafts, so with Outlook every reply lands in `deliverables/drafts/`.
+Microsoft 365 searches and reads Outlook mail and calendar but cannot create drafts, so with Outlook every reply lands in the triage step folder (`deliverables/<run>/1-pa-triage/`). Whether a reply can be sent depends on the tools that connector offers; the permissions line decides when.
 
 ## SalesMfast: a Desktop connector, or hardcoded by Customize
 The shelf plugin lists no SalesMfast connector. Your own customized copy can: see "Hardcoding a connector you already have". SalesMfast reaches Claude through the SalesMfast MCP installed on your own computer. It then shows up as a Desktop connector, and the skills find its tools. It is not in the Connectors directory, so there is nothing to search for there.

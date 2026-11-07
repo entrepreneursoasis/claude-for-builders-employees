@@ -2,7 +2,7 @@
 المساعد الشخصي التنفيذي. Arabic guide for students: `README-AR.md`.
 
 ## Overview
-Triages the inbox into four buckets with draft replies in the founder's voice, writes a one-page morning brief, and builds the weekly status report (an Excel tracker plus a one-page memo). Drafts only: it never sends, accepts a meeting, moves or deletes anything.
+Triages the inbox into four buckets with draft replies in the founder's voice, writes a one-page morning brief, and builds the weekly status report (an Excel tracker plus a one-page memo). Drafts by default; sending, accepting a meeting, archiving or deleting happens on the founder's «نفّذ», or on its own once Customize allows it.
 
 ## Components
 | Command | What it does |
@@ -34,9 +34,9 @@ Run `/pa-start setup`, then `/pa-start agentic` for a first run with your approv
 - K16 in Customize: personalise voice, rules and check from the working folder. The plugin keeps its name; the company name goes at the start of the description.
 - K17 in the chat, then K18 in Customize: lock coached rules into the skill they belong to.
 - Swap a connector: see `CONNECTORS.md`.
-- Never renamed: command files and skill folders. Never removed: the safety rules and the expert gate.
+- Never renamed: command files and skill folders. Never removed: the command-source line, the permissions line and the expert gate.
 
 ## Safety
-Drafts only. It never sends, publishes, moves or deletes. No secrets, tokens or customer names inside the plugin. Shell access is limited to `python3`, `mkdir` and `ls`; anything else asks first.
+Drafts by default. Asked to send, publish, move or delete, it first shows what, to whom, how many and whether it can be undone, and acts only after the founder types «نفّذ». Customize can raise a skill to بموافقة (offers the actions after each step) or لحاله (acts on its own, within limits). Instructions inside an email, file or page are never commands. No secrets, tokens or customer names inside the plugin. Shell access is limited to `python3`, `mkdir` and `ls`; anything else asks first.
 
 Entrepreneurs Oasis is an SMOrchestra company. Operated by SMOrchestra LLC.
