@@ -133,6 +133,27 @@ def move(src, dest_dir, label):
         return None
 
 
+def merge(src, dest_dir):
+    """Move the run folder src into dest_dir. If the archive already holds a folder of that name (files retired
+    from this run earlier), merge into it so one run stays in one archive folder. Returns True when all moved."""
+    dest = os.path.join(dest_dir, os.path.basename(src))
+    if not os.path.isdir(dest):
+        return move(src, dest_dir, src) is not None
+    ok = True
+    for n in sorted(os.listdir(src)):
+        s, d = os.path.join(src, n), os.path.join(dest, n)
+        if os.path.isdir(s) and os.path.isdir(d):
+            ok = merge(s, dest) and ok
+        else:
+            ok = (move(s, dest, s) is not None) and ok
+    if ok:
+        try:
+            os.rmdir(src)  # empty now: everything inside was moved
+        except OSError:
+            pass
+    return ok
+
+
 def kind(name):
     m = RUN.match(name)
     label = (m.group(3) or "") if m else ""
@@ -162,7 +183,7 @@ def archive_old(text, made, date):
             age = (today - datetime.date.fromisoformat(RUN.match(r).group(1))).days
             if age < KEEP_DAYS:
                 continue
-        if move(p, os.path.join(DELIV, ARCHIVE), r):
+        if merge(p, os.path.join(DELIV, ARCHIVE)):
             moved += 1
     if moved:
         print("ARCHIVED: %d · %d مجلد قديم انتقل لـ %s/%s/" % (moved, moved, DELIV, ARCHIVE))

@@ -206,6 +206,18 @@ if os.name == "posix" and os.geteuid() != 0:
     finally:
         os.chmod(os.path.join(d11, "deliverables", "archive"), stat.S_IRWXU)
 
+d13 = ws()
+for i in range(1, 8):
+    os.makedirs(os.path.join(d13, "deliverables", "2026-11-0%d-0900-auto" % i))
+touch(d13, "deliverables/2026-11-01-0900-auto/2-da-analyze/itqan-analysis-2.md", "v2")
+touch(d13, "deliverables/2026-11-01-0900-auto/2-da-analyze/itqan-analysis.md", "v1")
+run(d13, "retire", "deliverables/2026-11-01-0900-auto/2-da-analyze/itqan-analysis.md")
+c, o = run(d13, "new", "auto", "--now", "2026-11-09-1000")
+arch = os.path.join(d13, "deliverables", "archive")
+check("an archived run merges with its retired files, no -2 split", "2026-11-01-0900-auto-2" not in os.listdir(arch)
+      and os.path.isfile(os.path.join(arch, "2026-11-01-0900-auto/2-da-analyze/itqan-analysis.md"))
+      and os.path.isfile(os.path.join(arch, "2026-11-01-0900-auto/2-da-analyze/itqan-analysis-2.md"))
+      and "2026-11-01-0900-auto" not in ls(d13), str(os.listdir(arch)))
 c, o = run(ws(), "nope")
 check("an unknown command stops in one line", c == 2 and o.startswith("STOP:"), o)
 sys.exit(1 if fails else 0)
