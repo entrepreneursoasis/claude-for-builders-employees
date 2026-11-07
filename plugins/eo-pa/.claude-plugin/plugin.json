@@ -1,7 +1,7 @@
 {
   "name": "eo-pa",
-  "version": "3.5.0",
-  "description": "المساعد الشخصي التنفيذي · Executive Personal Assistant. يفرز بريدك، يجهّزلك ملخص الصبح، ويكتب تقرير الخميس. مسودات بس، ما بيرسل شي. Triages your inbox, writes your morning CEO brief and the Thursday report. Drafts only, never sends.",
+  "version": "3.6.0",
+  "description": "المساعد الشخصي التنفيذي · Executive Personal Assistant. يفرز بريدك، يجهّزلك ملخص الصبح، ويكتب تقرير الخميس. بيجهّز مسودات، وبيرسل بس بموافقتك أو بالصلاحية اللي بتعطيه. Triages your inbox, writes your morning CEO brief and the Thursday report. Drafts by default; sends only on your «نفّذ» or the level you set.",
   "author": {
     "name": "Entrepreneurs Oasis · واحة روّاد الأعمال",
     "url": "https://entrepreneursoasis.me"

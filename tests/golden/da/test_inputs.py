@@ -96,7 +96,7 @@ cols = {c["column"]: c for c in P[0]["profile"]} if P else {}
 check("formula error counted", cols.get("Margin", {}).get("formula_errors") == 1, cols.get("Margin"))
 
 # 6. datalib.group skips blanks and text, and reports them
-d = os.path.join(t, "deliverables", "working", "x-clean-data-2026-10-25"); os.makedirs(d, exist_ok=True)  # where datalib looks by default
+d = os.path.join(t, "deliverables", "2026-10-25-0900-auto", "1-da-check", "working", "x-clean-data"); os.makedirs(d, exist_ok=True)  # where datalib looks by default
 open(os.path.join(d, "Sales.csv"), "w", encoding="utf-8").write("Channel,Qty,Date\nA,2,2025-01-01\nA,,2025-01-02\nB,n/a,15/01/2025\n")
 code = "import sys; sys.path.insert(0, %r); import datalib as L; r=L.load('Sales'); print(L.group(r,'Channel','Qty')); print(L.months(r,'Date')); L.report_skipped()" % DATALIB
 rc, msg = run(["-c", code])
