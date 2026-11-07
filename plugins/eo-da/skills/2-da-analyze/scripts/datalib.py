@@ -4,29 +4,70 @@ Import from an analysis script you write per question:
     import sys; sys.path.insert(0, "<path to this folder>")
     from datalib import load, num, group, share, ratio, months, trace
 Works on the clean CSVs written by 1-da-check (one CSV per sheet). Standard library only.
-Clean folder: $DA_CLEAN_DIR if set, otherwise the newest deliverables/working/*-clean-data-* folder.
+Clean folder: $DA_CLEAN_DIR if set, otherwise the newest *-clean-data* folder in deliverables/ (newest run first, the
+archive last), the same rule as runs.py find.
 """
-import csv, os, re, sys, glob, collections
+import csv, os, re, sys, glob, fnmatch, collections
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 SKIPPED = collections.Counter()  # non-numeric values group() left out, per column: report them as GAP
 
 
+VERSION = re.compile(r"-(\d+)(?=\.[^.]+$|$)")
+
+
+# version() and newest() are copied from the plugin's scripts/runs.py; tests/test_runs.py keeps them identical.
+def version(name):
+    m = VERSION.search(name)
+    return int(m.group(1)) if m else 1
+
+
+def newest(deliv, pattern, dirs=None):
+    """Newest file or folder under deliv whose name matches pattern: current runs first (newest run, then highest
+    -N, then latest change), then the archive (latest change), then loose files from before 3.6.
+    dirs=True folders only, False files only."""
+    def hits(top):
+        out = []
+        for d, ds, fs in os.walk(top):
+            ds[:] = sorted(x for x in ds if not x.startswith(".") and not (d == deliv and x == "archive"))
+            names = (ds if dirs is not False else []) + (fs if dirs is not True else [])
+            for n in names:
+                if fnmatch.fnmatch(n, pattern) and not n.startswith("."):
+                    out.append(os.path.join(d, n))
+        return out
+
+    def changed(p):
+        try:
+            return os.path.getmtime(p)
+        except OSError:
+            return 0
+
+    if not os.path.isdir(deliv):
+        return None
+    runs = sorted((r for r in os.listdir(deliv) if re.match(r"^\d{4}-\d{2}-\d{2}-\d{4}", r)), reverse=True)
+    for r in runs:
+        found = hits(os.path.join(deliv, r))
+        if found:
+            return max(found, key=lambda p: (version(os.path.basename(p)), changed(p)))
+    found = hits(os.path.join(deliv, "archive"))
+    if not found:  # a workspace from before 3.6, not tidied yet
+        found = [p for p in hits(deliv) if not re.match(r"^\d{4}-\d{2}-\d{2}-\d{4}", os.path.relpath(p, deliv))]
+    return max(found, key=changed) if found else None
+
+
 def clean_dir():
     if os.environ.get("DA_CLEAN_DIR"):
         return os.environ["DA_CLEAN_DIR"]
-    here, found = os.path.abspath("."), []
-    for _ in range(4):  # the working folder, or up to three folders above it
-        found = sorted(glob.glob(os.path.join(here, "deliverables", "working", "*-clean-data-*")), key=os.path.getmtime)
-        if found or os.path.basename(here) == "deliverables":
-            found = found or sorted(glob.glob(os.path.join(here, "working", "*-clean-data-*")), key=os.path.getmtime)
-        if found:
+    here, found = os.path.abspath("."), None
+    for _ in range(6):  # the working folder, or a folder inside it (a step's working/)
+        if os.path.isdir(os.path.join(here, "deliverables")):
+            found = newest(os.path.join(here, "deliverables"), "*-clean-data*", dirs=True)
             break
         here = os.path.dirname(here)
     if not found:
-        raise SystemExit("STOP: ما في بيانات نظيفة بـ deliverables/working. شغّل /1-da-check أول.\n      No clean data: run /1-da-check first")
-    return found[-1]
+        raise SystemExit("STOP: ما في بيانات نظيفة بـ deliverables. شغّل /1-da-check أول.\n      No clean data: run /1-da-check first")
+    return found
 
 
 def load(sheet, folder=None):
