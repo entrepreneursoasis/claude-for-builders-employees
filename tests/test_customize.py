@@ -134,6 +134,7 @@ for name, code in (("eo-pa", "pa"), ("eo-da", "da"), ("eo-sms", "sms")):
     broken("dropped lessons line", no_lessons)
     broken("edited lessons rules", lambda c: edit(os.path.join(c, "lessons-rules.md"), "«تمام» مش موافقة هون", "«تمام» موافقة"))
     broken("edited lessons.py", lambda c: edit(os.path.join(c, "scripts", "lessons.py"), "CAP = 20", "CAP = 200"))
+    broken("merge conflict markers", lambda c: edit(os.path.join(c, "skills", first_skill, "SKILL.md"), "## Rules\n", "## Rules\n<<<<<<< ours\n- x\n=======\n- y\n>>>>>>> theirs\n"))
     def no_manifest(c):
         os.remove(os.path.join(c, ".customize-manifest.json"))
     broken("copy without prepare", no_manifest)
