@@ -7,7 +7,8 @@ PLUGINS = {"eo-pa": ("pa", ["1-pa-triage", "2-pa-ceo-brief", "3-pa-weekly", "4-p
            "eo-da": ("da", ["1-da-check", "2-da-analyze", "3-da-dashboard", "4-da-brief"]),
            "eo-sms": ("sms", ["1-sms-write", "2-sms-infographic", "3-sms-carousel", "4-sms-plan"])}
 # what each deleted command said that must survive in its skill
-MOVED = {"1-pa-triage": ["الافتراضي مسودات ردود بس", "بعد الأمر"], "2-pa-ceo-brief": ["قراءة بس", "بعد الأمر", "مهمة مجدولة"], "3-pa-weekly": ["قراءة بس", "بعد الأمر"],
+MOVED = {"1-pa-triage": ["الافتراضي مسودات ردود بس", "بعد الأمر", "مهمة مجدولة"], "2-pa-ceo-brief": ["قراءة بس", "بعد الأمر", "مهمة مجدولة"],
+         "3-pa-weekly": ["قراءة بس", "بعد الأمر", "مهمة مجدولة"],
          "4-pa-meeting-prep": ["قراءة بس", "بعد الأمر", "مهمة مجدولة", "ما تقبل موعد ولا ترفضه ولا تعدّله"],
          "1-da-check": ["ملفات `input/` ما بتنلمس"], "2-da-analyze": ["بعد الأمر"], "3-da-dashboard": ["رفع اللوحة أو مشاركتها حسب سطر «الصلاحيات»"],
          "4-da-brief": ["إرسالها لحدا حسب سطر «الصلاحيات»"], "1-sms-write": ["النشر والجدولة بخطوة جدول الأسبوع", "بعد الأمر"],
@@ -111,6 +112,13 @@ check("run-note line identical everywhere", len(notes) == 1, len(notes))
 check("INDEX line identical everywhere", len(index_lines) == 1, len(index_lines))
 check("allowlist line identical everywhere", len(sm_lines) == 1, len(sm_lines))
 check("lessons line identical everywhere", len(lesson_lines) == 1, len(lesson_lines))
+sched = read("plugins", "eo-pa", "README-AR.md").split("## الجدولة", 1)[1].split("\n## ", 1)[0]
+sched_skills = re.findall(r"`/(\d-pa-[a-z-]+)`", sched)
+check("eo-pa schedule table names all four steps", sorted(sched_skills) == PLUGINS["eo-pa"][1], sched_skills)
+for sk in sched_skills:
+    s = read("plugins", "eo-pa", "skills", sk, "SKILL.md")
+    check("eo-pa/%s is safe as a scheduled task" % sk, "- **مهمة مجدولة:**" in s and "new %s` (مهمة مجدولة: زيد `--scheduled`)" % sk in s
+          and "ما تأرشف مجلدات قديمة (`--scheduled` بيضمنها) وما تستنى حدا" in s)
 triage = read("plugins", "eo-pa", "skills", "1-pa-triage", "SKILL.md")
 check("triage waits before the first Gmail draft, even in auto", "قبل أول draft بالجولة" in triage and "واستنى «تمام»، حتى بـ `auto`" in triage)
 check("triage reads every page of threads", "وكل الصفحات" in triage)
