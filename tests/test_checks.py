@@ -16,7 +16,7 @@ def check(name, ok, detail=""):
     print("%s  %s%s" % ("PASS" if ok else "FAIL", name, "" if ok else "  " + detail))
 
 
-check("found the 14 skills", len(skills) == 14, str(len(skills)))
+check("found the 15 skills", len(skills) == 15, str(len(skills)))
 for p in skills:
     rel = os.path.relpath(p, ROOT)
     s = open(p, encoding="utf-8").read()
