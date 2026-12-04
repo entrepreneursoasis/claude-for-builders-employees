@@ -117,7 +117,8 @@ sched_skills = re.findall(r"`/(\d-pa-[a-z-]+)`", sched)
 check("eo-pa schedule table names all four steps", sorted(sched_skills) == PLUGINS["eo-pa"][1], sched_skills)
 for sk in sched_skills:
     s = read("plugins", "eo-pa", "skills", sk, "SKILL.md")
-    check("eo-pa/%s is safe as a scheduled task" % sk, "- **مهمة مجدولة:**" in s and "new %s` (مهمة مجدولة: زيد `--scheduled`)" % sk in s)
+    check("eo-pa/%s is safe as a scheduled task" % sk, "- **مهمة مجدولة:**" in s and "new %s` (مهمة مجدولة: زيد `--scheduled`)" % sk in s
+          and "ما تأرشف مجلدات قديمة (`--scheduled` بيضمنها) وما تستنى حدا" in s)
 triage = read("plugins", "eo-pa", "skills", "1-pa-triage", "SKILL.md")
 check("triage waits before the first Gmail draft, even in auto", "قبل أول draft بالجولة" in triage and "واستنى «تمام»، حتى بـ `auto`" in triage)
 check("triage reads every page of threads", "وكل الصفحات" in triage)
