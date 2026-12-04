@@ -47,7 +47,7 @@ check("theme tokens identical on pages and dashboard", len(tokens) == 1, len(tok
 for name, _ in PLUGINS:
     check("%s page script identical" % name, read("plugins", name, "scripts", "report_page.py") == read("plugins", "eo-pa", "scripts", "report_page.py"))
     check("%s has the font" % name, os.path.isfile(os.path.join(ROOT, "plugins", name, "assets", "cairo.css")))
-for p in ("eo-pa/skills/1-pa-triage", "eo-pa/skills/2-pa-ceo-brief", "eo-pa/skills/3-pa-weekly", "eo-da/skills/1-da-check", "eo-da/skills/2-da-analyze", "eo-da/skills/4-da-brief", "eo-sms/skills/1-sms-write", "eo-sms/skills/4-sms-plan"):
+for p in ("eo-pa/skills/1-pa-triage", "eo-pa/skills/2-pa-ceo-brief", "eo-pa/skills/3-pa-weekly", "eo-pa/skills/4-pa-meeting-prep", "eo-da/skills/1-da-check", "eo-da/skills/2-da-analyze", "eo-da/skills/4-da-brief", "eo-sms/skills/1-sms-write", "eo-sms/skills/4-sms-plan"):
     check("%s runs the page" % p, "**الصفحة:**" in read("plugins", *p.split("/"), "SKILL.md"))
 
 # connect_tool: fake Desktop config, fake home

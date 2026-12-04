@@ -2,7 +2,7 @@
 المساعد الشخصي التنفيذي. Arabic guide for students: `README-AR.md`.
 
 ## Overview
-Triages the inbox into four buckets with draft replies in the founder's voice, writes a one-page morning brief, and builds the weekly status report (an Excel tracker plus a one-page memo). Drafts by default; sending, accepting a meeting, archiving or deleting happens on the founder's «نفّذ», or on its own once Customize allows it.
+Triages the inbox into four buckets with draft replies in the founder's voice, writes a one-page morning brief, builds the weekly status report (an Excel tracker plus a one-page memo), and writes a one-page prep sheet for each meeting. Drafts by default; sending, accepting a meeting, archiving or deleting happens on the founder's «نفّذ», or on its own once Customize allows it.
 
 ## Components
 | Command | What it does |
@@ -15,6 +15,7 @@ Triages the inbox into four buckets with draft replies in the founder's voice, w
 | `/1-pa-triage` | Inbox in four buckets plus draft replies; optional days and as-of date |
 | `/2-pa-ceo-brief` | One-page morning brief; runs as a scheduled task with connectors only |
 | `/3-pa-weekly` | Weekly status: right-to-left Excel tracker and a one-page memo |
+| `/4-pa-meeting-prep` | One prep page per meeting: who attends and what each wants, last time, our numbers with sources, 3 expected questions, the one ask; manual or scheduled for today's meetings |
 
 Each numbered step is a skill in `skills/`, called by its name, written in five sections: Voice, Rules, Steps, Output, Check. Every Check ends with the three review questions and a score through a named expert's eyes on five metrics, plus the founder's own criterion; anything under 9 is fixed or marked GAP.
 Connectors: see `CONNECTORS.md` (servers listed in `.mcp.json`).

@@ -3,16 +3,17 @@ command carried still alive in its skill. Usage: python3 tests/test_modes.py
 """
 import sys, os, re, glob
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-PLUGINS = {"eo-pa": ("pa", ["1-pa-triage", "2-pa-ceo-brief", "3-pa-weekly"]),
+PLUGINS = {"eo-pa": ("pa", ["1-pa-triage", "2-pa-ceo-brief", "3-pa-weekly", "4-pa-meeting-prep"]),
            "eo-da": ("da", ["1-da-check", "2-da-analyze", "3-da-dashboard", "4-da-brief"]),
            "eo-sms": ("sms", ["1-sms-write", "2-sms-infographic", "3-sms-carousel", "4-sms-plan"])}
 # what each deleted command said that must survive in its skill
 MOVED = {"1-pa-triage": ["الافتراضي مسودات ردود بس", "بعد الأمر"], "2-pa-ceo-brief": ["قراءة بس", "بعد الأمر", "مهمة مجدولة"], "3-pa-weekly": ["قراءة بس", "بعد الأمر"],
+         "4-pa-meeting-prep": ["قراءة بس", "بعد الأمر", "مهمة مجدولة", "ما تقبل موعد ولا ترفضه ولا تعدّله"],
          "1-da-check": ["ملفات `input/` ما بتنلمس"], "2-da-analyze": ["بعد الأمر"], "3-da-dashboard": ["رفع اللوحة أو مشاركتها حسب سطر «الصلاحيات»"],
          "4-da-brief": ["إرسالها لحدا حسب سطر «الصلاحيات»"], "1-sms-write": ["النشر والجدولة بخطوة جدول الأسبوع", "بعد الأمر"],
          "2-sms-infographic": ["رفعها لأي منصة حسب سطر «الصلاحيات»"], "3-sms-carousel": ["رفعه لأي منصة حسب سطر «الصلاحيات»"],
          "4-sms-plan": ["بس اللي بيسمح فيه المستوى «لحاله»، وإلا مسودات"]}
-HINTED = ["1-pa-triage", "2-pa-ceo-brief", "3-pa-weekly", "1-da-check", "2-da-analyze", "1-sms-write", "2-sms-infographic", "3-sms-carousel", "4-sms-plan"]
+HINTED = ["1-pa-triage", "2-pa-ceo-brief", "3-pa-weekly", "4-pa-meeting-prep", "1-da-check", "2-da-analyze", "1-sms-write", "2-sms-infographic", "3-sms-carousel", "4-sms-plan"]
 SM_SKILLS = ["1-da-check", "3-pa-weekly", "4-sms-plan"]
 SM_TOOLS = ["data_query", "get_async_query_results", "data_source_discovery", "accounts_discovery", "field_discovery", "supermetrics_guide", "get_user_and_team"]
 fails = 0
