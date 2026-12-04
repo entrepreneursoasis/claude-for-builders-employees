@@ -12,9 +12,9 @@ Triages the inbox into four buckets with draft replies in the founder's voice, w
 | `/pa-start agentic` | Runs the steps one by one and stops for your approval; after «تمام» the next step starts itself |
 | `/pa-start auto` | Runs all the steps and stops only when it needs you |
 | `/pa-status` | What is done, with scores, and the exact next step |
-| `/1-pa-triage` | Inbox in four buckets plus draft replies; optional days and as-of date |
+| `/1-pa-triage` | Inbox in four buckets plus draft replies; optional days and as-of date; manual or scheduled (drafts stay in a file) |
 | `/2-pa-ceo-brief` | One-page morning brief; runs as a scheduled task with connectors only |
-| `/3-pa-weekly` | Weekly status: right-to-left Excel tracker and a one-page memo |
+| `/3-pa-weekly` | Weekly status: right-to-left Excel tracker and a one-page memo; manual or scheduled (project tag from the brief) |
 | `/4-pa-meeting-prep` | One prep page per meeting: who attends and what each wants, last time, our numbers with sources, 3 expected questions, the one ask; manual or scheduled for today's meetings |
 
 Each numbered step is a skill in `skills/`, called by its name, written in five sections: Voice, Rules, Steps, Output, Check. Every Check ends with the three review questions and a score through a named expert's eyes on five metrics, plus the founder's own criterion; anything under 9 is fixed or marked GAP.
