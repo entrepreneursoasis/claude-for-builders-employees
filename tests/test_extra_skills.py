@@ -153,5 +153,12 @@ with tempfile.TemporaryDirectory() as tmp:
     r, out = inject(tmp, broken)
     check("packager refuses an injected skill with four metrics", r.returncode == 2 and "STOP" in r.stdout and not os.path.exists(out), r.stdout)
 
+# the dist zip uploads as a single skill: one top-level folder, SKILL.md inside, nothing beside it
+dz = os.path.join(ROOT, "dist", "eo-pa-skill-5-meeting-followup.zip")
+if os.path.isfile(dz):
+    zn = [n for n in zipfile.ZipFile(dz).namelist() if not n.endswith("/")]
+    check("skill zip has one top-level folder", {n.split("/")[0] for n in zn} == {NAME}, sorted(zn))
+    check("skill zip carries SKILL.md", "%s/SKILL.md" % NAME in zn)
+
 print("\n%d failures" % fails)
 sys.exit(1 if fails else 0)

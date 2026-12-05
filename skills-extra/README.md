@@ -12,4 +12,4 @@ Rules for any skill here:
 - Written to eo-pa conventions (`CONVENTIONS.md`): the five sections, the frozen lines identical to the plugin's work skills, one `**الصلاحيات:**` line with a level, and a Check gate in the exact shape `package_plugin.py` counts (expert, five metrics, the «الدليل» column).
 - Usable alone too: with no `runs.py` above it, it writes to `deliverables/<date>-followup/` and says how to add it to the employee.
 - The test injects it through the real packager and must get OK; a broken gate must get STOP.
-- `python3 tools/build_dist.py` writes `dist/eo-pa-skill-5-meeting-followup.zip` (the skill folder and the add guide).
+- `python3 tools/build_dist.py` writes `dist/eo-pa-skill-5-meeting-followup.zip`: the skill folder only, so it also uploads as a skill in Claude (Customize, Skills). The add guide is shared beside it.
