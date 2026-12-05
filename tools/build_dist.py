@@ -98,7 +98,8 @@ def main():
 
     extra = os.path.join(ROOT, "skills-extra")
     entries = [(s, os.path.join("5-pa-meeting-followup", a)) for s, a in files_under(os.path.join(extra, "5-pa-meeting-followup"))]
-    entries.append((os.path.join(extra, "add-5-pa-meeting-followup-ar.md"), "add-5-pa-meeting-followup-ar.md"))
+    # one top-level folder holding SKILL.md, nothing beside it: Claude's skill upload rejects anything else.
+    # The student guide (add-5-pa-meeting-followup-ar.md) ships beside the zip, not inside it.
     n = write_zip(os.path.join(DIST, EXTRA_ZIP), entries)
     print("dist/%s  %d files" % (EXTRA_ZIP, n))
 
