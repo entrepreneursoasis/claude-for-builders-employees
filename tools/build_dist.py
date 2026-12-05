@@ -5,6 +5,8 @@
   dist/eo-xx-workspace.zip      an empty working folder my-company-XX/: START-HERE.md, input/, deliverables/
   dist/eo-xx-itqan-practice.zip itqan-XX-practice/: the same folder filled with the Itqan Engineering practice inputs
   dist/eo-stress-pack.zip       stress-pack/: messy files and prompts for the team's stress test
+  dist/eo-pa-skill-5-meeting-followup.zip  5-pa-meeting-followup/ and the Arabic add guide: a standalone skill a student
+                                injects into eo-pa with P7PA and /9-pa-customize
 
 Usage: python3 tools/build_dist.py
 Standard library only. Each zip is rebuilt from scratch; nothing outside dist/ is touched. Anything else in dist/
@@ -16,6 +18,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DIST = os.path.join(ROOT, "dist")
 EMPLOYEES = [("eo-pa", "PA", "pa"), ("eo-da", "DA", "da"), ("eo-sms", "SMs", "sms")]
 SKIP = (".DS_Store", ".pyc")
+EXTRA_ZIP = "eo-pa-skill-5-meeting-followup.zip"
 # template placeholders that the practice folder replaces with real files
 PLACEHOLDERS = {os.path.join("input", "data", "README.md"), os.path.join("input", "references", "README.md")}
 
@@ -44,7 +47,7 @@ def write_zip(path, entries):
 
 
 def outputs():
-    names = {"eo-stress-pack.zip"}
+    names = {"eo-stress-pack.zip", EXTRA_ZIP}
     for name, _, _ in EMPLOYEES:
         names |= {name + ".zip", name + ".plugin", name + "-workspace.zip", name + "-itqan-practice.zip"}
     return names
@@ -92,6 +95,12 @@ def main():
     stress = os.path.join(ROOT, "tests", "stress-pack")
     n = write_zip(os.path.join(DIST, "eo-stress-pack.zip"), [(s, os.path.join("stress-pack", a)) for s, a in files_under(stress)])
     print("dist/eo-stress-pack.zip  %d files" % n)
+
+    extra = os.path.join(ROOT, "skills-extra")
+    entries = [(s, os.path.join("5-pa-meeting-followup", a)) for s, a in files_under(os.path.join(extra, "5-pa-meeting-followup"))]
+    entries.append((os.path.join(extra, "add-5-pa-meeting-followup-ar.md"), "add-5-pa-meeting-followup-ar.md"))
+    n = write_zip(os.path.join(DIST, EXTRA_ZIP), entries)
+    print("dist/%s  %d files" % (EXTRA_ZIP, n))
 
 
 if __name__ == "__main__":
