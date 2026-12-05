@@ -100,7 +100,12 @@ def main():
     entries = [(s, os.path.join("5-pa-meeting-followup", a)) for s, a in files_under(os.path.join(extra, "5-pa-meeting-followup"))]
     # one top-level folder holding SKILL.md, nothing beside it: Claude's skill upload rejects anything else.
     # The student guide (add-5-pa-meeting-followup-ar.md) ships beside the zip, not inside it.
-    n = write_zip(os.path.join(DIST, EXTRA_ZIP), entries)
+    # same shape as Finder's Compress: the folder entry first, then its files
+    with zipfile.ZipFile(os.path.join(DIST, EXTRA_ZIP), "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr(zipfile.ZipInfo("5-pa-meeting-followup/"), "")
+        for src, arc in entries:
+            z.write(src, arc.replace(os.sep, "/"))
+    n = len([x for x in zipfile.ZipFile(os.path.join(DIST, EXTRA_ZIP)).namelist() if not x.endswith("/")])
     print("dist/%s  %d files" % (EXTRA_ZIP, n))
 
 
