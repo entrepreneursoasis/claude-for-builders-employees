@@ -159,6 +159,7 @@ if os.path.isfile(dz):
     zn = [n for n in zipfile.ZipFile(dz).namelist() if not n.endswith("/")]
     check("skill zip has one top-level folder", {n.split("/")[0] for n in zn} == {NAME}, sorted(zn))
     check("skill zip carries SKILL.md", "%s/SKILL.md" % NAME in zn)
+    check("skill zip has the folder entry first", zipfile.ZipFile(dz).namelist()[0] == NAME + "/")
 
 print("\n%d failures" % fails)
 sys.exit(1 if fails else 0)
