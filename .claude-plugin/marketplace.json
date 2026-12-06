@@ -12,7 +12,7 @@
     {
       "name": "eo-pa",
       "source": "./plugins/eo-pa",
-      "version": "3.7.1",
+      "version": "3.7.2",
       "category": "productivity",
       "description": "المساعد الشخصي التنفيذي · Executive Personal Assistant. يفرز بريدك، يجهّزلك ملخص الصبح، يحضّرك لكل اجتماع، ويكتب تقرير الخميس. بيجهّز مسودات، وبيرسل بس بموافقتك أو بالصلاحية اللي بتعطيه. Triages your inbox, writes your morning CEO brief, preps you for each meeting, and writes the Thursday report. Drafts by default; sends only on your «نفّذ» or the level you set.",
       "author": {
@@ -23,7 +23,7 @@
     {
       "name": "eo-da",
       "source": "./plugins/eo-da",
-      "version": "3.6.1",
+      "version": "3.6.2",
       "category": "analytics",
       "description": "محلل البيانات · Data Analyst. من ملف خربان لقرار بصفحة: يفحص البيانات، يجاوب أسئلتك بأرقام بيعيد حسابها، يبني لوحة تحكم، ويكتب ورقة قرار. From a messy file to a one-page decision: checks the data, answers your questions with recomputed numbers, builds a dashboard, writes the decision brief.",
       "author": {
@@ -34,7 +34,7 @@
     {
       "name": "eo-sms",
       "source": "./plugins/eo-sms",
-      "version": "3.6.1",
+      "version": "3.6.2",
       "category": "content",
       "description": "أخصائي السوشيال ميديا · Social Media Specialist (LinkedIn first). أسبوع LinkedIn جاهز: منشورات بصوتك، إنفوجرافيك، كاروسيل، وجدول نشر. ملفات جاهزة للنشر، وما بينشر شي لحاله. A ready LinkedIn week: posts in your voice, an infographic, a carousel and a posting plan. Ready-to-post files; never publishes on its own.",
       "author": {
